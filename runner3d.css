@@ -1,0 +1,68 @@
+/* Mega Arcade Kids — behind-the-view runner screens (Dino Jump, Unicorn Run) */
+body.rn{margin:0;background:#1b1140;color:#fff;font-family:'Fredoka One',system-ui,sans-serif}
+body.rn *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body.rn.shell .sh{gap:0;padding:0}
+body.rn.shell .sh-home{margin:max(6px,env(safe-area-inset-top)) 0 6px max(6px,env(safe-area-inset-left))}
+body.rn.shell .sh-slot{margin:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) 6px 0}
+body.rn .sh-hud .pill{background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.18);text-align:center}
+body.rn .sh-hud .lbl{color:#d9d2ff;text-transform:uppercase}
+body.rn .sh-hud .val{color:#ffd60a}
+body.rn .sh-stage canvas{display:block;border:0;touch-action:none;cursor:pointer}
+
+/* on-screen buttons */
+.rn-btn{position:absolute;z-index:3;bottom:max(12px,env(safe-area-inset-bottom));width:clamp(62px,17vmin,108px);
+  aspect-ratio:1;border-radius:50%;border:3px solid rgba(255,255,255,.75);background:rgba(30,16,70,.45);
+  color:#fff;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:pointer;
+  box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.rn-btn svg{width:52%;height:52%;fill:currentColor;pointer-events:none}
+.rn-btn.on{background:rgba(255,214,10,.9);color:#3a2300;transform:scale(.93)}
+#rnLeft{left:max(12px,env(safe-area-inset-left))}
+#rnRight{left:calc(max(12px,env(safe-area-inset-left)) + clamp(62px,17vmin,108px) + 12px)}
+#rnJump{right:max(12px,env(safe-area-inset-right));width:clamp(76px,21vmin,132px);background:rgba(255,120,30,.6)}
+body.pad-mode .rn-btn{display:none}
+body:not(.rn-live) .rn-btn{visibility:hidden}
+
+#rnMsg{position:absolute;left:0;right:0;top:12%;z-index:4;text-align:center;pointer-events:none;opacity:0;
+  font-size:clamp(24px,8vmin,54px);color:#fff;text-shadow:0 3px 0 #3a1d6e,0 0 18px rgba(0,0,0,.35)}
+#rnMsg.show{animation:rnPop 1.3s ease-out}
+@keyframes rnPop{0%{opacity:0;transform:scale(.5)}18%{opacity:1;transform:scale(1.12)}30%{transform:scale(1)}75%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
+
+/* start and results card */
+body.rn #overlay{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;
+  background:rgba(18,8,48,.45)}
+body.rn #overlay .sh-card{display:flex;flex-direction:column;align-items:center;text-align:center;
+  width:min(430px,94%);padding:16px 18px;border-radius:26px;background:rgba(38,20,86,.93);
+  border:3px solid rgba(255,255,255,.22);box-shadow:0 16px 50px rgba(0,0,0,.45)}
+body.rn #overlay .sh-card>*{margin:0 0 10px}
+body.rn #overlay .sh-card>*:last-child{margin-bottom:0}
+body.rn #rnHero{width:150px;height:150px}
+body.rn .sh-ti{font-size:32px;color:#ffd60a;line-height:1.15}
+body.rn .sh-sub{font:700 14px/1.45 Nunito,system-ui,sans-serif;color:#ece8ff}
+body.rn .sh-scr{font-size:20px;color:#ff8fbd}
+body.rn .sh-scr:empty{display:none}
+body.rn.rn-done .rn-how{display:none}
+body.rn .diff-row{display:flex;gap:8px}
+body.rn .diff-btn{background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.25);border-radius:14px;
+  padding:8px 14px;font:inherit;font-size:15px;color:#fff;cursor:pointer}
+body.rn .diff-btn.active{background:#ffd60a;border-color:transparent;color:#3a2300}
+body.rn .rn-row{display:flex;align-items:center;gap:12px}
+body.rn .sh-go{background:linear-gradient(135deg,#8dff6a,#14c95a);border:0;border-radius:22px;padding:12px 38px;
+  font:inherit;font-size:20px;color:#043a12;cursor:pointer;box-shadow:0 5px 18px rgba(60,230,100,.35)}
+body.rn .sh-go:active{transform:scale(.95)}
+body.rn .rn-sound{width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,255,255,.3);
+  background:rgba(255,255,255,.1);font-size:20px;color:#fff;cursor:pointer}
+body.rn .rn-ver{font:700 11px/1 Nunito,system-ui,sans-serif;color:#a99ed8}
+body.rn .pad-hint{display:none;color:#9dffb0}
+body.rn.pad-mode .pad-hint{display:block}
+@media (max-height:520px){
+  body.rn #overlay .sh-card{padding:8px 18px 8px;max-width:440px}
+  body.rn #overlay .sh-card>*{margin-bottom:6px}
+  body.rn .sh-em{display:none}
+  body.rn .sh-ti{font-size:22px}
+  body.rn .sh-sub{font-size:12px;line-height:1.35}
+  body.rn .sh-scr{font-size:16px}
+  body.rn .diff-btn{padding:6px 12px;font-size:14px}
+  body.rn .sh-go{font-size:18px;padding:9px 34px}
+  body.rn .rn-sound{width:40px;height:40px}
+  body.rn.pad-mode .rn-ver{display:none}
+}

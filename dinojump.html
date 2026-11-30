@@ -1,318 +1,180 @@
 <!DOCTYPE html><html lang="en"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <title>🦕 Dino Jump!</title>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&display=swap" rel="stylesheet">
-<style>
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{background:#2a6f97;font-family:'Fredoka One',cursive;user-select:none}
-.sh-hud .pill{background:rgba(0,0,0,.28);border:2px solid rgba(255,255,255,.2);text-align:center;color:#fff}
-.sh-hud .lbl{color:#e6f6ff;text-transform:uppercase}
-.sh-hud .val{color:#FFD700}
-#canvas{display:block;cursor:pointer;touch-action:none;border-radius:14px}
-#overlay{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;
-  align-items:center;justify-content:center;gap:12px;
-  background:rgba(0,40,80,.88);backdrop-filter:blur(12px)}
-.ov-ico{font-size:5rem;animation:bob 1.2s ease-in-out infinite alternate}
-@keyframes bob{from{transform:translateY(0) rotate(-5deg)}to{transform:translateY(-10px) rotate(5deg)}}
-.ov-title{font-size:2rem;color:#FFD700;text-align:center}
-.ov-sub{font-size:.9rem;color:rgba(255,255,255,.8);text-align:center;font-family:'Nunito',sans-serif;font-weight:700;line-height:1.5}
-.ov-score{font-size:1.2rem;color:#FF6B9D}
-.diff-row{display:flex;gap:8px}
-.diff-btn{background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.25);
-  border-radius:14px;padding:8px 18px;font-family:'Fredoka One',cursive;font-size:.95rem;
-  color:#fff;cursor:pointer;transition:all .15s}
-.diff-btn.active{background:linear-gradient(135deg,#69FF47,#00C851);border-color:transparent;color:#003300}
-.play-btn{background:linear-gradient(135deg,#69FF47,#00C851);border:none;border-radius:22px;
-  padding:13px 38px;font-family:'Fredoka One',cursive;font-size:1.15rem;color:#003300;
-  cursor:pointer;touch-action:manipulation;box-shadow:0 5px 18px rgba(105,255,71,.4)}
-.play-btn:active{transform:scale(.94)}
-.sh-card{display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px;width:min(420px,94%)}
-@media (max-height:520px){.sh-card{gap:6px}body.shell .sh-card .ov-sub{margin:0}}
-</style>
-<link rel="stylesheet" href="arcade-shell.css"></head><body class="shell full">
-<div class="sh">
-  <a href="index.html" class="sh-home" aria-label="Home">🏠</a>
-  <div class="sh-hud">
-    <div class="pill wide"><div class="lbl">Lives</div><div class="val" id="livesDisplay">❤️❤️❤️</div></div>
-    <div class="pill"><div class="lbl">⭐ Score</div><div class="val" id="score">0</div></div>
-    <div class="pill"><div class="lbl">🏆 Best</div><div class="val" id="best">0</div></div>
-  </div>
-  <div class="sh-slot"><button type="button" class="sh-topbtn" id="pb" onclick="togglePause()" aria-label="Pause" hidden>⏸</button></div>
-  <main class="sh-stage"><canvas id="canvas"></canvas></main>
-</div>
-<div id="overlay">
-  <div class="sh-card">
-    <div class="ov-ico sh-em">🦕</div>
-    <div class="ov-title sh-ti" id="ovTitle">Dino Jump!</div>
-    <div class="ov-sub sh-sub">Tap, press SPACE or press A to jump!<br>Dodge the obstacles! You have 3 lives!</div>
-    <div class="ov-score sh-scr" id="finalScore"></div>
-    <div class="diff-row">
-      <button class="diff-btn active" id="d1" onclick="setDiff(1)">🌱 Easy</button>
-      <button class="diff-btn" id="d2" onclick="setDiff(2)">🔥 Medium</button>
-      <button class="diff-btn" id="d3" onclick="setDiff(3)">⚡ Hard</button>
-    </div>
-    <button class="play-btn sh-go" onclick="startGame()">Run! 🏃</button>
-  </div>
-</div>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="arcade-shell.css"><link rel="stylesheet" href="runner3d.css"></head><body class="shell full rn">
 <script src="arcade-shell.js"></script>
+<script src="runner3d.js"></script>
 <script>
-const canvas = document.getElementById('canvas');
-const ctx    = canvas.getContext('2d');
-
-// ─────────────────────────────────────────────────────────────
-// EMOJI RENDER HELPER — fixes iOS/WebKit transparency bug.
-//
-// Root cause: ctx.fillText(emoji) on a canvas that had clearRect()
-// leaves transparent pixels because WebKit composites the emoji
-// glyph alpha against the cleared (transparent black) buffer using
-// source-over, which produces semi-transparent output on dark BGs.
-// Negative ctx.scale() makes it even worse — the glyph is drawn
-// into a flipped coord space and the alpha channel collapses.
-//
-// Fix: render each emoji onto a small OFFSCREEN canvas that has a
-// solid opaque background first, then blit that canvas image onto
-// the main canvas with drawImage(). drawImage never has the emoji
-// alpha issue because it copies pixels directly.
-// For the dino flip we flip the BLIT with ctx.scale(-1,1) — that's
-// safe because we're copying pixels (drawImage), not drawing a glyph.
-// ─────────────────────────────────────────────────────────────
-const _oc  = document.createElement('canvas');
-const _oct = _oc.getContext('2d');
-
-function blitEmoji(emoji, fontSize, destX, destY, flipX) {
-  // drawn at screen resolution (K) so the art stays sharp when the world is scaled up
-  const pad = 12;
-  const sz  = Math.ceil(fontSize) + pad * 2;
-  const px  = Math.ceil(sz * K);
-  if (_oc.width  !== px) _oc.width  = px;
-  if (_oc.height !== px) _oc.height = px;
-  _oct.clearRect(0, 0, px, px);
-  _oct.font         = `${fontSize * K}px serif`;
-  _oct.textAlign    = 'center';
-  _oct.textBaseline = 'middle';
-  _oct.fillText(emoji, px / 2, px / 2);
-  const d = px / K;
-  if (flipX) {
-    ctx.save();
-    ctx.translate(destX, destY);
-    ctx.scale(-1, 1);
-    ctx.drawImage(_oc, -d / 2, -d / 2, d, d);
-    ctx.restore();
-  } else {
-    ctx.drawImage(_oc, destX - d / 2, destY - d / 2, d, d);
-  }
+'use strict';
+// Dino Jump v2.0 — jungle path runner. The engine is runner3d.js; everything here is the dino world.
+const { sprite, disc, oval, box, poly, starPath, rng, TAU } = Runner.art;
+const INK = '#3b2a1c';
+function outline(g, w) { g.strokeStyle = INK; g.lineWidth = w || 7; g.lineJoin = 'round'; g.stroke(); }
+function shape(g, pts, col, line) { poly(g, pts, col); if (line !== false) outline(g, line); }
+function rock(g, x, y, rx, ry, col, light) {
+  g.fillStyle = col; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, TAU); g.fill(); outline(g);
+  oval(g, x - rx * .3, y - ry * .35, rx * .4, ry * .28, light, -.4);
 }
+function leaf(g, x, y, len, a, col) { oval(g, x + Math.cos(a) * len / 2, y + Math.sin(a) * len / 2, len / 2, len * .14, col, a); }
 
-// ── DIFFICULTY ──────────────────────────────────────────────
-// speeds are world units per 1/60 s; minGap/maxGap are steps between obstacles
-const DIFF = {
-  1: { baseSpeed: 3.4, grow: 0.012, minGap: 90, maxGap: 160, label:'Easy'   },
-  2: { baseSpeed: 4.6, grow: 0.018, minGap: 70, maxGap: 125, label:'Medium' },
-  3: { baseSpeed: 6,   grow: 0.025, minGap: 56, maxGap: 95,  label:'Hard'   },
-};
-let diff = 1;
-function setDiff(d) {
-  diff = d;
-  [1,2,3].forEach(i => document.getElementById('d'+i).classList.toggle('active', i===d));
-}
+// ── roadside scenery ────────────────────────
+const prop = (img, w) => ({ img, w });
+const palm = prop(sprite(220, 300, g => {
+  g.strokeStyle = '#9a6a3c'; g.lineWidth = 24; g.lineCap = 'round'; g.beginPath(); g.moveTo(104, 292); g.quadraticCurveTo(86, 190, 116, 90); g.stroke();
+  [-2.9, -2.3, -1.6, -.9, -.2, .35].forEach((a, i) => leaf(g, 116, 90, 110, a, i % 2 ? '#2fae6a' : '#239457'));
+  disc(g, 106, 100, 14, '#7a4a26'); disc(g, 130, 102, 14, '#7a4a26');
+}), 2600);
+const jungle = prop(sprite(240, 280, g => {
+  box(g, 104, 170, 32, 108, 8, '#7a4f2c'); disc(g, 120, 98, 86, '#1f8a4c'); disc(g, 62, 150, 55, '#1f8a4c'); disc(g, 180, 148, 56, '#279a56'); disc(g, 96, 70, 42, '#38b567');
+  [[70, 110], [150, 90], [180, 150]].forEach(([x, y]) => disc(g, x, y, 11, '#ff8c42'));
+}), 2500);
+const fern = prop(sprite(220, 140, g => {
+  [-3.0, -2.55, -2.1, -1.57, -1.05, -.6, -.15].forEach((a, i) => leaf(g, 110, 136, i % 2 ? 126 : 108, a, i % 2 ? '#33b25a' : '#1f8f48'));
+}), 1500);
+const mushroom = prop(sprite(160, 160, g => {
+  box(g, 58, 80, 44, 78, 18, '#f6e8cf'); g.fillStyle = '#ff5a4e'; g.beginPath(); g.ellipse(80, 82, 74, 60, 0, Math.PI, 0); g.fill();
+  [[50, 52, 12], [96, 40, 15], [118, 66, 9]].forEach(([x, y, r]) => disc(g, x, y, r, '#fff'));
+}), 800);
+const longneck = prop(sprite(300, 300, g => {
+  const c = '#8b7fd6', d = '#6f63bd';
+  g.strokeStyle = c; g.lineWidth = 34; g.lineCap = 'round'; g.beginPath(); g.moveTo(190, 200); g.quadraticCurveTo(250, 160, 232, 62); g.stroke();
+  g.beginPath(); g.moveTo(80, 210); g.quadraticCurveTo(30, 230, 16, 272); g.lineWidth = 22; g.stroke();
+  [70, 112, 160, 192].forEach((x, i) => box(g, x, 220, 26, 76, 10, i % 2 ? c : d));
+  oval(g, 138, 206, 86, 54, c); oval(g, 240, 56, 34, 25, c); disc(g, 250, 48, 6, '#241a4a');
+  g.strokeStyle = '#241a4a'; g.lineWidth = 4; g.beginPath(); g.arc(250, 62, 12, .2, 1.6); g.stroke();
+  [[100, 188], [140, 176], [176, 196]].forEach(([x, y]) => disc(g, x, y, 11, d));
+}), 3200);
+const nest = prop(sprite(180, 110, g => {
+  [[58, 56], [92, 44], [122, 58]].forEach(([x, y]) => { oval(g, x, y, 22, 30, '#fff3d6'); disc(g, x - 6, y - 6, 5, '#7cc6a0'); disc(g, x + 8, y + 8, 4, '#7cc6a0'); });
+  oval(g, 90, 82, 84, 26, '#8a5a30'); g.strokeStyle = '#b98347'; g.lineWidth = 5; for (let i = 0; i < 9; i++) { g.beginPath(); g.moveTo(16 + i * 17, 70 + (i % 3) * 8); g.lineTo(46 + i * 14, 96 - (i % 2) * 10); g.stroke(); }
+}), 1000);
 
-// ── WORLD ───────────────────────────────────────────────────
-// The dino, jump and obstacles are the same size on every screen; only the view changes.
-const VIEW_W = 440, VIEW_H = 330;          // smallest slice of the world that must be visible
-const DW = 46, DH = 52, JUMP_V = -11, GRAV = 0.55;   // jump ≈ 110 high, 40 steps in the air
-const STEP = 1000 / 60;
-let W = VIEW_W, H = VIEW_H, GY = H * 0.72, K = 1;
-let obstacles = [], clouds = [], coins = [];
-let score = 0, hiScore = +localStorage.getItem('dino_hi')||0;
-let speed = 0, frame = 0, running = false, paused = false, raf, lastTs = 0, acc = 0;
-let lives = 3, invincible = 0, nextObstacle = 0;
-const D = { x:60, y:0, vy:0, onGround:true };
+// ── things in the way ───────────────────────
+const rocks = { img: sprite(240, 130, g => {
+  rock(g, 62, 86, 54, 40, '#8e8a98', '#bdb9c6'); rock(g, 178, 88, 54, 38, '#827e8e', '#b0acba'); rock(g, 120, 66, 68, 58, '#a39fad', '#d4d0dc');
+}), w: 1060, bits: ['#a39fad', '#d4d0dc', '#827e8e'] };
+const stump = { img: sprite(240, 130, g => {
+  box(g, 12, 34, 216, 90, 40, '#a4672f'); outline(g);
+  g.strokeStyle = '#7a4a1f'; g.lineWidth = 6; [[40, 60, 130], [70, 92, 190], [30, 108, 110]].forEach(([x, y, x2]) => { g.beginPath(); g.moveTo(x, y); g.lineTo(x2, y); g.stroke(); });
+  g.fillStyle = '#e8c48a'; g.beginPath(); g.ellipse(186, 79, 36, 45, 0, 0, TAU); g.fill(); outline(g);
+  g.strokeStyle = '#b8884c'; g.lineWidth = 5; [24, 12].forEach(r => { g.beginPath(); g.ellipse(186, 79, r, r * 1.25, 0, 0, TAU); g.stroke(); });
+  leaf(g, 78, 38, 54, -2.2, '#3db35e'); leaf(g, 78, 38, 48, -.9, '#2f9e4f');
+}), w: 1060, bits: ['#a4672f', '#e8c48a', '#7a4a1f'] };
+const prickle = { img: sprite(240, 130, g => {
+  const pts = []; for (let i = 0; i <= 16; i++) { const a = Math.PI + i * Math.PI / 16, r = i % 2 ? 1 : .68; pts.push(120 + Math.cos(a) * 116 * r, 126 + Math.sin(a) * 122 * r); }
+  shape(g, pts, '#b0377e'); [[82, 96], [124, 70], [162, 100], [112, 108]].forEach(([x, y]) => disc(g, x, y, 10, '#ffd23f'));
+}), w: 1060, bits: ['#b0377e', '#ff7ab6', '#ffd23f'] };
+const totem = { img: sprite(200, 330, g => {
+  box(g, 34, 96, 132, 230, 24, '#8d8798'); outline(g, 8); box(g, 18, 8, 164, 108, 30, '#a8a2b4'); outline(g, 8);
+  [66, 134].forEach(x => { disc(g, x, 62, 21, '#fff'); disc(g, x, 66, 10, INK); });
+  g.strokeStyle = INK; g.lineWidth = 9; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(42, 30); g.lineTo(86, 42); g.moveTo(158, 30); g.lineTo(114, 42); g.stroke();
+  box(g, 62, 142, 76, 44, 16, '#6f697c'); box(g, 74, 154, 16, 24, 5, '#fff'); box(g, 110, 154, 16, 24, 5, '#fff');
+  box(g, 52, 222, 96, 18, 8, '#6f697c'); box(g, 52, 264, 96, 18, 8, '#6f697c'); leaf(g, 38, 300, 70, -1.9, '#3db35e');
+}), w: 960, bits: ['#a8a2b4', '#6f697c', '#d4d0dc'] };
+const cactus = { img: sprite(200, 330, g => {
+  const arm = (x, y, w, h) => { box(g, x, y, w, h, w / 2, '#1f9d58'); outline(g, 8); };
+  arm(10, 96, 50, 120); arm(140, 60, 50, 130); box(g, 40, 170, 40, 40, 8, '#1f9d58'); box(g, 120, 140, 40, 40, 8, '#1f9d58');
+  arm(62, 18, 76, 310);
+  g.strokeStyle = '#b8f5c8'; g.lineWidth = 4; for (let y = 56; y < 310; y += 34) { g.beginPath(); g.moveTo(84, y); g.lineTo(76, y - 9); g.moveTo(116, y + 14); g.lineTo(125, y + 5); g.stroke(); }
+  for (let i = 0; i < 5; i++) disc(g, 100 + Math.cos(i * TAU / 5) * 20, 24 + Math.sin(i * TAU / 5) * 16, 13, '#ff6aa9'); disc(g, 100, 24, 12, '#ffd23f');
+}), w: 960, bits: ['#1f9d58', '#b8f5c8', '#ff6aa9'] };
+const longLog = { img: sprite(900, 130, g => {
+  box(g, 6, 24, 888, 100, 46, '#9c5f2a'); outline(g);
+  g.strokeStyle = '#6f401a'; g.lineWidth = 6; const R = rng(5); for (let i = 0; i < 26; i++) { const x = 60 + R() * 740, y = 46 + R() * 62; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 30 + R() * 60, y); g.stroke(); }
+  [52, 848].forEach(x => { g.fillStyle = '#e8c48a'; g.beginPath(); g.ellipse(x, 74, 38, 50, 0, 0, TAU); g.fill(); outline(g); g.strokeStyle = '#b8884c'; g.lineWidth = 5; g.beginPath(); g.ellipse(x, 74, 20, 28, 0, 0, TAU); g.stroke(); });
+  [190, 420, 660].forEach(x => { leaf(g, x, 28, 50, -2.3, '#3db35e'); leaf(g, x, 28, 44, -.8, '#2f9e4f'); disc(g, x, 24, 10, '#ff5a4e'); });
+}), w: 4300, bits: ['#9c5f2a', '#e8c48a', '#3db35e'] };
 
-function onFit(sw, sh) {
-  const s = Math.min(sw / VIEW_W, sh / VIEW_H);
-  const oldW = W, oldGY = GY;
-  W = sw / s; H = sh / s;
-  GY = Math.min(H * 0.74, H - 80);
-  canvas.style.width = sw + 'px'; canvas.style.height = sh + 'px';
-  K = s * Math.min(window.devicePixelRatio || 1, 3);
-  canvas.width = Math.round(W * K); canvas.height = Math.round(H * K);
-  ctx.setTransform(K, 0, 0, K, 0, 0);
-  // keep everything on the ground, and the same distance away, after a rotate
-  const dy = GY - oldGY;
-  D.x = Math.max(36, W * 0.1);
-  D.y = running ? D.y + dy : GY - DH;
-  coins.forEach(c => c.y += dy);
-  obstacles.forEach(o => { if (o.x > oldW) o.x += W - oldW; });
-}
-
-// ── GAME INIT ───────────────────────────────────────────────
-function startGame() {
-  document.getElementById('overlay').style.display = 'none';
-  D.x = Math.max(36, W * 0.1); D.y = GY - DH; D.vy = 0; D.onGround = true;
-  obstacles = []; clouds = []; coins = [];
-  score = 0; speed = DIFF[diff].baseSpeed; frame = 0; nextObstacle = 40;
-  lives = 3; invincible = 0;
-  updateHUD();
-  running = true; paused = false;
-  document.getElementById('pb').textContent = '⏸';
-  if (raf) cancelAnimationFrame(raf);
-  lastTs = performance.now(); acc = 0;
-  raf = requestAnimationFrame(loop);
-}
-
-function togglePause() {
-  if (!running) return;
-  paused = !paused;
-  document.getElementById('pb').textContent = paused ? '▶️' : '⏸';
-  if (paused) { cancelAnimationFrame(raf); draw(); }
-  else { lastTs = performance.now(); acc = 0; raf = requestAnimationFrame(loop); }
-}
-
-let lostAt = 0;
-function jump() {
-  if (!running) { if (Date.now() - lostAt > 900) startGame(); return; }
-  if (paused) { togglePause(); return; }
-  if (D.onGround) {
-    D.vy = JUMP_V;
-    D.onGround = false;
-    if (navigator.vibrate) navigator.vibrate(8);
-  }
-}
-
-// ── MAIN LOOP ───────────────────────────────────────────────
-// the game always advances 60 steps a second, whatever the screen's refresh rate
-function loop(ts) {
-  if (!running || paused) return;
-  raf = requestAnimationFrame(loop);
-  acc += Math.min(Math.max(ts - lastTs, 0), 100); lastTs = ts;
-  let stepped = false;
-  while (acc >= STEP - 0.5 && running) { acc -= STEP; step(); stepped = true; }
-  if (stepped) draw();
-}
-
-function step() {
-  frame++;
-  const cfg = DIFF[diff];
-  speed = Math.min(cfg.baseSpeed + score * cfg.grow, cfg.baseSpeed * 2);
-
-  if (frame % 90 === 0) clouds.push({
-    x: W + 80, y: H*(0.08+Math.random()*0.28),
-    spd: 0.8+Math.random()*0.6, sc: 0.7+Math.random()*0.7
-  });
-  for (let i = clouds.length-1; i >= 0; i--) {
-    clouds[i].x -= clouds[i].spd;
-    if (clouds[i].x < -100) clouds.splice(i, 1);
-  }
-
-  if (frame % 120 === 0) coins.push({ x: W + 30, y: GY - DH * (1.4 + Math.random()), r: 12 });
-  for (let i = coins.length-1; i >= 0; i--) {
-    const c = coins[i]; c.x -= speed * 0.9;
-    if (Math.abs(c.x - (D.x+DW/2)) < c.r + DW*0.35 &&
-        Math.abs((c.y+c.r) - (D.y+DH/2)) < c.r + DH*0.4) {
-      coins.splice(i, 1); score += 5; updateHUD(); continue;
-    }
-    if (c.x < -40) coins.splice(i, 1);
-  }
-
-  D.vy += GRAV;
-  D.y  += D.vy;
-  if (D.y >= GY - DH) { D.y = GY - DH; D.vy = 0; D.onGround = true; }
-  if (invincible > 0) invincible--;
-
-  // obstacles keep their spacing because they all move at the ground speed
-  if (--nextObstacle <= 0) {
-    spawnObstacle();
-    const low = cfg.minGap, high = Math.max(low + 12, cfg.maxGap - score * 0.5);
-    nextObstacle = Math.round(low + Math.random() * (high - low));
-  }
-  let hitThisStep = false;
-  for (let i = obstacles.length-1; i >= 0; i--) {
-    const o = obstacles[i];
-    o.x -= speed;
-    if (!hitThisStep && invincible === 0 &&
-        o.x < D.x + DW * 0.65 && o.x + o.w * 0.65 > D.x &&
-        GY - o.h < D.y + DH * 0.75) {
-      hitThisStep = true;
-      loseLife();
-    }
-    if (o.x < -100) obstacles.splice(i, 1);
-  }
-
-  if (frame % 6 === 0) { score++; updateHUD(); }
-}
-
-// ── DRAW ────────────────────────────────────────────────────
-function draw() {
-  const sk = ctx.createLinearGradient(0, 0, 0, GY);
-  sk.addColorStop(0, '#87CEEB'); sk.addColorStop(1, '#B0E2FF');
-  ctx.fillStyle = sk; ctx.fillRect(0, 0, W, GY);
-  ctx.fillStyle = '#4CAF50'; ctx.fillRect(0, GY, W, H - GY);
-  ctx.fillStyle = '#388E3C'; ctx.fillRect(0, GY, W, 6);
-  ctx.fillStyle = 'rgba(0,0,0,.06)';
-  for (let x = -((frame * speed) % 60); x < W; x += 60) ctx.fillRect(x, GY + 8, 30, 3);
-
-  clouds.forEach(c => blitEmoji('☁️', 30 * c.sc, c.x, c.y, false));
-  coins.forEach(c => blitEmoji('💰', c.r*2.2, c.x, c.y + c.r, false));
-  if (invincible === 0 || Math.floor(invincible / 5) % 2 === 0)
-    blitEmoji('🦕', DH * 1.15, D.x + DW/2, D.y + DH/2, true);
-  obstacles.forEach(o => blitEmoji(o.emoji, o.h * 1.15, o.x + o.w/2, GY - o.h/2, false));
-
-  if (paused) {
-    ctx.fillStyle = 'rgba(0,30,60,.6)'; ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = '#FFD700'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.font = '34px "Fredoka One",system-ui,sans-serif';
-    ctx.fillText('Paused — tap to run', W/2, H/2);
-  }
-}
-
-function spawnObstacle() {
-  const types = ['🌵','🪨','🌿','🏔️','🎋'];
-  obstacles.push({
-    x: W + 40,
-    emoji: types[Math.floor(Math.random() * types.length)],
-    w: DW * 0.8,
-    h: DH * (0.75 + Math.random() * 0.5),
-  });
-}
-
-function loseLife() {
-  lives--;
-  invincible = 80;
-  updateHUD();
-  if (lives <= 0) {
-    running = false;
-    cancelAnimationFrame(raf);
-    if (score > hiScore) { hiScore = score; localStorage.setItem('dino_hi', hiScore); }
-    lostAt = Date.now();
-    updateHUD();
-    setTimeout(showGameOver, 300);
-  }
-}
-
-function showGameOver() {
-  const ov = document.getElementById('overlay');
-  ov.style.display = 'flex';
-  document.getElementById('ovTitle').textContent =
-    score >= 200 ? '🌟 Dino Legend!' : score >= 100 ? '🎉 Amazing Runner!' : '💪 Try Again!';
-  document.getElementById('finalScore').textContent = `Score: ${score} | Best: ${hiScore}`;
-}
-
-function updateHUD() {
-  document.getElementById('score').textContent = score;
-  document.getElementById('best').textContent = hiScore;
-  document.getElementById('livesDisplay').textContent = '❤️'.repeat(Math.max(0, lives));
-}
-
-// tap anywhere on the play area
-document.querySelector('.sh-stage').addEventListener('pointerdown', e => { e.preventDefault(); jump(); });
-document.addEventListener('keydown', e => {
-  if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); if (!e.repeat) jump(); }
-  if (e.key === 'p' || e.key === 'Escape') togglePause();
+// ── treats ──────────────────────────────────
+const berry = sprite(128, 128, g => {
+  leaf(g, 66, 38, 52, -2.4, '#35b659'); leaf(g, 66, 38, 52, -.6, '#2a9a4a');
+  [[42, 66], [88, 68], [65, 94]].forEach(([x, y]) => { disc(g, x, y, 30, '#7a0f2e'); disc(g, x, y, 25, '#ff3d5e'); disc(g, x - 9, y - 10, 7, '#ffc2cd'); });
 });
-updateHUD();
-ArcadeShell.init({
-  overlay: '#overlay', pauseBtn: '#pb', onFit, draw,
-  running: () => running, paused: () => paused, pause: togglePause,
-  pad: { a: ' ', up: 'ArrowUp' }
+const goldEgg = sprite(140, 170, g => {
+  oval(g, 70, 90, 62, 78, '#a86a00'); oval(g, 70, 90, 55, 71, '#ffcf1f'); oval(g, 48, 58, 17, 26, '#fff3a3', .35);
+  [[92, 72, 12], [58, 118, 15], [96, 122, 8]].forEach(([x, y, r]) => disc(g, x, y, r, '#ff9d00'));
+  starPath(g, 112, 28, 20, '#fff'); starPath(g, 22, 140, 14, '#fff');
+});
+
+// ── the baby dino, seen from behind (feet at 0,0) ──
+function drawDino(g, s) {
+  const p = s.phase, main = '#55cc48', dark = '#389f36', edge = '#1f6f28';
+  const ring = () => { g.strokeStyle = edge; g.lineWidth = 6; g.stroke(); };
+  const blob = (x, y, rx, ry, col, rot) => { oval(g, x, y, rx, ry, col, rot); ring(); };
+  [-1, 1].forEach(k => {
+    const lift = s.air ? 26 : Math.max(0, Math.sin(p + (k > 0 ? Math.PI : 0))) * 38;
+    blob(k * 56, -58 - lift * .6, 34, 42, dark);
+    box(g, k * 58 - 29, -36 - lift, 58, 34, 15, dark); ring();
+    if (lift > 12) oval(g, k * 58, -16 - lift, 20, 11, '#ffd49a');
+    [-16, 0, 16].forEach(o => disc(g, k * 58 + o, -4 - lift, 6, '#fff7e0'));
+  });
+  g.save(); g.translate(0, s.air ? -4 : -Math.abs(Math.sin(p)) * 9);
+  [-1, 1].forEach(k => blob(k * 88, -134 + (s.air ? -22 : Math.sin(p) * 9 * k), 17, 34, dark, k * (s.air ? 1.1 : .55)));
+  blob(0, -128, 84, 78, main);
+  oval(g, -34, -148, 30, 34, 'rgba(255,255,255,.18)', .5);
+  blob(0, -222, 60, 55, main);
+  [-1, 1].forEach(k => { blob(k * 40, -262, 24, 24, main); disc(g, k * 40, -264, 15, '#fff'); disc(g, k * 40 + s.lean * 5, -268, 8, '#1d2b1d'); disc(g, k * 40 + s.lean * 5 - 3, -271, 3, '#fff'); disc(g, k * 47, -208, 11, 'rgba(255,110,130,.65)'); });
+  const spike = (x, y, w) => { poly(g, [x, y - w * 1.5, x + w, y + w * .3, x - w, y + w * .3], '#ff9f1c'); g.strokeStyle = '#c96a00'; g.lineWidth = 4; g.stroke(); };
+  spike(0, -266, 15); spike(0, -226, 16); spike(0, -182, 17); spike(0, -140, 17);
+  // tail swings towards the camera
+  const sw = Math.sin(p * .5) * 34 - s.lean * 40, tx = 92 + sw, ty = s.air ? -62 : -26;
+  g.beginPath(); g.moveTo(-42, -108); g.bezierCurveTo(-46, -26, 28 + sw * .4, 2, tx, ty); g.bezierCurveTo(44 + sw * .5, -38, 26, -64, 42, -108); g.quadraticCurveTo(0, -130, -42, -108);
+  g.fillStyle = main; g.fill(); ring();
+  spike(-3, -92, 14); spike(5 + sw * .12, -60, 12); spike(30 + sw * .36, (ty - 46) / 2 - 2, 9);
+  g.restore();
+}
+
+// ── sky, volcano and hills ──────────────────
+function backdrop(g, { W, H, HZ, pal, bgX, time, art }) {
+  const sky = g.createLinearGradient(0, 0, 0, HZ + 20); sky.addColorStop(0, pal.sky[0]); sky.addColorStop(1, pal.sky[1]);
+  g.fillStyle = sky; g.fillRect(-20, -20, W + 40, H + 40);
+  const m = Math.min(W, H);
+  if (pal.stars > .02) { const R = rng(11); g.fillStyle = '#fff'; for (let i = 0; i < 60; i++) { g.globalAlpha = pal.stars * (.35 + R() * .65); g.fillRect(art.mod(R() * W - bgX, W), R() * HZ * .85, 2, 2); } g.globalAlpha = 1; }
+  disc(g, art.mod(W * .2 - bgX * .5, W + 200) - 100, HZ * .34, m * .065, pal.orb);
+  for (let i = 0; i < 4; i++) { const cx = art.mod(i * W * .3 + 60 - bgX * 1.2 + time * 5, W + 240) - 120, cy = HZ * (.18 + (i % 3) * .15), r = m * .028;
+    g.fillStyle = 'rgba(255,255,255,' + (.8 - pal.stars * .55) + ')'; g.beginPath(); g.arc(cx, cy, r, 0, TAU); g.arc(cx + r * 1.2, cy - r * .5, r * 1.3, 0, TAU); g.arc(cx + r * 2.5, cy, r, 0, TAU); g.fill(); }
+  // volcano
+  const vx = art.mod(W * .76 - bgX * 1.6 + W * .5, W * 2) - W * .5, vh = HZ * .62, vw = Math.min(W * .3, HZ * .9);
+  poly(g, [vx - vw, HZ + 14, vx - vw * .2, HZ - vh, vx + vw * .2, HZ - vh, vx + vw, HZ + 14], pal.volcano);
+  poly(g, [vx - vw * .2, HZ - vh, vx + vw * .2, HZ - vh, vx + vw * .27, HZ - vh * .76, vx + vw * .1, HZ - vh * .86, vx, HZ - vh * .62, vx - vw * .12, HZ - vh * .84, vx - vw * .25, HZ - vh * .72], '#ff7a2f');
+  for (let i = 0; i < 4; i++) { const t = (time * .18 + i / 4) % 1; g.globalAlpha = (1 - t) * .55; disc(g, vx + t * vw * .55 + Math.sin(i * 3 + time) * 6, HZ - vh - t * HZ * .34, vw * (.1 + t * .17), '#e8e4f0'); }
+  g.globalAlpha = 1;
+  const ridge = (col, amp, base, k, len) => { g.fillStyle = col; g.beginPath(); g.moveTo(-20, HZ + 16); for (let x = -20; x <= W + 28; x += 8) { const u = (x + bgX * k) / len; g.lineTo(x, HZ - base - (Math.sin(u) * .6 + Math.sin(u * 2.7 + 1) * .4 + 1) * amp); } g.lineTo(W + 28, HZ + 16); g.fill(); };
+  ridge(pal.far, HZ * .09, HZ * .03, 2.4, 70);
+  ridge(pal.near, HZ * .045, 0, 4, 21);
+  g.fillStyle = pal.grass[0]; g.fillRect(-20, HZ + 12, W + 40, H - HZ + 20);
+}
+function slice(g, s) {
+  const { x1, y1, w1, x2, y2, w2, pal, band, quad } = s;
+  g.fillStyle = pal.grass[band]; g.fillRect(-20, y2 - 1, s.W + 40, y1 - y2 + 1);
+  quad(x1, y1, w1 * 1.18, x2, y2, w2 * 1.18, pal.edge[band]);
+  quad(x1, y1, w1 * 1.08, x2, y2, w2 * 1.08, pal.path[band]);
+  // stepping-stone lane marks and pebbles
+  if (s.i % 4 < 2) [-.33, .33].forEach(l => quad(x1 + w1 * l, y1, w1 * .022, x2 + w2 * l, y2, w2 * .022, pal.mark));
+  if (s.i % 7 === 0) { const l = ((s.i * 37) % 19) / 10 - .9; quad(x1 + w1 * l, y1, w1 * .05, x2 + w2 * l, y2, w2 * .03, pal.edge[0]); }
+}
+
+Runner.init({
+  key: 'dino', title: 'Dino Jump!', version: '2.0', seed: 23,
+  how: 'Swipe or tap ◀ ▶ to change paths. Tap or ⬆ to jump!<br>Grab the golden egg to turn into a GIANT dino.',
+  go: 'Run! 🏃', again: 'Run again! 🏃',
+  titles: [[900, '🌟 Dino Legend!'], [400, '🎉 Amazing Runner!'], [0, '💪 Try Again!']],
+  ouch: ['Oof!', 'Ouch!', 'Watch out!'], cheer: 'Roar! 🦖',
+  road: [[70, 0, 0], [80, 1.6, 8], [60, 0, -8], [90, -2, 0], [60, 0, 10], [70, 1.2, -10], [80, -1.4, 6], [70, 0, -6]],
+  props: [palm, palm, jungle, jungle, fern, fern, fern, mushroom, nest, longneck],
+  phases: [
+    { sky: ['#52bdf2', '#dcf7ff'], far: '#86c2a6', near: '#3f9a63', volcano: '#8d6f86', grass: ['#6ac94e', '#60bc46'], path: ['#e3b070', '#dba766'], edge: ['#9a6c40', '#b2804e'], mark: '#f3d29b', orb: '#fff3a3', stars: 0 },
+    { sky: ['#5b2a72', '#ffae66'], far: '#9a5575', near: '#46604a', volcano: '#5e3558', grass: ['#6f9c3f', '#659038'], path: ['#d08c56', '#c6824d'], edge: ['#7d4a30', '#93593a'], mark: '#eab384', orb: '#ffd27a', stars: .2 },
+    { sky: ['#0a0f38', '#34488f'], far: '#2a3866', near: '#17324c', volcano: '#251f4a', grass: ['#21604a', '#1d5542'], path: ['#827286', '#79697d'], edge: ['#473a58', '#554668'], mark: '#a797ac', orb: '#eef2ff', stars: 1 }
+  ],
+  backdrop, slice,
+  drawPlayer: drawDino,
+  obstacles: { low: [rocks, stump, prickle], tall: [totem, cactus], full: [longLog] },
+  coin: { img: berry },
+  power: { kind: 'giant', secs: 7, img: goldEgg, shout: 'GIANT DINO! 🦖' },
+  flutter: false, trail: false,
+  sparks: ['#ffd60a', '#ff6a6a', '#fff', '#7dff8a'], dust: ['#f0cf9c', '#d7a974']
 });
 </script></body></html>

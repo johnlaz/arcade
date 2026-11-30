@@ -1,258 +1,178 @@
 <!DOCTYPE html><html lang="en"><head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <title>🦄 Unicorn Run!</title>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&display=swap" rel="stylesheet">
-<style>
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{overflow:hidden;height:100dvh;width:100vw;user-select:none}
-#hud{position:fixed;top:0;left:0;right:0;height:52px;display:flex;align-items:center;
-  justify-content:space-between;padding:0 14px;background:rgba(180,100,255,.25);
-  backdrop-filter:blur(10px);z-index:10;gap:8px}
-.back-btn{background:rgba(255,255,255,.15);border:1.5px solid rgba(255,255,255,.3);border-radius:50%;
-  width:40px;height:40px;color:#fff;font-size:1.1rem;cursor:pointer;
-  display:flex;align-items:center;justify-content:center;text-decoration:none;flex-shrink:0}
-.hud-title{font-family:'Fredoka One',cursive;font-size:1rem;color:#fff;flex:1;text-align:center}
-.hud-right{display:flex;align-items:center;gap:10px;flex-shrink:0}
-.hud-lives{font-size:1rem}
-.hud-score{font-family:'Fredoka One',cursive;font-size:1rem;color:#FFD700}
-#canvas{position:fixed;top:52px;left:0;width:100%;height:calc(100dvh - 52px);display:block;cursor:pointer;touch-action:none}
-#overlay{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;
-  align-items:center;justify-content:center;gap:12px;
-  background:rgba(60,0,100,.88);backdrop-filter:blur(14px)}
-.ov-ico{font-size:5rem;animation:prance 1.2s ease-in-out infinite alternate}
-/* flip the overlay icon too so it faces right in the menu */
-@keyframes prance{from{transform:translateY(0) scaleX(-1) rotate(-5deg)}to{transform:translateY(-12px) scaleX(-1) rotate(5deg)}}
-.ov-title{font-family:'Fredoka One',cursive;font-size:2rem;color:#FFD700;text-align:center}
-.ov-sub{font-size:.9rem;color:rgba(255,255,255,.8);text-align:center;font-family:'Nunito',sans-serif;font-weight:700;line-height:1.55}
-.ov-score{font-family:'Fredoka One',cursive;font-size:1.2rem;color:#FF6B9D}
-.diff-row{display:flex;gap:8px}
-.diff-btn{background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.25);
-  border-radius:14px;padding:8px 16px;font-family:'Fredoka One',cursive;font-size:.9rem;
-  color:#fff;cursor:pointer;transition:all .15s;touch-action:manipulation}
-.diff-btn.active{background:linear-gradient(135deg,#FF6B9D,#C77DFF);border-color:transparent;color:#fff}
-.play-btn{background:linear-gradient(135deg,#FF6B9D,#C77DFF);border:none;border-radius:22px;
-  padding:13px 38px;font-family:'Fredoka One',cursive;font-size:1.1rem;color:#fff;
-  cursor:pointer;touch-action:manipulation;box-shadow:0 5px 18px rgba(199,125,255,.5)}
-.play-btn:active{transform:scale(.94)}
-</style></head><body>
-<div id="hud">
-  <a href="index.html" class="back-btn">🏠</a>
-  <div class="hud-title">🦄 Unicorn Run!</div>
-  <div class="hud-right">
-    <span class="hud-lives" id="livesDisplay">❤️❤️❤️</span>
-    <span class="hud-score">⭐ <span id="score">0</span></span>
-  </div>
-</div>
-<canvas id="canvas"></canvas>
-<div id="overlay">
-  <div class="ov-ico">🦄</div>
-  <div class="ov-title" id="ovTitle">Unicorn Run!</div>
-  <div class="ov-sub">Tap to jump over dark clouds!<br>Collect ⭐ stars for points! You get 3 lives!</div>
-  <div class="ov-score" id="finalScore"></div>
-  <div class="diff-row">
-    <button class="diff-btn active" id="d1" onclick="setDiff(1)">🌱 Easy</button>
-    <button class="diff-btn" id="d2" onclick="setDiff(2)">🔥 Medium</button>
-    <button class="diff-btn" id="d3" onclick="setDiff(3)">⚡ Hard</button>
-  </div>
-  <button class="play-btn" onclick="startGame()">Gallop! 🌈</button>
-</div>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="arcade-shell.css"><link rel="stylesheet" href="runner3d.css"></head><body class="shell full rn">
+<script src="arcade-shell.js"></script>
+<script src="runner3d.js"></script>
 <script>
-const canvas = document.getElementById('canvas');
-const ctx    = canvas.getContext('2d');
+'use strict';
+// Unicorn Run v2.0 — rainbow road in the sky. The engine is runner3d.js; everything here is the unicorn world.
+const { sprite, disc, oval, box, poly, starPath, rng, TAU } = Runner.art;
+const BOW = ['#ff5d8f', '#ff9f43', '#ffe45c', '#5ce08a', '#4ec3ff', '#a77bff'];
+const SOFT = ['#ff7ba5', '#ffb162', '#ffec82', '#7de8a2', '#74d0ff', '#bb99ff'];
 
-// ── DIFFICULTY ──────────────────────────────────────────────────
-const DIFF = {
-  1: { baseSpeed: 3,   grow: 0.018, minGap: 95,  maxGap: 170 },
-  2: { baseSpeed: 4.5, grow: 0.03,  minGap: 65,  maxGap: 120 },
-  3: { baseSpeed: 6,   grow: 0.05,  minGap: 45,  maxGap: 90  },
-};
-let diff = 1;
-function setDiff(d) {
-  diff = d;
-  [1,2,3].forEach(i => document.getElementById('d'+i).classList.toggle('active', i===d));
+function cloud(g, x, y, s, col) { [[0, 0, 1], [-1.25, .3, .72], [1.25, .3, .76], [-.5, .45, .8], [.55, .45, .82]].forEach(([a, b, r]) => disc(g, x + a * s, y + b * s, r * s, col)); }
+function bolt(g, x, y, s, col) { poly(g, [x - s * .1, y, x + s * .5, y, x + s * .1, y + s * .55, x + s * .45, y + s * .55, x - s * .35, y + s * 1.35, x - s * .05, y + s * .75, x - s * .4, y + s * .75], col || '#ffe14a'); g.strokeStyle = '#a86a00'; g.lineWidth = Math.max(3, s * .07); g.lineJoin = 'round'; g.stroke(); }
+// a cloud with a dark rim so it stands out against the rainbow
+function stormPuffs(g, puffs, col, light) {
+  puffs.forEach(([x, y, r]) => disc(g, x, y, r + 7, '#221a45'));
+  puffs.forEach(([x, y, r]) => disc(g, x, y, r, col));
+  puffs.forEach(([x, y, r]) => disc(g, x - r * .25, y - r * .35, r * .42, light));
+}
+function grumpy(g, x, y, s) {
+  [-1, 1].forEach(k => { disc(g, x + k * s, y, s * .55, '#fff'); disc(g, x + k * s * .85, y + s * .08, s * .27, '#1c1538'); });
+  g.strokeStyle = '#1c1538'; g.lineWidth = s * .28; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(x - s * 1.6, y - s * .85); g.lineTo(x - s * .45, y - s * .45); g.moveTo(x + s * 1.6, y - s * .85); g.lineTo(x + s * .45, y - s * .45); g.stroke();
+  g.beginPath(); g.arc(x, y + s * 1.35, s * .5, Math.PI * 1.15, Math.PI * 1.85); g.stroke();
 }
 
-// ── STATE ────────────────────────────────────────────────────────
-let W, H, GY;
-let obstacles = [], stars = [], sparkles = [];
-let score = 0, hiScore = +localStorage.getItem('uni_hi')||0;
-let speed, frame, running = false, raf;
-let lives, invincible = 0;
+// ── scenery floating beside the road ────────
+const prop = (img, w) => ({ img, w });
+const puff = prop(sprite(300, 170, g => { cloud(g, 150, 80, 66, '#e7dcff'); cloud(g, 150, 72, 62, '#ffffff'); }), 2200);
+const lolly = prop(sprite(220, 320, g => {
+  box(g, 102, 120, 16, 160, 6, '#fff'); disc(g, 110, 90, 82, '#ff6fa8');
+  g.strokeStyle = '#fff'; g.lineWidth = 15; g.lineCap = 'round'; g.beginPath(); for (let a = 0; a < 13; a += .2) { const r = a * 5.4; g.lineTo(110 + Math.cos(a) * r, 90 + Math.sin(a) * r); } g.stroke();
+  cloud(g, 110, 262, 44, '#fff');
+}), 1500);
+const castle = prop(sprite(340, 340, g => {
+  const tower = (x, y, w, h, roof) => { box(g, x, y, w, h, 6, '#ffd9ef'); poly(g, [x - 10, y + 4, x + w / 2, y - w * 1.1, x + w + 10, y + 4], roof); box(g, x + w / 2 - 9, y + 26, 18, 30, 9, '#8d5fd0'); poly(g, [x + w / 2, y - w * 1.1, x + w / 2 + 30, y - w * 1.1 + 10, x + w / 2, y - w * 1.1 + 20], '#ffd60a'); };
+  box(g, 90, 160, 160, 110, 8, '#ffeaf7'); tower(52, 128, 62, 140, '#a77bff'); tower(226, 128, 62, 140, '#4ec3ff'); tower(130, 96, 80, 170, '#ff5d8f');
+  box(g, 146, 208, 48, 62, 24, '#8d5fd0'); cloud(g, 92, 288, 44, '#fff'); cloud(g, 248, 288, 44, '#fff'); cloud(g, 170, 300, 40, '#fff');
+}), 3400);
+const balloon = prop(sprite(180, 330, g => {
+  g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.moveTo(90, 160); g.quadraticCurveTo(70, 220, 96, 270); g.stroke();
+  oval(g, 90, 90, 68, 82, '#4ec3ff'); oval(g, 66, 60, 17, 28, '#bfeaff', .45); poly(g, [76, 180, 90, 162, 104, 180], '#4ec3ff');
+  cloud(g, 96, 288, 28, '#fff');
+}), 1200);
+const gem = prop(sprite(220, 240, g => {
+  poly(g, [78, 190, 58, 100, 98, 24, 134, 104, 124, 190], '#c58bff'); poly(g, [98, 24, 134, 104, 124, 190, 100, 190], '#9a5ee6'); poly(g, [124, 190, 146, 116, 178, 86, 182, 150, 160, 190], '#6fdcff');
+  cloud(g, 110, 188, 48, '#fff');
+}), 1400);
+const arch = prop(sprite(1000, 900, g => {
+  g.lineWidth = 24; BOW.forEach((c, i) => { const r = 478 - i * 23; g.strokeStyle = c; g.beginPath(); g.moveTo(500 - r, 850); g.lineTo(500 - r, 500); g.arc(500, 500, r, Math.PI, 0); g.lineTo(500 + r, 850); g.stroke(); });
+  cloud(g, 90, 848, 40, '#fff'); cloud(g, 910, 848, 40, '#fff');
+}), 6200);
 
-const U = { x:0, y:0, vy:0, w:0, h:0, onGround:true };
+// ── things in the way ───────────────────────
+const stormLow = { img: sprite(240, 140, g => {
+  bolt(g, 66, 86, 34); bolt(g, 176, 86, 34);
+  stormPuffs(g, [[52, 80, 38], [188, 80, 38], [92, 56, 46], [150, 58, 44], [120, 84, 46]], '#5b4a8f', '#7d6ab8');
+  grumpy(g, 120, 66, 24);
+}), w: 1060, bits: ['#5b4a8f', '#8f7cc8', '#ffe14a'] };
+const thornGem = { img: sprite(240, 140, g => {
+  const spike = (pts, a, b) => { poly(g, pts, a); g.strokeStyle = '#221a45'; g.lineWidth = 8; g.lineJoin = 'round'; g.stroke(); poly(g, [pts[2], pts[3], pts[4], pts[5], pts[6], pts[7]], b); };
+  spike([14, 134, 34, 66, 64, 38, 86, 134, 50, 134], '#7a3fc0', '#5a2896');
+  spike([154, 134, 180, 40, 214, 62, 228, 134, 190, 134], '#7a3fc0', '#5a2896');
+  spike([68, 134, 88, 56, 122, 8, 162, 72, 174, 134], '#9a55e0', '#6f34b0');
+  disc(g, 112, 64, 9, '#fff');
+}), w: 1060, bits: ['#9a55e0', '#d9b8ff', '#6f34b0'] };
+// a big thunderhead standing on lightning: clearly too tall to jump
+const stormTower = { img: sprite(200, 330, g => {
+  bolt(g, 66, 130, 142); bolt(g, 146, 152, 126);
+  stormPuffs(g, [[48, 126, 40], [154, 124, 40], [64, 76, 44], [136, 72, 46], [100, 52, 44], [100, 118, 60]], '#443673', '#5d4b92');
+  grumpy(g, 100, 100, 28);
+}), w: 960, bits: ['#443673', '#8f7cc8', '#ffe14a'] };
+const spire = { img: sprite(200, 340, g => {
+  poly(g, [24, 332, 40, 170, 100, 10, 160, 170, 176, 332], '#4b2a7e'); g.strokeStyle = '#ff5d8f'; g.lineWidth = 10; g.lineJoin = 'round'; g.stroke();
+  poly(g, [100, 10, 160, 170, 176, 332, 112, 332], '#33195c'); poly(g, [100, 10, 62, 170, 100, 190], '#7b4fb8');
+  bolt(g, 100, 190, 66, '#ff8fbd'); disc(g, 76, 120, 10, '#fff');
+}), w: 960, bits: ['#4b2a7e', '#ff5d8f', '#7b4fb8'] };
+const stormWall = { img: sprite(900, 140, g => {
+  [150, 390, 630, 810].forEach(x => bolt(g, x, 84, 36));
+  const puffs = []; for (let i = 0; i < 12; i++) puffs.push([58 + i * 71, i % 2 ? 62 : 82, i % 2 ? 50 : 44]);
+  stormPuffs(g, puffs, '#5b4a8f', '#7d6ab8'); grumpy(g, 270, 66, 18); grumpy(g, 630, 66, 18);
+}), w: 4300, bits: ['#5b4a8f', '#8f7cc8', '#ffe14a'] };
 
-function resize() {
-  W = canvas.width  = canvas.offsetWidth;
-  H = canvas.height = canvas.offsetHeight;
-  GY = H * 0.78;
-}
-window.addEventListener('resize', () => { resize(); if (!running) drawStatic(); });
+// ── treats ──────────────────────────────────
+const star = sprite(128, 128, g => { starPath(g, 64, 68, 62, '#8a4b00'); starPath(g, 64, 66, 54, '#ffd60a'); disc(g, 50, 64, 5, '#5a3b00'); disc(g, 78, 64, 5, '#5a3b00'); g.strokeStyle = '#5a3b00'; g.lineWidth = 4; g.beginPath(); g.arc(64, 72, 12, .2, Math.PI - .2); g.stroke(); });
+const ring = sprite(160, 160, g => {
+  g.lineWidth = 8; disc(g, 80, 84, 70, '#fff');
+  BOW.forEach((c, i) => disc(g, 80, 84, 65 - i * 7, c)); disc(g, 80, 84, 25, '#fff'); starPath(g, 80, 85, 21, '#ffb000');
+  starPath(g, 134, 26, 20, '#fff'); starPath(g, 24, 136, 14, '#fff');
+});
 
-// ── START ────────────────────────────────────────────────────────
-function startGame() {
-  document.getElementById('overlay').style.display = 'none';
-  resize();
-  U.w = H*0.10; U.h = H*0.10;
-  U.x = W*0.12; U.y = GY - U.h;
-  U.vy = 0; U.onGround = true;
-  obstacles = []; stars = []; sparkles = [];
-  score = 0; speed = DIFF[diff].baseSpeed; frame = 0;
-  lives = 3; invincible = 0;
-  updateHUD();
-  running = true;
-  if (raf) cancelAnimationFrame(raf);
-  loop();
-}
-
-let lostAt = 0;
-function jump() {
-  if (!running) { if (Date.now() - lostAt > 900) startGame(); return; }
-  // Double-jump allowed on easy, single on harder
-  const maxJumps = diff === 1 ? 2 : 1;
-  if (!U.onGround && U.jumpCount >= maxJumps) return;
-  U.vy = H * -0.021;
-  U.onGround = false;
-  U.jumpCount = (U.jumpCount||0) + 1;
-  if (navigator.vibrate) navigator.vibrate(8);
-}
-
-// ── LOOP ─────────────────────────────────────────────────────────
-function loop() {
-  if (!running) return;
-  raf = requestAnimationFrame(loop);
-  frame++;
-
-  const cfg = DIFF[diff];
-  speed = cfg.baseSpeed + score * cfg.grow;
-
-  ctx.clearRect(0, 0, W, H);
-
-  // Sky — slowly shifting hue
-  const hue = (frame * 0.15) % 360;
-  const g = ctx.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, `hsl(${hue},75%,68%)`);
-  g.addColorStop(1, `hsl(${(hue+55)%360},65%,82%)`);
-  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-
-  // Rainbow ground
-  const rg = ctx.createLinearGradient(0, GY, 0, H);
-  rg.addColorStop(0, '#C77DFF'); rg.addColorStop(1, '#FF6B9D');
-  ctx.fillStyle = rg; ctx.fillRect(0, GY, W, H - GY);
-  ['#FF000099','#FF7F0099','#FFFF0099','#00FF0099','#0000FF99','#8B00FF99'].forEach((c,i) => {
-    ctx.fillStyle = c; ctx.fillRect(0, GY + i*4, W, 4);
-  });
-
-  // Sparkle trail behind unicorn
-  if (frame % 3 === 0) {
-    sparkles.push({ x: U.x, y: U.y + U.h*0.5 + (Math.random()-0.5)*U.h*0.4,
-      life: 30, vx: -1.5-Math.random(), vy: (Math.random()-0.5)*1.5,
-      emoji: ['✨','⭐','💜','🌸'][Math.floor(Math.random()*4)] });
+// ── the unicorn, seen from behind (hooves at 0,0) ──
+function drawUnicorn(g, s) {
+  const p = s.phase, edge = '#8f76cc';
+  const rim = () => { g.strokeStyle = edge; g.lineWidth = 5; g.stroke(); };
+  const lift = k => s.power ? 24 : s.air ? 30 : Math.max(0, Math.sin(p + (k > 0 ? Math.PI : 0))) * 40;
+  const leg = (x, top, w, h, up, col) => { box(g, x - w / 2, top - up, w, h, w / 2.4, col); rim(); box(g, x - w / 2 - 2, top - up + h - 22, w + 4, 22, 8, '#ff6fb5'); rim(); };
+  [-1, 1].forEach(k => leg(k * 30, -112, 24, 72, lift(-k) * .7, '#e3d9f7'));
+  [-1, 1].forEach(k => leg(k * 56, -92, 34, 90, lift(k), '#ffffff'));
+  g.save(); g.translate(0, s.air || s.power ? -4 : -Math.abs(Math.sin(p)) * 10);
+  if (s.power) {
+    const flap = Math.sin(s.time * 15) * .38;
+    [-1, 1].forEach(k => {
+      g.save(); g.translate(k * 52, -146); g.scale(k, 1); g.rotate(-.3 + flap);
+      for (let i = 3; i >= 0; i--) { oval(g, 36 + i * 26, -i * 14 + 6, 44 - i * 5, 17, i % 2 ? '#dff2ff' : '#ffffff', -.38); rim(); }
+      g.restore();
+    });
   }
-  for (let i = sparkles.length-1; i >= 0; i--) {
-    const s = sparkles[i];
-    s.x += s.vx; s.y += s.vy; s.life--;
-    ctx.globalAlpha = s.life / 30;
-    ctx.font = `${H*0.025}px serif`; ctx.textAlign = 'center';
-    ctx.fillText(s.emoji, s.x, s.y);
-    if (s.life <= 0) sparkles.splice(i, 1);
-  }
-  ctx.globalAlpha = 1;
-
-  // Stars (collectibles)
-  if (frame % 55 === 0) stars.push({ x: W+30, y: GY - U.h*(1.2+Math.random()*1.4), r: H*0.028 });
-  for (let i = stars.length-1; i >= 0; i--) {
-    const s = stars[i]; s.x -= speed * 0.7;
-    ctx.font = `${s.r*2.4}px serif`; ctx.textAlign = 'center';
-    ctx.fillText('⭐', s.x, s.y + s.r);
-    if (Math.abs(s.x - (U.x+U.w/2)) < s.r + U.w*0.4 &&
-        Math.abs((s.y+s.r) - (U.y+U.h/2)) < s.r + U.h*0.4) {
-      stars.splice(i, 1); score += 5; updateHUD(); continue;
-    }
-    if (s.x < -50) stars.splice(i, 1);
-  }
-
-  // Unicorn physics
-  U.vy += H * 0.0013;
-  U.y  += U.vy;
-  if (U.y >= GY - U.h) {
-    U.y = GY - U.h; U.vy = 0; U.onGround = true; U.jumpCount = 0;
-  }
-
-  // Draw unicorn — ctx.scale(-1,1) to face RIGHT
-  ctx.save();
-  ctx.translate(U.x + U.w/2, U.y + U.h);
-  ctx.scale(-1, 1);   // ← mirror so unicorn faces right
-  if (invincible === 0 || Math.floor(invincible/5) % 2 === 0) {
-    ctx.font = `${U.h * 1.3}px serif`;
-    ctx.textAlign = 'center';
-    ctx.fillText('🦄', 0, 0);
-  }
-  ctx.restore();
-  if (invincible > 0) invincible--;
-
-  // Obstacles (clouds)
-  if (frame % Math.max(cfg.minGap, cfg.maxGap - Math.floor(score/3)) === 0) spawnObstacle();
-  for (let i = obstacles.length-1; i >= 0; i--) {
-    const o = obstacles[i]; o.x -= o.speed;
-    ctx.font = `${o.h*2.3}px serif`; ctx.textAlign = 'center';
-    ctx.fillText('🌩️', o.x + o.w/2, o.y + o.h);
-
-    if (invincible === 0 &&
-        o.x < U.x + U.w*0.65 && o.x + o.w*0.65 > U.x &&
-        o.y < U.y + U.h*0.8  && o.y + o.h > U.y + U.h*0.15) {
-      obstacles.splice(i, 1);
-      loseLife(); continue;
-    }
-    if (o.x < -100) obstacles.splice(i, 1);
-  }
-
-  // Score ticker
-  if (frame % 7 === 0) { score++; updateHUD(); }
+  oval(g, 0, -124, 80, 66, '#ffffff'); rim();
+  oval(g, 0, -92, 56, 26, 'rgba(180,155,235,.28)');
+  starPath(g, 50, -128, 15, '#ffd60a'); starPath(g, -52, -112, 9, '#ff8fbd');
+  poly(g, [-34, -156, 34, -156, 24, -226, -24, -226], '#ffffff'); rim();
+  [-1, 1].forEach(k => { poly(g, [k * 40, -250, k * 46, -304, k * 12, -274], '#ffffff'); rim(); poly(g, [k * 37, -262, k * 40, -290, k * 22, -273], '#ffa8cf'); });
+  poly(g, [-13, -270, 13, -270, 0, -344], '#ffd23f'); g.strokeStyle = '#b77800'; g.lineWidth = 5; g.lineJoin = 'round'; g.stroke();
+  g.lineWidth = 4; [[-9, -290, 8, -298], [-6, -309, 5, -315]].forEach(([a, b, c, d]) => { g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.stroke(); });
+  oval(g, 0, -236, 48, 46, '#ffffff'); rim();
+  [-1, 1].forEach(k => { oval(g, k * 39, -232, 6, 10, '#2f2155'); disc(g, k * 37, -236, 2.5, '#fff'); disc(g, k * 36, -214, 9, 'rgba(255,110,160,.55)'); });
+  BOW.forEach((c, i) => { const sw = Math.sin(p * .8 + i * .8) * (3 + i * 2) - s.lean * i * 5, x = -i * i * 1.7 - i * 3 + sw; oval(g, x, -272 + i * 23, 28 - i, 17, c, .35 + i * .13); });
+  // tail
+  const sw = Math.sin(p * .55) * 34 - s.lean * 34, end = s.air || s.power ? -40 : -14;
+  g.lineCap = 'round'; g.lineWidth = 17;
+  [0, 5, 1, 4, 2, 3].forEach(i => { const o = i - 2.5; g.strokeStyle = BOW[i]; g.beginPath(); g.moveTo(o * 5, -126); g.quadraticCurveTo(o * 17 + sw * .2, -74, sw + o * 21, end - (3 - Math.abs(o)) * -6); g.stroke(); });
+  g.restore();
 }
 
-function spawnObstacle() {
-  obstacles.push({
-    x: W + 60,
-    y: GY - H * (0.10 + Math.random() * 0.16),
-    w: H * 0.07, h: H * 0.065,
-    speed: speed * (0.88 + Math.random() * 0.35),
-  });
+// ── sky, distant castle and cloud sea ───────
+function backdrop(g, { W, H, HZ, pal, bgX, time, art }) {
+  const sky = g.createLinearGradient(0, 0, 0, HZ); sky.addColorStop(0, pal.sky[0]); sky.addColorStop(1, pal.sky[1]);
+  g.fillStyle = sky; g.fillRect(-20, -20, W + 40, HZ + 40);
+  const sea = g.createLinearGradient(0, HZ, 0, H); sea.addColorStop(0, pal.sea[0]); sea.addColorStop(1, pal.sea[1]);
+  g.fillStyle = sea; g.fillRect(-20, HZ + 6, W + 40, H - HZ + 30);
+  const m = Math.min(W, H);
+  if (pal.stars > .02) { const R = rng(4); for (let i = 0; i < 70; i++) { const x = art.mod(R() * W - bgX, W), y = R() * HZ * .9, r = 1 + R() * 2.4; g.globalAlpha = pal.stars * (.4 + .6 * Math.abs(Math.sin(time * 1.5 + i))); starPath(g, x, y, r * 1.6, '#fff'); } g.globalAlpha = 1; }
+  // big soft rainbow and the sun or moon
+  g.globalAlpha = .45; g.lineWidth = m * .014;
+  const bx = art.mod(W * .3 - bgX * .8 + W * .5, W * 2) - W * .5;
+  BOW.forEach((c, i) => { g.strokeStyle = c; g.beginPath(); g.arc(bx, HZ + 20, HZ * .8 - i * m * .014, Math.PI, 0); g.stroke(); });
+  g.globalAlpha = 1;
+  disc(g, art.mod(W * .8 - bgX * .5, W + 200) - 100, HZ * .3, m * .06, pal.orb);
+  const cx = art.mod(W * .72 - bgX * 2 + W * .5, W * 2) - W * .5, u = Math.min(HZ * .09, W * .04);
+  [[-2.2, 3.4], [-1.1, 4.4], [0, 6], [1.1, 4.4], [2.2, 3.4]].forEach(([o, h]) => { box(g, cx + o * u - u * .42, HZ - h * u, u * .84, h * u, 2, pal.castle); poly(g, [cx + o * u - u * .62, HZ - h * u + 2, cx + o * u, HZ - h * u - u * 1.4, cx + o * u + u * .62, HZ - h * u + 2], pal.castle); });
+  const row = (col, r, y, k, drift) => { const step = r * 1.5, off = art.mod(bgX * k + time * drift, step * 4); g.fillStyle = col; g.beginPath(); for (let i = -3, x = -off - step * 3; x < W + step * 2; i++, x += step) { const rr = r * (.75 + .25 * Math.abs(Math.sin(art.mod(i, 4) * 1.9))); g.moveTo(x + rr, y); g.arc(x, y, rr, 0, TAU); } g.fill(); g.fillRect(-20, y, W + 40, r * .5); };
+  row(pal.far, m * .055, HZ + 2, 2.2, 3);
+  row(pal.sea[0], m * .04, HZ + m * .045, 4, 7);
+}
+function slice(g, s) {
+  const { x1, y1, w1, x2, y2, w2, band, quad, pal } = s;
+  quad(x1, y1, w1 * 1.17, x2, y2, w2 * 1.17, pal.edge[band]);
+  for (let j = 0; j < 6; j++) { const c = -1.08 + (j + .5) * .36; quad(x1 + w1 * c, y1, w1 * .183, x2 + w2 * c, y2, w2 * .183, (band ? BOW : SOFT)[j]); }
+  if (s.i % 4 < 2) [-.33, .33].forEach(l => quad(x1 + w1 * l, y1, w1 * .024, x2 + w2 * l, y2, w2 * .024, 'rgba(255,255,255,.95)'));
+  if (pal.stars > .4) quad(x1, y1, w1 * 1.08, x2, y2, w2 * 1.08, 'rgba(25,10,70,' + (pal.stars - .4) * .35 + ')');
 }
 
-function loseLife() {
-  lives--;
-  invincible = 90;
-  updateHUD();
-  if (lives <= 0) {
-    running = false;
-    cancelAnimationFrame(raf);
-    if (score > hiScore) { hiScore = score; localStorage.setItem('uni_hi', hiScore); }
-    lostAt = Date.now();
-    setTimeout(showGameOver, 300);
-  }
-}
-
-function showGameOver() {
-  const ov = document.getElementById('overlay');
-  ov.style.display = 'flex';
-  document.getElementById('ovTitle').textContent =
-    score >= 200 ? 'Rainbow Queen! 👑' : score >= 80 ? 'Magic Runner! ✨' : 'Try Again! 🦄';
-  document.getElementById('finalScore').textContent = `Score: ${score} | Best: ${hiScore}`;
-}
-
-function updateHUD() {
-  document.getElementById('score').textContent = score;
-  document.getElementById('livesDisplay').textContent = '❤️'.repeat(Math.max(0, lives));
-}
-
-function drawStatic() {
-  resize(); ctx.clearRect(0, 0, W, H);
-  const g = ctx.createLinearGradient(0,0,0,H);
-  g.addColorStop(0,'#b388ff'); g.addColorStop(1,'#f8bbd0');
-  ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
-}
-
-canvas.addEventListener('pointerdown', e => { e.preventDefault(); jump(); });
-document.addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); jump(); } });
-resize(); drawStatic();
+Runner.init({
+  key: 'uni', title: 'Unicorn Run!', version: '2.0', seed: 41,
+  how: 'Swipe or tap ◀ ▶ to change lanes. Tap to jump, tap again to flutter!<br>Catch the rainbow ring to FLY.',
+  go: 'Gallop! 🌈', again: 'Gallop again! 🌈',
+  titles: [[900, 'Rainbow Queen! 👑'], [400, 'Magic Runner! ✨'], [0, '💫 Try Again!']],
+  ouch: ['Oh no!', 'Bonk!', 'Whoops!'], cheer: 'Sparkly! ✨',
+  road: [[70, 0, 0], [90, -1.8, 5], [60, 0, -5], [80, 2, 0], [60, 0, 7], [90, -1.2, -7], [70, 1.6, 4], [60, 0, -4]],
+  props: [puff, puff, puff, lolly, balloon, gem, castle, puff], arch,
+  phases: [
+    { sky: ['#62b4ff', '#ffd9f3'], sea: ['#ffffff', '#b9a6f5'], far: '#eadfff', castle: '#c99bec', edge: ['#ffffff', '#ffe3f5'], orb: '#fff7ae', stars: 0 },
+    { sky: ['#5a3da6', '#ffb48c'], sea: ['#ffd6c8', '#8266cc'], far: '#f0b4da', castle: '#9a5fc4', edge: ['#ffe9c2', '#ffd3a8'], orb: '#ffe08a', stars: .2 },
+    { sky: ['#090a36', '#4a2d8c'], sea: ['#6d60c2', '#191152'], far: '#4c3e9c', castle: '#2e2374', edge: ['#c9bcff', '#8f7ee0'], orb: '#f0f4ff', stars: 1 }
+  ],
+  backdrop, slice,
+  drawPlayer: drawUnicorn,
+  obstacles: { low: [stormLow, thornGem], tall: [stormTower, spire], full: [stormWall] },
+  coin: { img: star },
+  power: { kind: 'fly', secs: 7, img: ring, shout: 'FLY! 🌈' },
+  flutter: true, trail: true,
+  sparks: ['#ffd60a', '#ff8fbd', '#ffffff', '#7ee8ff', '#c49bff'], dust: ['#ffffff', '#e4d6ff']
+});
 </script></body></html>
