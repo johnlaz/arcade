@@ -1,13 +1,13 @@
 # arcade
 Arcade for Cathy's Neighborhood — a kids' game library that installs as an app and works offline.
 
-**Version:** v10 · LAZLAB Creations · lazlab.io@gmail.com
+**Version:** v11 · LAZLAB Creations · lazlab.io@gmail.com
 
 ## Game controllers
 Pair a Bluetooth or USB controller, open a game and press any button.
 
 Supported so far: Kart Racer, Slither Munch, Hoppy Dash, Star Smasher, Memory Magic, Dino Jump,
-Unicorn Run.
+Unicorn Run, Scoop Rush.
 
 | Control | What it does |
 |---|---|
@@ -15,6 +15,7 @@ Unicorn Run.
 | A | Choose, jump, launch, flip |
 | Start | Play / pause |
 | Dino Jump / Unicorn Run | Left / right changes path, A or up jumps |
+| Scoop Rush | D-pad picks a tub, A adds it to the cone |
 | Memory Magic only | Y new deal, LB / RB change level |
 
 Touching the screen brings the on-screen buttons back.
@@ -28,6 +29,11 @@ Kart Racer has its own built-in version.
 Dino Jump and Unicorn Run (both v2.0) share one behind-the-view runner: three lanes, jump, collect, one
 power-up, Easy / Medium / Hard. Each game's HTML file holds only its theme: art, colours, obstacles and words.
 Touch: swipe or use the ◀ ▶ buttons; tap or ⬆ to jump. Keyboard: arrows or A / D, Space to jump, P to pause.
+
+## Scoop Rush (`icecream.html`, v2.0)
+Each customer shows an order. Tap the tubs from the bottom scoop to the top, then the topping.
+Easy has no timer and shows hints; Medium and Hard add patience bars and three hearts. Finish the day to
+move to the next, with taller orders. Keyboard: number keys pick tubs, P pauses.
 
 ## Releasing
 Bump `VERSION` in `sw.js` and the footer number in `index.html`; add any new shared file to `CORE`.
