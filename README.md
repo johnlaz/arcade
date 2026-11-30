@@ -1,17 +1,16 @@
 # arcade
 Arcade for Cathy's Neighborhood — a kids' game library that installs as an app and works offline.
 
-**Version:** v19 · LAZLAB Creations · lazlab.io@gmail.com
+**Version:** v20 · LAZLAB Creations · lazlab.io@gmail.com
 
 ## Game controllers
 Pair a Bluetooth or USB controller, open a game and press any button.
 
-Supported so far: Kart Racer, Slither Munch, Hoppy Dash, Star Smasher, Memory Magic, Dino Jump,
-Unicorn Run, Scoop Rush, Balloon Pop,
-Fruit Catch, Shark Dodge, Flutter Fly, Paddle Battle, Candy Match, Color Sort, Pop It Frenzy, Echo Echo,
-Whack-a-Mole, Piano Stars, Word Builder, Bakery Boss, Paint by Number, Connect the Stars, Castle Builder,
-Fish Tank, Beat Tap, Maze Runner, Chomp Chase, Block Bash, Star Blaster, Claw Master, Chick Fling, Sling Birds, Barrel Bash,
-Space Explorer.
+All 35 built-in games work with a controller, and so does the menu. (Wiggle Room, Marble Games and
+Domino Studio are separate apps with their own controls.)
+
+On the menu: D-pad / stick moves between games, LB / RB jump between sections, A opens the game.
+The menu also reopens at the spot you left.
 
 | Control | What it does |
 |---|---|

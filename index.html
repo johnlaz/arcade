@@ -239,6 +239,18 @@ footer {
   position: relative; z-index: 1;
 }
 footer a { color: rgba(199,184,255,.35); text-decoration: none; }
+
+/* installed app: no header button that leaves the arcade */
+@media (display-mode: standalone) { .home-btn { display: none; } }
+html.standalone .home-btn { display: none; }
+
+/* controller highlight */
+.card.pad-focus { outline: 4px solid var(--gold); outline-offset: 3px; transform: translateY(-3px) scale(1.04); box-shadow: 0 0 22px rgba(255,215,0,.55); z-index: 3; }
+.pad-toast {
+  position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 50;
+  background: rgba(20,8,46,.96); border: 2px solid var(--gold); border-radius: 999px;
+  padding: 9px 18px; font-family: var(--font-title); font-size: .85rem; white-space: nowrap;
+}
 </style>
 </head>
 <body>
@@ -618,7 +630,7 @@ footer a { color: rgba(199,184,255,.35); text-decoration: none; }
 <footer>
   <a href="https://johnlaz.github.io/cathyshood/">🏠 Back to Cathy's Neighborhood</a>
   &nbsp;·&nbsp; 38 games &nbsp;·&nbsp; ✨ More coming soon!
-  &nbsp;·&nbsp; v19
+  &nbsp;·&nbsp; v20
 </footer>
 
 
@@ -653,6 +665,115 @@ footer a { color: rgba(199,184,255,.35); text-decoration: none; }
   // iPhone / iPad Safari has no install prompt: show the manual steps
   var ua = navigator.userAgent, ios = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   if (ios) tip.classList.add('show');
+})();
+</script>
+
+<script>
+/* Menu: remember the scroll spot, and pick games with a controller */
+(function () {
+  var KEY = 'arcade_menu';
+  var cards = Array.prototype.slice.call(document.querySelectorAll('a.card'));
+  var saved = {};
+  try { saved = JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch (e) {}
+  var last = saved.last || null;
+
+  if (window.navigator.standalone === true) document.documentElement.classList.add('standalone');
+
+  /* ---------- scroll position ---------- */
+  function save() {
+    try { sessionStorage.setItem(KEY, JSON.stringify({ y: window.scrollY, last: last })); } catch (e) {}
+  }
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  var moved = false;
+  function restore() { if (!moved && saved.y > 0) window.scrollTo(0, saved.y); }
+  ['touchstart', 'wheel', 'pointerdown', 'keydown'].forEach(function (t) {
+    window.addEventListener(t, function () { moved = true; }, { passive: true });
+  });
+  restore();
+  window.addEventListener('load', restore);
+  window.addEventListener('pagehide', save);
+  cards.forEach(function (c) {
+    c.addEventListener('click', function () { last = c.getAttribute('href'); save(); });
+  });
+
+  /* ---------- controller ---------- */
+  var BTN = { a: 0, lb: 4, rb: 5, start: 9, up: 12, down: 13, left: 14, right: 15 };
+  var DIRS = ['up', 'down', 'left', 'right'];
+  var focus = null, prev = null, rep = { dir: null, t: 0 }, then = performance.now(), toastEl = null;
+
+  function mid(el) { var r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
+  function setFocus(el, scroll) {
+    if (focus) focus.classList.remove('pad-focus');
+    focus = el;
+    if (!el) return;
+    el.classList.add('pad-focus');
+    if (scroll) { moved = true; el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+  }
+  function inView(el) { var y = mid(el).y; return y > 0 && y < window.innerHeight; }
+  function first() {
+    var was = cards.filter(function (c) { return c.getAttribute('href') === last; })[0];
+    if (was && inView(was)) return was;
+    return cards.filter(inView)[0] || cards[0];
+  }
+  function navigate(dir) {
+    var i = cards.indexOf(focus), to = null;
+    if (dir === 'left' || dir === 'right') to = cards[i + (dir === 'right' ? 1 : -1)];
+    else {
+      var from = mid(focus), best = Infinity, sign = dir === 'down' ? 1 : -1;
+      cards.forEach(function (c) {
+        var p = mid(c), dy = (p.y - from.y) * sign;
+        if (dy < 20) return;
+        var score = Math.round(dy / 20) * 10000 + Math.abs(p.x - from.x);   // nearest row first, then nearest column
+        if (score < best) { best = score; to = c; }
+      });
+    }
+    if (to) setFocus(to, true);
+    else if (focus) focus.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
+  function section(step) {
+    var secs = Array.prototype.slice.call(document.querySelectorAll('.section'));
+    var i = secs.indexOf(focus.closest('.section'));
+    var s = secs[(i + step + secs.length) % secs.length];
+    setFocus(s.querySelector('a.card'), true);
+  }
+  function toast(text) {
+    if (toastEl) toastEl.remove();
+    var el = toastEl = document.createElement('div');
+    el.className = 'pad-toast'; el.textContent = text; document.body.appendChild(el);
+    setTimeout(function () { el.remove(); }, 3200);
+  }
+  function poll(now) {
+    requestAnimationFrame(poll);
+    var ms = Math.min(now - then, 100); then = now;
+    var pads = navigator.getGamepads ? Array.prototype.slice.call(navigator.getGamepads()).filter(Boolean) : [];
+    if (!pads.length || document.hidden) { prev = null; return; }
+    var down = {};
+    pads.forEach(function (p) {
+      for (var n in BTN) { var b = p.buttons[BTN[n]]; if (b && (b.pressed || b.value > 0.5)) down[n] = true; }
+      var x = p.axes[0] || 0, y = p.axes[1] || 0;
+      if (Math.max(Math.abs(x), Math.abs(y)) > 0.55) down[Math.abs(x) > Math.abs(y) ? (x < 0 ? 'left' : 'right') : (y < 0 ? 'up' : 'down')] = true;
+    });
+    // a button still held from the last game must be let go before it counts
+    if (!prev) { prev = down; return; }
+    var hit = function (n) { return down[n] && !prev[n]; };
+    var dir = DIRS.filter(function (d) { return down[d]; })[0] || null;
+    var any = Object.keys(down).some(function (n) { return hit(n); });
+    if (!focus) {
+      if (any) { setFocus(first(), true); rep = { dir: dir, t: 420 }; }
+    } else {
+      if (dir && dir !== rep.dir) { navigate(dir); rep = { dir: dir, t: 420 }; }
+      else if (dir) { rep.t -= ms; if (rep.t <= 0) { navigate(dir); rep.t = 160; } }
+      else rep.dir = null;
+      if (hit('lb')) section(-1);
+      if (hit('rb')) section(1);
+      if (hit('a') || hit('start')) { if (inView(focus)) focus.click(); else focus.scrollIntoView({ block: 'center' }); }
+    }
+    prev = down;
+  }
+  requestAnimationFrame(poll);
+  window.addEventListener('gamepadconnected', function () { toast('\ud83c\udfae Controller ready \u2014 A to play'); });
+  window.addEventListener('gamepaddisconnected', function () { setFocus(null); });
+  window.addEventListener('pointerdown', function () { setFocus(null); }, { passive: true });
 })();
 </script>
 
