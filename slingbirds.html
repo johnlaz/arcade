@@ -14,17 +14,12 @@
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 html,body{height:100%;overflow:hidden;background:#1b0f3d;touch-action:none;overscroll-behavior:none}
 body{font-family:var(--font-body);color:#fff}
-#app{height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-.top{display:flex;align-items:center;gap:8px;padding:6px 10px;background:linear-gradient(180deg,#2c1763,#21104d);border-bottom:2px solid rgba(255,255,255,.12)}
-.round-btn{width:40px;height:40px;border-radius:50%;border:1.5px solid rgba(255,255,255,.25);background:rgba(255,255,255,.12);color:#e3d9ff;font-size:1.1rem;display:flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer;flex:none;font-family:inherit}
-.round-btn:active{background:rgba(255,255,255,.25)}
-.lvl{font-family:var(--font-title);font-size:1.15rem;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lvl small{display:block;font-family:var(--font-body);font-weight:800;font-size:.62rem;color:rgba(199,184,255,.8)}
-.chip{background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.16);border-radius:14px;padding:3px 10px;text-align:center;min-width:64px}
-.chip b{display:block;font-family:var(--font-title);font-weight:400;font-size:1rem;line-height:1.15}
-.chip span{font-size:.55rem;font-weight:900;color:rgba(199,184,255,.8)}
-#stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative;background:#1b0f3d}
-#cv{display:block;touch-action:none;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.45)}
+#cv{display:block;touch-action:none;border-radius:14px}
+.sh-hud .pill{background:rgba(255,255,255,.09);border:2px solid rgba(255,255,255,.17);text-align:center;overflow:hidden}
+.sh-hud .lbl{color:#d9ccff;text-transform:uppercase;font-weight:900;overflow:hidden;text-overflow:ellipsis}
+.sh-hud .val{font-family:var(--font-title);color:var(--gold)}
+.tbtn{flex:none;align-self:center;width:42px;height:42px;border-radius:50%;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;font:400 20px/1 var(--font-title);cursor:pointer;padding:0}
+.tbtn:active{transform:scale(.92)}
 #toast{position:absolute;left:50%;top:10px;transform:translateX(-50%);opacity:0;pointer-events:none;font-family:var(--font-title);font-size:1.05rem;padding:7px 18px;border-radius:24px;
   background:linear-gradient(135deg,#ffd700,#ff9500);color:#4a1d00;box-shadow:0 6px 18px rgba(0,0,0,.4);z-index:5;white-space:nowrap;max-width:94%}
 #toast.show{animation:tpop 2.6s ease forwards}
@@ -34,8 +29,8 @@ body{font-family:var(--font-body);color:#fff}
 #rot button{margin-left:auto;border:none;background:rgba(255,255,255,.15);color:#fff;border-radius:12px;padding:6px 10px;font-weight:900;font-family:inherit}
 @media (orientation:portrait) and (max-width:700px){#rot.on{display:flex}}
 
-.overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:20;background:rgba(16,4,38,.8);backdrop-filter:blur(3px);padding:12px;overflow:auto}
-.overlay.show{display:flex}
+#overlay{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:62px 12px 12px;background:rgba(16,4,38,.8)}
+#overlay.hidden,.panel[hidden]{display:none}
 .panel{width:100%;max-width:400px;max-height:100%;overflow:auto;text-align:center;background:linear-gradient(170deg,rgba(255,255,255,.17),rgba(255,255,255,.06));border:2px solid rgba(255,255,255,.22);border-radius:26px;padding:16px;box-shadow:0 18px 50px rgba(0,0,0,.55);animation:rise .3s ease}
 @keyframes rise{from{transform:translateY(22px) scale(.95);opacity:0}to{transform:none;opacity:1}}
 .panel h1,.panel h2{font-family:var(--font-title);font-weight:400;font-size:1.8rem;line-height:1.1;margin:2px 0 4px;background:linear-gradient(135deg,var(--gold),var(--pink),var(--cyan));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
@@ -61,56 +56,65 @@ body{font-family:var(--font-body);color:#fff}
 .legend{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:4px 0 8px}
 .legend span{font-size:.68rem;font-weight:900;background:rgba(255,255,255,.1);border-radius:12px;padding:3px 9px}
 @media (prefers-reduced-motion:reduce){.panel,.stars span.pop,#toast.show{animation:none}#toast.show{opacity:1}}
+.lv.sh-go{outline:3px solid #ffd700;outline-offset:1px}
+body.pad-mode #rot{display:none!important}
+@media (max-height:520px){
+  #overlay{padding:8px 64px}
+  .panel{max-width:560px;padding:10px 16px}
+  .panel h1,.panel h2{font-size:1.4rem;margin:0}.panel p{font-size:.75rem;margin:2px 0 4px}
+  .legend{margin:2px 0 4px}.legend span{font-size:.6rem;padding:1px 8px}
+  .grid{gap:6px;margin:4px 0 0;max-width:340px;margin-left:auto;margin-right:auto}.lv{aspect-ratio:auto;height:44px;font-size:1.1rem;border-radius:12px}
+  .btn{padding:6px 12px;margin-top:6px;font-size:.95rem}
+  .stars{font-size:1.7rem;margin:0}.big{font-size:1.5rem}
+  .panel .btn.alt{margin-top:6px}
+}
+@media (max-height:340px){.legend,#ovMenu p{display:none}}
 </style>
+<link rel="stylesheet" href="arcade-shell.css">
 </head>
-<body>
-<div id="app">
-  <div class="top">
-    <button class="round-btn" id="btnMenu" aria-label="Levels">☰</button>
-    <div class="lvl"><span id="lvlName">Sling Birds!</span><small id="lvlSub">Level 1</small></div>
-    <div class="chip"><b id="score">0</b><span>SCORE</span></div>
-    <div class="chip"><b id="left">0</b><span>BIRDS</span></div>
-    <button class="round-btn" id="btnRestart" aria-label="Restart level">↻</button>
-    <button class="round-btn" id="btnSnd" aria-label="Sound on or off">🔊</button>
+<body class="shell full">
+<div class="sh">
+  <a href="index.html" class="sh-home" aria-label="Back to arcade">🏠</a>
+  <div class="sh-hud">
+    <div class="pill"><div class="lbl" id="lvlName">Level</div><div class="val" id="lvlSub">1</div></div>
+    <div class="pill"><div class="lbl">Score</div><div class="val" id="score">0</div></div>
+    <button type="button" class="tbtn" id="btnRestart" aria-label="Restart level">↻</button>
+    <button type="button" class="tbtn" id="btnMenu" aria-label="Levels">☰</button>
   </div>
-
-  <div id="stage">
+  <div class="sh-slot"></div>
+  <main class="sh-stage" id="stage">
     <canvas id="cv" aria-label="Sling Birds game"></canvas>
     <div id="toast"></div>
     <div id="rot" class="on"><span class="ic">📱</span><span>Turn your device sideways for a bigger view!</span><button id="rotX">OK</button></div>
-
-    <div class="overlay show" id="ovMenu">
-      <div class="panel">
+  </main>
+</div>
+<div id="overlay">
+    <div class="panel" id="ovMenu">
         <h1>Sling Birds!</h1>
-        <p>Drag back the slingshot, let go, and pop all the green slimes!</p>
+        <p>Drag back the slingshot, let go, and pop all the green slimes!<span class="pad-hint">🎮 Stick or D-pad aims · A flings · Y levels</span></p>
         <div class="legend"><span>🐦 Chirp: plain</span><span>🟡 Zip: tap to zoom</span><span>⚫ Boom: tap to blast</span></div>
         <div class="grid" id="levelGrid"></div>
-        <a class="btn ghost" href="index.html">← Back to Arcade</a>
+        <button type="button" class="btn ghost" id="btnSnd">🔊 Sound on</button>
       </div>
-    </div>
 
-    <div class="overlay" id="ovWin">
-      <div class="panel">
+    <div class="panel" id="ovWin" hidden>
         <h2 id="winTitle">Level clear!</h2>
         <div class="stars" id="winStars"></div>
         <div class="big" id="winScore">0</div>
         <div id="winBest"></div>
-        <div class="row"><button class="btn ghost" id="btnReplay">↻ Replay</button><button class="btn" id="btnNext">Next ▶</button></div>
+        <div class="row"><button class="btn ghost" id="btnReplay">↻ Replay</button><button class="btn sh-go" id="btnNext">Next ▶</button></div>
         <button class="btn alt" id="btnLevels1">☰ All Levels</button>
       </div>
-    </div>
 
-    <div class="overlay" id="ovLose">
-      <div class="panel">
+    <div class="panel" id="ovLose" hidden>
         <h2>Oh no! 😮</h2>
         <p id="loseMsg">Some slimes are still giggling. Try a different angle!</p>
-        <button class="btn" id="btnRetry">Try Again!</button>
+        <button class="btn sh-go" id="btnRetry">Try Again!</button>
         <button class="btn alt" id="btnLevels2">☰ All Levels</button>
       </div>
-    </div>
-  </div>
 </div>
 
+<script src="arcade-shell.js"></script>
 <script>/*! Matter.js (MIT) — https://brm.io/matter-js/ */
 /*!
  * matter-js 0.20.0 by @liabru
@@ -407,6 +411,7 @@ if (typeof module !== 'undefined') module.exports = SIM;
 <script>
 (function(){
 'use strict';
+var shell = null;
 var W = SIM.W, H = SIM.H, GROUND = SIM.GROUND, SLING = SIM.SLING;
 var $ = function(id){ return document.getElementById(id); };
 
@@ -455,18 +460,16 @@ var sfx = {
 
 /* ───────── canvas ───────── */
 var cv = $('cv'), ctx = cv.getContext('2d');
-var scale = 1, dpr = 1;
-function fit(){
-  var st = $('stage');
-  var aw = st.clientWidth, ah = st.clientHeight;
+var scale = 1, dpr = 1, VW = W, VH = H, ox = 0, oy = 0;
+function fit(aw, ah){
+  aw = Math.floor(aw); ah = Math.floor(ah);
   scale = Math.max(.2, Math.min(aw / W, ah / H));
-  dpr = Math.min(window.devicePixelRatio || 1, 3);
-  cv.style.width = Math.floor(W*scale) + 'px';
-  cv.style.height = Math.floor(H*scale) + 'px';
-  cv.width = Math.floor(W*scale*dpr); cv.height = Math.floor(H*scale*dpr);
+  dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  VW = aw / scale; VH = ah / scale; ox = (VW - W) / 2; oy = (VH - H) * .72;
+  cv.style.width = aw + 'px'; cv.style.height = ah + 'px';
+  cv.width = Math.round(aw*dpr); cv.height = Math.round(ah*dpr);
+  bg = null;
 }
-window.addEventListener('resize', fit);
-window.addEventListener('orientationchange', function(){ setTimeout(fit, 150); });
 
 /* ───────── game state ───────── */
 var G = null;             // current play state
@@ -486,7 +489,7 @@ function newGame(idx){
   parts = []; popups = []; shake = 0; acc = 0;
   mode = 'play';
   $('lvlName').textContent = sim.level.name;
-  $('lvlSub').textContent = 'Level ' + (idx+1) + ' of ' + SIM.LEVELS.length;
+  $('lvlSub').textContent = idx+1;
   hideOv();
   loadNext();
   updateHud();
@@ -502,23 +505,23 @@ function loadNext(){
 }
 function updateHud(){
   $('score').textContent = G ? G.score : 0;
-  $('left').textContent = G ? (G.queue.length + (G.current && G.phase === 'aim' ? 1 : 0)) : 0;
 }
 var toastTimer = 0, loseTimer = 0;
-function toast(msg){ var t = $('toast'); t.textContent = msg; t.classList.remove('show'); void t.offsetWidth; t.classList.add('show'); }
+function toast(msg){ if (document.body.classList.contains('pad-mode')) msg = msg.replace('Tap the screen', 'Press A').replace(/^Tap /, 'Press A '); var t = $('toast'); t.textContent = msg; t.classList.remove('show'); void t.offsetWidth; t.classList.add('show'); }
 
 /* ───────── input ───────── */
 function toWorld(e){
   var r = cv.getBoundingClientRect();
-  return { x:(e.clientX - r.left) / r.width * W, y:(e.clientY - r.top) / r.height * H };
+  return { x:(e.clientX - r.left) / scale - ox, y:(e.clientY - r.top) / scale - oy };
 }
 cv.addEventListener('pointerdown', function(e){
-  if (mode !== 'play' || !G || G.over) return;
-  audio();
+  if (mode !== 'play' || !G || G.over || (shell && shell.paused)) return;
+  audio(); keyAim = false;
   var p = toWorld(e);
   if (G.phase === 'aim' && G.current){
     var dx = p.x - SLING.x, dy = p.y - SLING.y;
-    if (dx*dx + dy*dy < 110*110){ G.dragging = true; try { cv.setPointerCapture(e.pointerId); } catch(_){} moveAim(p); sfx.stretch(); }
+    var reach = Math.max(120, 70 / scale);
+    if (dx*dx + dy*dy < reach*reach){ G.dragging = true; try { cv.setPointerCapture(e.pointerId); } catch(_){} moveAim(p); sfx.stretch(); }
   } else if (G.phase === 'fly'){
     if (SIM.ability(G.sim)) { /* events handle fx */ }
   }
@@ -528,6 +531,9 @@ cv.addEventListener('pointermove', function(e){ if (G && G.dragging) { moveAim(t
 function endDrag(e){
   if (!G || !G.dragging) return;
   G.dragging = false;
+  shoot();
+}
+function shoot(){
   var px = SLING.x - G.pos.x, py = SLING.y - G.pos.y, len = Math.sqrt(px*px + py*py);
   if (len < 22){ G.pos = { x:SLING.x, y:SLING.y }; return; }
   var v = SIM.POWER;
@@ -544,10 +550,38 @@ function moveAim(p){
   var x = SLING.x + dx; if (x > SLING.x + 6) x = SLING.x + 6;
   G.pos = { x:x, y:y };
 }
+var held = {}, aim = { x:-60, y:32 }, keyAim = false;
+function padAiming(){ return keyAim || document.body.classList.contains('pad-mode'); }
+function nudge(dx, dy){
+  if (mode !== 'play' || !G || G.phase !== 'aim' || G.dragging) return;
+  keyAim = true;
+  var x = Math.min(6, aim.x + dx), y = Math.min(GROUND - 18 - SLING.y, aim.y + dy);
+  var d = Math.sqrt(x*x + y*y), k = d > SIM.MAXPULL ? SIM.MAXPULL / d : d < 26 ? 26 / (d || 1) : 1;
+  aim.x = x * k; aim.y = y * k;
+  if (!d) aim.x = -26;
+}
+function fire(){
+  if (mode !== 'play' || !G || G.over || (shell && shell.paused)) return;
+  audio();
+  if (G.phase === 'fly'){ SIM.ability(G.sim); return; }
+  if (G.phase !== 'aim' || !G.current || G.dragging) return;
+  if (!padAiming()){ keyAim = true; return; }     // first press only shows the aim
+  moveAim({ x:SLING.x + aim.x, y:SLING.y + aim.y }); shoot();
+}
+function aimTick(){
+  if (held.ArrowLeft) nudge(-1.5, 0); if (held.ArrowRight) nudge(1.5, 0);
+  if (held.ArrowUp) nudge(0, -1.5); if (held.ArrowDown) nudge(0, 1.5);
+  if (G.phase === 'aim' && G.current && !G.dragging){
+    if (padAiming()) moveAim({ x:SLING.x + aim.x, y:SLING.y + aim.y }); else G.pos = { x:SLING.x, y:SLING.y };
+  }
+}
 window.addEventListener('keydown', function(e){
-  if (mode === 'play' && (e.key === ' ' || e.key === 'Enter') && G && G.phase === 'fly'){ e.preventDefault(); SIM.ability(G.sim); }
-  if (e.key === 'r' || e.key === 'R'){ if (mode === 'play') newGame(G.idx); }
+  if (mode !== 'play') return;
+  if (e.key.indexOf('Arrow') === 0){ held[e.key] = true; e.preventDefault(); }
+  else if (e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); if (!e.repeat) fire(); }
+  else if ((e.key === 'r' || e.key === 'R') && G) newGame(G.idx);
 });
+window.addEventListener('keyup', function(e){ delete held[e.key]; });
 
 /* ───────── events from sim ───────── */
 var MATCOL = { wood:['#e0a85f','#a8702f','#c98d44'], ice:['#d6f4ff','#8fd6f5','#ffffff'], stone:['#b7bccd','#7b8196','#9aa0b4'] };
@@ -594,11 +628,11 @@ function handleEvents(){
 
 /* ───────── update ───────── */
 function update(dt){
-  if (!G || mode !== 'play') return;
+  if (!G || mode !== 'play' || (shell && shell.paused)) return;
   acc += Math.min(dt, .1);
   var step = 1/60, n = 0;
   while (acc >= step && n < 6){
-    SIM.step(G.sim); acc -= step; n++;
+    aimTick(); SIM.step(G.sim); acc -= step; n++;
     if (G.phase === 'fly'){
       var br = G.sim.bird;
       if (br && !br.done){ if ((G.sim.t % 4) === 0){ G.trail.push({ x:br.body.position.x, y:br.body.position.y, l:1 }); if (G.trail.length > 24) G.trail.shift(); } }
@@ -641,32 +675,33 @@ function update(dt){
 /* ───────── drawing ───────── */
 var bg = null, clouds = [];
 function buildBg(){
-  var c = document.createElement('canvas'); c.width = W*2; c.height = H*2;
-  var g = c.getContext('2d'); g.scale(2,2);
+  var c = document.createElement('canvas'), k = scale * dpr; c.width = Math.ceil(VW*k); c.height = Math.ceil(VH*k);
+  var g = c.getContext('2d'); g.setTransform(k,0,0,k,ox*k,oy*k);
+  var L = -ox - 2, R = W + ox + 2, T = -oy - 2, B = VH - oy + 2;
   var sky = g.createLinearGradient(0,0,0,GROUND);
   sky.addColorStop(0,'#4fb8ff'); sky.addColorStop(.6,'#a7e3ff'); sky.addColorStop(1,'#e9fbff');
-  g.fillStyle = sky; g.fillRect(0,0,W,H);
+  g.fillStyle = sky; g.fillRect(L,T,R-L,B-T);
   // sun
   var sun = g.createRadialGradient(660,70,6,660,70,80);
   sun.addColorStop(0,'rgba(255,250,200,1)'); sun.addColorStop(.3,'rgba(255,240,150,.8)'); sun.addColorStop(1,'rgba(255,240,150,0)');
-  g.fillStyle = sun; g.fillRect(540,0,260,170);
+  g.fillStyle = sun; g.fillRect(570,-20,180,180);
   // hills
   function hill(col, base, amp, f, ph){
-    g.fillStyle = col; g.beginPath(); g.moveTo(0,H);
-    for (var x = 0; x <= W; x += 8) g.lineTo(x, base + Math.sin(x*f + ph)*amp);
-    g.lineTo(W,H); g.closePath(); g.fill();
+    g.fillStyle = col; g.beginPath(); g.moveTo(L,B);
+    for (var x = L; x <= R + 8; x += 8) g.lineTo(x, base + Math.sin(x*f + ph)*amp);
+    g.lineTo(R + 8,B); g.closePath(); g.fill();
   }
   hill('#8fe0a6', 330, 26, .008, 1); hill('#5fcf86', 360, 20, .012, 3); hill('#3fbb6a', 385, 12, .02, 5);
   // ground
   var gr = g.createLinearGradient(0,GROUND,0,H);
   gr.addColorStop(0,'#7be04a'); gr.addColorStop(.18,'#4cc23a'); gr.addColorStop(.19,'#9a6a3a'); gr.addColorStop(1,'#6d4524');
-  g.fillStyle = gr; g.fillRect(0,GROUND-2,W,H-GROUND+2);
-  g.fillStyle = 'rgba(255,255,255,.25)'; g.fillRect(0,GROUND-2,W,3);
+  g.fillStyle = gr; g.fillRect(L,GROUND-2,R-L,B-GROUND+2);
+  g.fillStyle = 'rgba(255,255,255,.25)'; g.fillRect(L,GROUND-2,R-L,3);
   g.fillStyle = 'rgba(0,0,0,.08)';
-  for (var i = 0; i < 40; i++){ g.beginPath(); g.ellipse((i*83)%W, GROUND + 14 + (i*37)%24, 8+(i%4)*3, 3, 0, 0, 7); g.fill(); }
+  for (var i = 0; i < 90; i++){ g.beginPath(); g.ellipse(L + (i*83)%(R-L), GROUND + 14 + (i*37)%Math.max(24, B-GROUND-18), 8+(i%4)*3, 3, 0, 0, 7); g.fill(); }
   // grass tufts
   g.strokeStyle = '#2f9e3f'; g.lineWidth = 2; g.lineCap = 'round';
-  for (i = 0; i < 60; i++){ var gx = (i*53)%W; g.beginPath(); g.moveTo(gx,GROUND-1); g.lineTo(gx-3,GROUND-9); g.moveTo(gx+2,GROUND-1); g.lineTo(gx+4,GROUND-8); g.stroke(); }
+  for (i = 0; i < (R-L)/13; i++){ var gx = L + (i*53)%(R-L); g.beginPath(); g.moveTo(gx,GROUND-1); g.lineTo(gx-3,GROUND-9); g.moveTo(gx+2,GROUND-1); g.lineTo(gx+4,GROUND-8); g.stroke(); }
   return g.canvas;
 }
 function drawCloud(x, y, s){
@@ -789,12 +824,12 @@ function drawBand(from, bp, back){
 }
 
 function render(){
-  ctx.setTransform(scale*dpr, 0, 0, scale*dpr, 0, 0);
-  ctx.clearRect(0, 0, W, H);
+  var K = scale*dpr;
   if (!bg) bg = buildBg();
-  ctx.drawImage(bg, 0, 0, W, H);
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(bg, 0, 0);
+  ctx.setTransform(K, 0, 0, K, ox*K, oy*K);
   // clouds
-  for (var i = 0; i < clouds.length; i++){ var c = clouds[i]; drawCloud(((c.x + time*c.v) % (W + 160)) - 80, c.y, c.s); }
+  for (var i = 0; i < clouds.length; i++){ var c = clouds[i]; drawCloud(((c.x + time*c.v) % (VW + 160)) - 80 - ox, c.y - oy * .5, c.s); }
 
   ctx.save();
   if (shake > 0) ctx.translate(rand(-shake, shake), rand(-shake, shake));
@@ -816,14 +851,14 @@ function render(){
   for (k = 0; k < sim.targets.length; k++) drawSlime(sim.targets[k]);
 
   // trajectory dots
-  if (aiming && G.dragging){
+  if (aiming && (G.dragging || padAiming())){
     var px = (SLING.x - bp.x) * SIM.POWER, py = (SLING.y - bp.y) * SIM.POWER;
     var pts = SIM.trajectory(px, py, 14, 4);
     // trajectory is from sling anchor; shift to bird pos
-    var ox = bp.x - SLING.x, oy = bp.y - SLING.y;
+    var sx = bp.x - SLING.x, sy = bp.y - SLING.y;
     for (k = 0; k < pts.length; k++){
       ctx.fillStyle = 'rgba(255,255,255,' + (0.98 - k*.045) + ')'; ctx.strokeStyle = 'rgba(30,30,90,.55)'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(pts[k].x + ox, pts[k].y + oy, 5.6 - k*.2, 0, 7); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(pts[k].x + sx, pts[k].y + sy, 5.6 - k*.2, 0, 7); ctx.fill(); ctx.stroke();
     }
   }
   // flight trail
@@ -836,7 +871,8 @@ function render(){
     var bb = sim.bird.body; drawBird(sim.bird.type, bb.position.x, bb.position.y, sim.bird.r, bb.angle, true);
     if (!sim.bird.used && sim.bird.type !== 'chirp' && (time*3 % 1) < .6){
       ctx.font = '900 12px Nunito, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.5)'; ctx.fillStyle = '#fff';
-      ctx.strokeText('TAP!', bb.position.x, bb.position.y - 26); ctx.fillText('TAP!', bb.position.x, bb.position.y - 26);
+      var tip = document.body.classList.contains('pad-mode') ? 'PRESS A!' : 'TAP!';
+      ctx.strokeText(tip, bb.position.x, bb.position.y - 26); ctx.fillText(tip, bb.position.x, bb.position.y - 26);
     }
   }
   if (aiming) drawBand(fork1, bp, false);
@@ -875,14 +911,18 @@ function frame(ts){
 }
 
 /* ───────── UI ───────── */
-function showOv(id){ var o = document.querySelectorAll('.overlay'); for (var i = 0; i < o.length; i++) o[i].classList.toggle('show', o[i].id === id); }
-function hideOv(){ var o = document.querySelectorAll('.overlay'); for (var i = 0; i < o.length; i++) o[i].classList.remove('show'); }
+function showOv(id){
+  $('overlay').classList.toggle('hidden', !id);
+  ['ovMenu','ovWin','ovLose'].forEach(function(k){ $(k).hidden = k !== id; });
+}
+function hideOv(){ showOv(null); if (shell) shell.unpause(); held = {}; keyAim = false; }
 function starsHtml(n){ var s = ''; for (var i = 0; i < 3; i++) s += '<span class="' + (i < n ? 'pop' : 'off') + '" style="animation-delay:' + (i*.18) + 's">⭐</span>'; return s; }
 
 function buildMenu(){
   var g = $('levelGrid'); g.innerHTML = '';
+  var nextUp = 0; while (nextUp < SIM.LEVELS.length - 1 && save.stars[nextUp]) nextUp++;
   SIM.LEVELS.forEach(function(L, i){
-    var b = document.createElement('button'); b.className = 'lv';
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'lv' + (i === nextUp ? ' sh-go' : '');
     var st = save.stars[i] || 0;
     b.innerHTML = (i+1) + '<small class="' + (st ? '' : 'dim') + '">' + (st ? '⭐'.repeat(st) : '☆☆☆') + '</small>';
     b.setAttribute('aria-label', 'Level ' + (i+1) + ': ' + L.name);
@@ -890,7 +930,7 @@ function buildMenu(){
     g.appendChild(b);
   });
 }
-function openMenu(){ mode = 'menu'; buildMenu(); showOv('ovMenu'); }
+function openMenu(){ if (G) G.dragging = false; held = {}; clearTimeout(loseTimer); mode = 'menu'; buildMenu(); showOv('ovMenu'); }
 
 function starsFor(used, total){
   if (used <= Math.floor(total/2)) return 3;
@@ -932,15 +972,23 @@ $('btnNext').onclick = function(){ sfx.tap(); if (this.dataset.last) openMenu();
 $('btnLevels1').onclick = $('btnLevels2').onclick = function(){ sfx.tap(); openMenu(); };
 $('rotX').onclick = function(){ $('rot').classList.remove('on'); $('rot').style.display = 'none'; };
 var snd = $('btnSnd');
-function paintSnd(){ snd.textContent = save.mute ? '🔇' : '🔊'; }
+function paintSnd(){ snd.textContent = save.mute ? '🔇 Sound off' : '🔊 Sound on'; }
 snd.onclick = function(){ save.mute = !save.mute; persist(); paintSnd(); if (!save.mute) sfx.tap(); };
 paintSnd();
 document.addEventListener('visibilitychange', function(){ last = performance.now(); acc = 0; });
 
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ bg = null; });
-fit(); buildMenu();
+buildMenu();
+shell = ArcadeShell.init({
+  overlay: '#overlay',
+  running: function(){ return mode === 'play' && !!G && !G.over; },
+  pausable: true, onPause: function(on){ if (on){ held = {}; if (G){ G.dragging = false; } } },
+  onFit: fit,
+  stick: false, analog: function(x, y, f){ nudge(x * 1.7 * f, y * 1.7 * f); },
+  pad: { up:'ArrowUp', down:'ArrowDown', left:'ArrowLeft', right:'ArrowRight', a: fire, b: fire, y: openMenu }
+});
 requestAnimationFrame(function(ts){ last = ts; requestAnimationFrame(frame); });
-window.__sb = { newGame: newGame, get G(){ return G; }, get mode(){ return mode; }, endDrag: endDrag, moveAim: moveAim, SIM: SIM };
+window.__sb = { aim: aim, get shell(){ return shell; }, newGame: newGame, get G(){ return G; }, get mode(){ return mode; }, endDrag: endDrag, moveAim: moveAim, SIM: SIM };
 })();
 </script>
 </body></html>

@@ -15,18 +15,15 @@
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 html,body{height:100%;background:var(--bg);color:#fff;font-family:var(--font-body);overflow:hidden;overscroll-behavior:none}
-#app{position:fixed;inset:0;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
-#hud{flex:none;display:flex;align-items:center;gap:8px;padding:8px 10px;background:linear-gradient(#1a0a36,#120628);border-bottom:2px solid rgba(255,255,255,.1);z-index:5}
-.hbtn{width:42px;height:42px;border-radius:50%;border:1.5px solid rgba(255,255,255,.22);background:rgba(255,255,255,.1);color:#d9ccff;font-size:1.15rem;display:flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer;font-family:var(--font-title);flex:none}
-.hbtn:active{background:rgba(255,255,255,.25);transform:scale(.94)}
-#lvl{flex:1;min-width:0;font-family:var(--font-title);font-size:clamp(.9rem,3.8vw,1.15rem);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
-#lvl small{display:block;font-family:var(--font-body);font-weight:800;font-size:.62rem;color:rgba(199,184,255,.7)}
-#score{font-family:var(--font-title);font-size:clamp(1rem,4.4vw,1.3rem);color:var(--gold);min-width:64px;text-align:right;text-shadow:0 0 12px rgba(255,215,0,.35)}
-#stage{flex:1;position:relative;min-height:0;background:#8fd8ff}
-#cv{position:absolute;left:0;top:0;touch-action:none;display:block}
+#cv{touch-action:none;display:block;border-radius:16px}
+.sh-hud .pill{background:rgba(255,255,255,.09);border:2px solid rgba(255,255,255,.17);text-align:center;overflow:hidden}
+.sh-hud .lbl{color:#d9ccff;text-transform:uppercase;font-weight:900;overflow:hidden;text-overflow:ellipsis}
+.sh-hud .val{font-family:var(--font-title);color:var(--gold)}
+.tbtn{flex:none;align-self:center;width:42px;height:42px;border-radius:50%;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;font:400 20px/1 var(--font-title);cursor:pointer;padding:0}
+.tbtn:active{transform:scale(.92)}
+#overlay{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:62px 12px 12px;background:rgba(13,5,32,.82)}
+#overlay.hidden,.panel[hidden]{display:none}
 
-.overlay{position:absolute;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(13,5,32,.82);backdrop-filter:blur(3px)}
-.overlay.show{display:flex}
 .panel{width:100%;max-width:420px;max-height:100%;overflow:auto;text-align:center;padding:18px 16px 16px;border-radius:26px;background:linear-gradient(160deg,#2a0f55,#17093a);border:2px solid rgba(255,255,255,.16);box-shadow:0 12px 40px rgba(0,0,0,.5)}
 .logo{font-family:var(--font-title);font-size:clamp(2rem,10vw,3rem);line-height:1;letter-spacing:.01em;color:#ffe45e;-webkit-text-stroke:2px #7a2cc9;paint-order:stroke fill;text-shadow:0 4px 0 #7a2cc9,0 8px 18px rgba(0,0,0,.4)}
 .logo span{display:block;color:#ff8fc4;font-size:.78em}
@@ -50,40 +47,50 @@ html,body{height:100%;background:var(--bg);color:#fff;font-family:var(--font-bod
 .sc{font-family:var(--font-title);font-size:1.2rem;color:#fff}
 .ver{margin-top:12px;font-size:.6rem;font-weight:800;color:rgba(255,255,255,.25)}
 @media (prefers-reduced-motion:reduce){.stars .on{animation:none}}
+.lbtn.sh-go{border-color:var(--gold);background:rgba(255,215,0,.16)}
+@media (max-height:520px){
+  #overlay{padding:8px 64px}
+  .panel{max-width:600px;padding:10px 16px}
+  .logo{font-size:1.7rem;-webkit-text-stroke-width:1px}.logo span{display:inline;margin-left:.25em;font-size:1em}
+  .tag{margin:5px 0 8px;font-size:.75rem}
+  .lgrid{grid-template-columns:repeat(5,1fr);gap:6px}
+  .lbtn{padding:4px 2px;border-radius:12px}.lbtn b{font-size:1.15rem}.lbtn i{font-size:.55rem}.lbtn em{font-size:.65rem}
+  .row{margin-top:8px}.btn{font-size:.9rem;padding:7px 14px}.ver{margin-top:4px}
+  .stars{font-size:1.8rem;margin:2px 0}.big{font-size:1.5rem}
+}
+@media (max-height:340px){.tag,.ver{display:none}}
 </style>
+<link rel="stylesheet" href="arcade-shell.css">
 </head>
-<body>
-<div id="app">
-  <div id="hud">
-    <a class="hbtn" href="index.html" aria-label="Back to arcade">←</a>
-    <div id="lvl">Chick Fling!<small>Pick a level</small></div>
-    <div id="score">0</div>
-    <button class="hbtn" id="snd" aria-label="Sound">🔊</button>
-    <button class="hbtn" id="rst" aria-label="Restart level">↻</button>
-    <button class="hbtn" id="menu" aria-label="Levels">☰</button>
+<body class="shell full">
+<div class="sh">
+  <a href="index.html" class="sh-home" aria-label="Back to arcade">🏠</a>
+  <div class="sh-hud">
+    <div class="pill"><div class="lbl" id="lvlName">Level</div><div class="val" id="lvl">1</div></div>
+    <div class="pill"><div class="lbl">Score</div><div class="val" id="score">0</div></div>
+    <button type="button" class="tbtn" id="rst" aria-label="Restart level">↻</button>
+    <button type="button" class="tbtn" id="menu" aria-label="Levels">☰</button>
   </div>
-  <div id="stage">
-    <canvas id="cv"></canvas>
-    <div class="overlay show" id="ovMenu">
-      <div class="panel">
-        <div class="logo">CHICK<span>FLING!</span></div>
-        <div class="tag">Sling the chicks &amp; pop all the slimes!</div>
-        <div class="lgrid" id="lgrid"></div>
-        <div class="row"><a class="btn alt" href="index.html" style="text-decoration:none">🏠 Arcade</a></div>
-        <div class="ver">v1.0</div>
-      </div>
-    </div>
-    <div class="overlay" id="ovEnd">
-      <div class="panel">
-        <div class="big" id="endTitle">Level Clear!</div>
-        <div class="stars" id="endStars"></div>
-        <div class="sc" id="endScore"></div>
-        <div class="row" id="endBtns"></div>
-      </div>
-    </div>
+  <div class="sh-slot"></div>
+  <main class="sh-stage"><canvas id="cv"></canvas></main>
+</div>
+<div id="overlay">
+  <div class="panel" id="ovMenu">
+    <div class="logo">CHICK<span>FLING!</span></div>
+    <div class="tag">Sling the chicks &amp; pop all the slimes!<span class="pad-hint">🎮 Stick or D-pad aims · A flings · Y levels</span></div>
+    <div class="lgrid" id="lgrid"></div>
+    <div class="row"><button type="button" class="btn alt" id="snd">🔊 Sound on</button></div>
+    <div class="ver">v1.1</div>
+  </div>
+  <div class="panel" id="ovEnd" hidden>
+    <div class="big" id="endTitle">Level Clear!</div>
+    <div class="stars" id="endStars"></div>
+    <div class="sc" id="endScore"></div>
+    <div class="row" id="endBtns"></div>
   </div>
 </div>
 
+<script src="arcade-shell.js"></script>
 <script>
 /*!
  * matter-js 0.20.0 by @liabru
@@ -395,6 +402,7 @@ if (typeof module !== 'undefined') module.exports = { createGame, LEVELS, SLING,
 <script>
 (function () {
 'use strict';
+let shell = null;
 const G = createGame(Matter);
 const $ = id => document.getElementById(id);
 const cv = $('cv'), ctx = cv.getContext('2d');
@@ -407,16 +415,14 @@ const store = (() => {
 
 /* ---------- layout ---------- */
 let scale = 1, ox = 0, dpr = 1, VH = 600, GY = 540, CW = 360, CH = 600;
-function resize() {
-  const st = $('stage'); CW = st.clientWidth; CH = st.clientHeight;
+function resize(w, h) {
+  CW = Math.floor(w); CH = Math.floor(h);
   dpr = Math.min(window.devicePixelRatio || 1, 2.5);
   cv.width = Math.round(CW * dpr); cv.height = Math.round(CH * dpr);
   cv.style.width = CW + 'px'; cv.style.height = CH + 'px';
   scale = Math.min(CW / WORLD_W, CH / 340);
   VH = CH / scale; ox = (CW / scale - WORLD_W) / 2; GY = VH - 56;
 }
-window.addEventListener('resize', resize);
-window.addEventListener('orientationchange', () => setTimeout(resize, 150));
 
 /* ---------- audio ---------- */
 let AC = null, master = null;
@@ -449,8 +455,9 @@ const SFX = {
   win() { [523, 659, 784, 1047].forEach((f, i) => tone(f, f * 1.01, .22, 'triangle', .28, i * .12)); },
   lose() { [330, 262, 196].forEach((f, i) => tone(f, f * .98, .25, 'triangle', .25, i * .16)); }
 };
-$('snd').textContent = store.d.mute ? '🔇' : '🔊';
-$('snd').onclick = () => { audioInit(); store.d.mute = !store.d.mute; if (master) master.gain.value = store.d.mute ? 0 : .5; $('snd').textContent = store.d.mute ? '🔇' : '🔊'; store.save(); };
+const sndLabel = () => { $('snd').textContent = store.d.mute ? '🔇 Sound off' : '🔊 Sound on'; };
+sndLabel();
+$('snd').onclick = () => { audioInit(); store.d.mute = !store.d.mute; if (master) master.gain.value = store.d.mute ? 0 : .5; sndLabel(); store.save(); };
 
 /* ---------- particles ---------- */
 const P = []; const floats = [];
@@ -625,7 +632,7 @@ function drawSling(t, pulling) {
 }
 
 function drawTrajectory() {
-  if (G.phase !== 'aim' || !pulling) return;
+  if (G.phase !== 'aim' || !G.chick || !(pulling || padAiming())) return;
   const p = G.pullVec(), d = Math.hypot(p.x, p.y); if (d < 14) return;
   let x = G.chick.position.x, y = G.chick.position.y, vx = -p.x * POWER, vy = -p.y * POWER;
   for (let i = 1; i <= 90; i++) {
@@ -636,8 +643,9 @@ function drawTrajectory() {
 }
 
 function hintText() {
-  if (G.phase === 'idle' || G.result) return null;
+  if (G.phase === 'idle' || G.result || G.tick - introAt < INTRO) return null;
   if (G.phase === 'aim' && !pulling) {
+    if (document.body.classList.contains('pad-mode')) return G.chickKind === 'y' ? (G.level === 0 && G.used === 0 ? '🎮 Aim, then press A!' : null) : G.chickKind === 'b' ? '⚡ Press A in the air to ZOOM!' : '💥 Press A in the air to POP!';
     if (G.chickKind === 'b') return '⚡ Tap in the air to ZOOM!';
     if (G.chickKind === 'p') return '💥 Tap in the air to POP!';
     if (G.level === 0 && G.used === 0) return '👆 Pull the chick back & let go!';
@@ -652,16 +660,20 @@ function render(t) {
   const sh = shake > .3 ? { x: (Math.random() - .5) * shake, y: (Math.random() - .5) * shake } : { x: 0, y: 0 };
   ctx.setTransform(k, 0, 0, k, (ox + sh.x) * k, sh.y * k);
   drawBackground(t);
-  // title in the sky
-  ctx.font = '28px "Fredoka One", ui-rounded, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(122,44,201,.75)';
-  ctx.strokeText(LEVELS[G.level].name, WORLD_W / 2, 84); ctx.fillStyle = '#fff'; ctx.fillText(LEVELS[G.level].name, WORLD_W / 2, 84);
+  // level name, shown briefly when a level begins
+  if (G.tick - introAt < INTRO) {
+    ctx.globalAlpha = Math.min(1, (INTRO - (G.tick - introAt)) / 30);
+    ctx.font = '28px "Fredoka One", ui-rounded, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(122,44,201,.75)';
+    ctx.strokeText(LEVELS[G.level].name, WORLD_W / 2, 84); ctx.fillStyle = '#fff'; ctx.fillText(LEVELS[G.level].name, WORLD_W / 2, 84);
+    ctx.globalAlpha = 1;
+  }
   // waiting chicks (top-left)
   const waiting = G.queue.slice(); if (G.chick && G.phase === 'aim') waiting.unshift(G.chickKind);
   waiting.forEach((kd, i) => drawChick(18 + i * 30, 22, 11, 0, kd, {}));
   ctx.save(); ctx.translate(0, GY);
   // idle chick hopping near the sling
   if (G.queue.length && G.phase !== 'idle') drawChick(SLING.x - 40, -11 * .95 - Math.abs(Math.sin(t * 3)) * 4, 11, 0, G.queue[0], {});
-  drawSling(t, pulling);
+  drawSling(t, pulling || padAiming());
   for (const b of G.items) (b.plugin.kind === 'slime' ? drawSlime : drawBlock)(b, t);
   if (G.chick && G.phase !== 'aim') drawChick(G.chick.position.x, G.chick.position.y, CHICK_R, G.chick.angle, G.chickKind, { wide: true });
   drawTrajectory();
@@ -696,11 +708,37 @@ function render(t) {
 
 /* ---------- input ---------- */
 let pulling = false;
+const INTRO = 130; let introAt = -999;
+const held = {};
+const aim = { x: -55, y: 30 };           // controller / keyboard aim (pull vector)
+let keyAim = false;
+const padAiming = () => keyAim || document.body.classList.contains('pad-mode');
+function clampAim() {
+  aim.x = Math.max(-MAX_PULL, Math.min(24, aim.x)); aim.y = Math.max(-MAX_PULL, Math.min(MAX_PULL, aim.y));
+  const d = Math.hypot(aim.x, aim.y);
+  if (d > MAX_PULL) { aim.x *= MAX_PULL / d; aim.y *= MAX_PULL / d; }
+  if (d < 18) { const k = 18 / (d || 1); aim.x = d ? aim.x * k : -18; aim.y *= k; }
+}
+function nudge(dx, dy) { if (G.phase !== 'aim' || pulling) return; keyAim = true; aim.x += dx; aim.y += dy; clampAim(); }
+function fire() {
+  audioInit(); if (menuOpen() || (shell && shell.paused)) return;
+  if (G.phase === 'fly') { G.ability(); return; }
+  if (G.phase !== 'aim' || !G.chick || pulling) return;
+  if (!padAiming()) { keyAim = true; return; }     // first press only shows the aim
+  G.setPull(SLING.x + aim.x, SLING.y + aim.y); G.release(); updateHud();
+}
+function aimTick() {
+  if (held.ArrowLeft) nudge(-1.3, 0); if (held.ArrowRight) nudge(1.3, 0);
+  if (held.ArrowUp) nudge(0, -1.3); if (held.ArrowDown) nudge(0, 1.3);
+  if (G.phase === 'aim' && G.chick && !pulling) {
+    if (padAiming()) G.setPull(SLING.x + aim.x, SLING.y + aim.y); else G.cancelPull();
+  }
+}
 function toPhys(e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / scale - ox, y: (e.clientY - r.top) / scale - GY }; }
 cv.addEventListener('pointerdown', e => {
   audioInit(); if (menuOpen()) return;
   e.preventDefault();
-  const p = toPhys(e);
+  const p = toPhys(e); keyAim = false;
   if (G.phase === 'aim' && G.chick) {
     if (Math.hypot(p.x - SLING.x, p.y - SLING.y) < 140 || (p.x < SLING.x + 60 && p.y > SLING.y - 150 && p.y < 0)) { pulling = true; cv.setPointerCapture && cv.setPointerCapture(e.pointerId); G.setPull(p.x, p.y); }
   } else if (G.phase === 'fly') G.ability();
@@ -710,30 +748,41 @@ function endPull(e) { if (!pulling) return; pulling = false; G.release(); update
 function abortPull() { if (!pulling) return; pulling = false; G.cancelPull(); }
 cv.addEventListener('pointerup', endPull); cv.addEventListener('pointercancel', abortPull);
 window.addEventListener('blur', abortPull);
-window.addEventListener('keydown', e => { if (e.code === 'Space') { audioInit(); G.ability(); e.preventDefault(); } });
+window.addEventListener('keydown', e => {
+  if (e.key.startsWith('Arrow')) { held[e.key] = true; e.preventDefault(); }
+  else if ((e.code === 'Space' || e.key === 'Enter') && !menuOpen()) { e.preventDefault(); if (!e.repeat) fire(); }
+});
+window.addEventListener('keyup', e => { delete held[e.key]; });
 
 /* ---------- UI flow ---------- */
-function menuOpen() { return $('ovMenu').classList.contains('show') || $('ovEnd').classList.contains('show'); }
+function menuOpen() { return !$('overlay').classList.contains('hidden'); }
+function showPanel(id) {
+  $('overlay').classList.toggle('hidden', !id);
+  $('ovMenu').hidden = id !== 'ovMenu'; $('ovEnd').hidden = id !== 'ovEnd';
+}
+function openMenu() { audioInit(); abortPull(); buildMenu(); showPanel('ovMenu'); }
 function updateHud() {
   $('score').textContent = G.score.toLocaleString();
-  $('lvl').innerHTML = `Level ${G.level + 1}<small>${LEVELS[G.level].name}</small>`;
+  $('lvl').textContent = G.level + 1; $('lvlName').textContent = LEVELS[G.level].name;
 }
 function buildMenu() {
   const g = $('lgrid'); g.innerHTML = '';
+  let next = LEVELS.findIndex((L, i) => !store.d.stars[i]); if (next < 0) next = 0;
   LEVELS.forEach((L, i) => {
     const s = store.d.stars[i] || 0;
-    const b = document.createElement('button'); b.className = 'lbtn';
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'lbtn' + (i === next ? ' sh-go' : '');
     b.innerHTML = `<b>${i + 1}</b><i>${L.name}</i><em>${[1, 2, 3].map(n => `<span class="${n <= s ? 'on' : ''}">★</span>`).join('')}</em>`;
     b.onclick = () => { audioInit(); startLevel(i); };
     g.appendChild(b);
   });
 }
 function startLevel(i) {
-  $('ovMenu').classList.remove('show'); $('ovEnd').classList.remove('show');
-  G.loadLevel(i); P.length = 0; floats.length = 0; rings.length = 0; endShown = false; updateHud();
+  showPanel(null); if (shell) shell.unpause();
+  for (const k in held) delete held[k]; keyAim = false;
+  G.loadLevel(i); introAt = G.tick; P.length = 0; floats.length = 0; rings.length = 0; endShown = false; updateHud();
 }
 $('rst').onclick = () => { audioInit(); startLevel(G.level); };
-$('menu').onclick = () => { audioInit(); buildMenu(); $('ovEnd').classList.remove('show'); $('ovMenu').classList.add('show'); };
+$('menu').onclick = openMenu;
 
 let endShown = false, endTimer = 0;
 function showEnd() {
@@ -747,20 +796,20 @@ function showEnd() {
   $('endStars').innerHTML = r.won ? [1, 2, 3].map(n => `<span class="${n <= r.stars ? 'on' : ''}">★</span>`).join('') : '😅';
   $('endScore').textContent = r.won ? `Score ${r.score.toLocaleString()}` + (store.d.best[G.level] === r.score ? '  ·  New best!' : '') : 'Pop all the slimes to win!';
   const btns = $('endBtns'); btns.innerHTML = '';
-  const add = (txt, cls, fn) => { const b = document.createElement('button'); b.className = 'btn ' + cls; b.textContent = txt; b.onclick = () => { audioInit(); fn(); }; btns.appendChild(b); };
+  const add = (txt, cls, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ' + cls + (cls === '' ? ' sh-go' : ''); b.textContent = txt; b.onclick = () => { audioInit(); fn(); }; btns.appendChild(b); };
   if (r.won && G.level < LEVELS.length - 1) add('Next ▶', '', () => startLevel(G.level + 1));
   add('Retry ↻', r.won ? 'alt' : '', () => startLevel(G.level));
-  add('Levels', 'alt', () => { buildMenu(); $('ovEnd').classList.remove('show'); $('ovMenu').classList.add('show'); });
-  $('ovEnd').classList.add('show');
+  add('Levels', 'alt', openMenu);
+  showPanel('ovEnd');
 }
 
 /* ---------- main loop ---------- */
 let last = performance.now(), acc = 0, T = 0;
 function frame(now) {
   const dt = Math.min(100, now - last); last = now; T += dt / 1000;
-  if (!document.hidden && !menuOpen()) {
+  if (!document.hidden && !menuOpen() && !(shell && shell.paused)) {
     acc += dt; let n = 0;
-    while (acc >= STEP_MS && n < 5) { G.step(); acc -= STEP_MS; n++; }
+    while (acc >= STEP_MS && n < 5) { aimTick(); G.step(); acc -= STEP_MS; n++; }
     if (n === 5) acc = 0;
   } else acc = 0;
   handleFx();
@@ -775,9 +824,17 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 
-resize(); buildMenu(); G.loadLevel(0); updateHud();
+buildMenu(); G.loadLevel(0); updateHud();
+shell = ArcadeShell.init({
+  overlay: '#overlay',
+  running: () => !menuOpen() && !G.result,
+  pausable: true, onPause: on => { if (on) { abortPull(); for (const k in held) delete held[k]; } },
+  onFit: resize,
+  stick: false, analog: (x, y, f) => nudge(x * 1.5 * f, y * 1.5 * f),
+  pad: { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight', a: fire, b: fire, y: openMenu }
+});
 requestAnimationFrame(frame);
-window.__chick = { G, startLevel, store };   // handy for debugging
+window.__chick = { G, startLevel, store, aim, get shell() { return shell; } };   // handy for debugging
 })();
 </script>
 </body></html>
