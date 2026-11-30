@@ -5,9 +5,9 @@
    - To force everyone onto a fresh cache after a big change, bump VERSION.
    - Only caches starting with "arcade-kids-" are ever deleted (other apps on this domain are untouched). */
 const PREFIX = 'arcade-kids-';
-const VERSION = PREFIX + 'v20';
+const VERSION = PREFIX + 'v21';
 const CORE = [
-  './', 'index.html', 'manifest.webmanifest', 'arcade-shell.css', 'arcade-shell.js', 'runner3d.css', 'runner3d.js',
+  './', 'index.html', 'manifest.webmanifest', 'arcade-shell.css', 'arcade-shell.js', 'runner3d.css', 'runner3d.js', 'screen-check.html',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png',
   'icons/apple-touch-icon.png', 'icons/favicon-32.png', 'icons/marble-128.png', 'icons/domino-128.png', 'icons/wiggle-128.png'
 ];

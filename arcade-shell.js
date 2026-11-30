@@ -1,4 +1,4 @@
-/* Mega Arcade Kids — shared fit-to-screen and game-controller layer (v1.1)
+/* Mega Arcade Kids — shared fit-to-screen and game-controller layer (v1.2)
    ArcadeShell.init({
      overlay:  '#overlay',            start / game-over screen (visible = menu)
      running:  () => bool,            a round is in progress
@@ -20,6 +20,28 @@
   const $ = s => typeof s === 'string' ? document.querySelector(s) : s;
   const BTN = { a: 0, b: 1, y: 3, lb: 4, rb: 5, start: 9, up: 12, down: 13, left: 14, right: 15 };
   const DIRS = ['up', 'down', 'left', 'right'];
+
+  /* Some Android installs report 100dvh taller than the visible screen, which pushes the bottom
+     controls out of sight. Size the page from the smallest height the browser reports. */
+  function appHeight() {
+    const d = document.documentElement, vv = window.visualViewport;
+    let probe = document.getElementById('sh-svh');
+    if (!probe && document.body) {
+      probe = document.createElement('div'); probe.id = 'sh-svh'; probe.setAttribute('aria-hidden', 'true');
+      probe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:100svh;visibility:hidden;pointer-events:none';
+      document.body.appendChild(probe);
+    }
+    const list = [window.innerHeight, d.clientHeight, vv && vv.height * vv.scale, probe && probe.offsetHeight].filter(n => n > 0);
+    if (list.length) d.style.setProperty('--app-h', Math.floor(Math.min.apply(null, list) + 0.01) + 'px');
+  }
+  function watchHeight(then) {
+    const run = () => { appHeight(); if (then) then(); };
+    const soon = () => { run(); setTimeout(run, 120); setTimeout(run, 600); };   // phones report new sizes late
+    ['resize', 'orientationchange', 'pageshow'].forEach(t => window.addEventListener(t, soon));
+    document.addEventListener('fullscreenchange', soon);
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', soon);
+    soon();
+  }
 
   function init(cfg) {
     const body = document.body;
@@ -314,7 +336,8 @@
       ro.observe(stage);
       if (cfg.box) ro.observe($(cfg.box));
     }
-    window.addEventListener('resize', () => requestAnimationFrame(fit));
+    watchHeight(() => requestAnimationFrame(fit));
+    appHeight();
     fit();
     syncSlot(state());
     requestAnimationFrame(poll);

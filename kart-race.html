@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#2b1d5c">
 <title>🏎️ Kart Racer!</title>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
@@ -10,13 +10,13 @@
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{width:100%;height:100%;overflow:hidden;background:#2b1d5c;touch-action:none;overscroll-behavior:none}
 body{font-family:'Fredoka One','Baloo 2','Nunito',system-ui,sans-serif;color:#fff}
-#c{position:fixed;left:0;top:0;width:100%;height:100%;display:block}
+#c{position:fixed;left:0;top:0;width:100%;height:var(--app-h,100%);display:block}
 [hidden]{display:none!important}
 button,a.btn{font-family:inherit;color:#fff;border:0;cursor:pointer;text-decoration:none;display:flex;align-items:center;justify-content:center}
 .focus{outline:5px solid #fff;outline-offset:3px;box-shadow:0 0 0 11px rgba(255,214,10,.9)!important}
 
 /* race screen */
-#race{position:fixed;inset:0;--u:clamp(12px,3.6vmin,24px)}
+#race{position:fixed;left:0;top:0;right:0;height:var(--app-h,100%);--u:clamp(12px,3.6vmin,24px)}
 #hud{position:absolute;left:0;right:0;top:0;display:flex;gap:8px;align-items:flex-start;pointer-events:none;
   padding:calc(8px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) 0 calc(10px + env(safe-area-inset-left))}
 .pill{background:rgba(25,15,60,.68);border:2px solid rgba(255,255,255,.35);border-radius:999px;padding:.3em .7em;font-size:var(--u);white-space:nowrap}
@@ -50,7 +50,7 @@ body.pad #boost{left:auto;transform:none;right:14px;bottom:14px;width:clamp(56px
 @keyframes pop{0%{opacity:0;transform:scale(.5)}18%{opacity:1;transform:scale(1.15)}30%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-24px)}}
 
 /* panels */
-.screen{position:fixed;inset:0;display:flex;overflow:auto;
+.screen{position:fixed;left:0;top:0;right:0;height:var(--app-h,100%);box-sizing:border-box;display:flex;overflow:auto;
   padding:calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))}
 .panel{margin:auto;width:min(680px,100%);background:rgba(30,18,72,.86);border:4px solid #ffd60a;border-radius:28px;padding:14px;text-align:center;
   box-shadow:0 14px 40px rgba(0,0,0,.4);display:flex;flex-direction:column;gap:10px}
@@ -195,8 +195,22 @@ let pickMode = clamp(store.get('mode', 0) | 0, 0, MODES.length - 1);
 const canvas = $('c'), ctx = canvas.getContext('2d');
 let W = 0, H = 0, HZ = 0, RW = 0, KX = 0, KY = 0, DPR = 1;
 const SEG = 200, ROAD = 2000, CAMH = 1100, PZ = 1100, DRAW = 130, NEAR = 180;
+/* Some Android installs report 100dvh taller than the visible screen, which pushes the bottom
+   controls out of sight. Size the page from the smallest height the browser reports. */
+function appHeight() {
+  const d = document.documentElement, vv = window.visualViewport;
+  let probe = document.getElementById('sh-svh');
+  if (!probe && document.body) {
+    probe = document.createElement('div'); probe.id = 'sh-svh'; probe.setAttribute('aria-hidden', 'true');
+    probe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:100svh;visibility:hidden;pointer-events:none';
+    document.body.appendChild(probe);
+  }
+  const list = [window.innerHeight, d.clientHeight, vv && vv.height * vv.scale, probe && probe.offsetHeight].filter(n => n > 0);
+  if (list.length) d.style.setProperty('--app-h', Math.floor(Math.min.apply(null, list) + 0.01) + 'px');
+}
 function resize() {
-  const w = window.innerWidth, h = window.innerHeight;
+  appHeight();
+  const w = window.innerWidth, h = parseInt(document.documentElement.style.getPropertyValue('--app-h'), 10) || window.innerHeight;
   DPR = Math.min(window.devicePixelRatio || 1, 1.5, 1600 / Math.max(w, h, 1));
   canvas.width = Math.max(1, Math.round(w * DPR)); canvas.height = Math.max(1, Math.round(h * DPR));
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -210,6 +224,9 @@ function resize() {
 }
 window.addEventListener('resize', resize);
 window.addEventListener('orientationchange', () => setTimeout(resize, 250));
+['pageshow', 'fullscreenchange'].forEach(t => addEventListener(t, () => { resize(); setTimeout(resize, 600); }, true));
+if (window.visualViewport) visualViewport.addEventListener('resize', resize);
+setTimeout(resize, 120); setTimeout(resize, 600);
 resize();
 
 // ── pre-drawn sprites ───────────────────────────────────

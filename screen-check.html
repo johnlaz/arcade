@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Screen check</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#1a0a35;color:#fff;font:600 15px/1.5 system-ui,sans-serif}
+main{padding:14px 18px}
+a{color:#ffd700}
+pre{white-space:pre-wrap;word-break:break-word;font:13px/1.55 ui-monospace,monospace;margin:10px 0}
+.bar{position:fixed;height:26px;text-align:center;font:800 13px/26px system-ui,sans-serif;color:#000}
+#a{left:0;width:50%;background:#ff5d73}
+#b{right:0;width:50%;background:#52e07c}
+.p{position:fixed;left:0;top:0;width:0;visibility:hidden}
+</style></head><body>
+<main><b>Screen check</b> · <a href="index.html">back to the arcade</a>
+<p>Take one screenshot of this page. Which colored bars can you see at the bottom?</p>
+<pre id="out"></pre></main>
+<div class="bar" id="a">RED: page height</div><div class="bar" id="b">GREEN: fitted height</div>
+<div class="p" id="svh" style="height:100svh"></div><div class="p" id="dvh" style="height:100dvh"></div><div class="p" id="lvh" style="height:100lvh"></div>
+<div class="p" id="env" style="padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)"></div>
+<script>
+(function () {
+  var $ = function (i) { return document.getElementById(i); };
+  function show() {
+    var d = document.documentElement, vv = window.visualViewport, e = getComputedStyle($('env'));
+    var v = { inner: innerHeight, client: d.clientHeight, visual: vv ? Math.round(vv.height * vv.scale) : 0,
+      svh: $('svh').offsetHeight, dvh: $('dvh').offsetHeight, lvh: $('lvh').offsetHeight };
+    var fit = Math.min.apply(null, [v.inner, v.client, v.visual, v.svh].filter(function (n) { return n > 0; }));
+    $('a').style.top = (v.dvh || v.inner) - 26 + 'px';
+    $('b').style.top = fit - 26 + 'px';
+    var mode = ['fullscreen', 'standalone', 'minimal-ui', 'browser'].filter(function (m) { return matchMedia('(display-mode: ' + m + ')').matches; });
+    $('out').textContent = Object.keys(v).map(function (k) { return k + ': ' + v[k]; }).join('\n') +
+      '\nfitted: ' + fit + '\nwidth: ' + innerWidth + '\nscreen: ' + screen.width + ' x ' + screen.height + ' (avail ' + screen.availHeight + ')' +
+      '\nratio: ' + devicePixelRatio + '\ninsets: ' + e.paddingTop + ' / ' + e.paddingBottom + '\nmode: ' + mode.join(', ') + '\n' + navigator.userAgent;
+  }
+  addEventListener('resize', show);
+  if (window.visualViewport) visualViewport.addEventListener('resize', show);
+  show(); setTimeout(show, 600);
+})();
+</script>
+</body></html>

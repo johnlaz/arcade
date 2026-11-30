@@ -1,7 +1,7 @@
 # arcade
 Arcade for Cathy's Neighborhood — a kids' game library that installs as an app and works offline.
 
-**Version:** v20 · LAZLAB Creations · lazlab.io@gmail.com
+**Version:** v21 · LAZLAB Creations · lazlab.io@gmail.com
 
 ## Game controllers
 Pair a Bluetooth or USB controller, open a game and press any button.
@@ -57,6 +57,12 @@ the floors; Medium and Hard barrels sometimes roll down ladders. Keyboard: arrow
 Fly a rocket around the Sun, the eight planets and the Moon (tap a planet, drag, or use a controller).
 Each stop has three facts, one question and a badge; missions give clues such as "Find the Red Planet".
 "Read to me" speaks the card where the device has a voice. Badges are saved on the device.
+
+## Screen size
+Games are sized from the smallest height the browser reports (`--app-h`, set in `arcade-shell.js` and
+`kart-race.html`), because some Android installs report a page taller than the visible screen. Do not add
+`viewport-fit=cover`; it lets Android draw the page under the system buttons. `screen-check.html` shows
+what a device reports.
 
 ## Releasing
 Bump `VERSION` in `sw.js` and the footer number in `index.html`; add any new shared file to `CORE`.
