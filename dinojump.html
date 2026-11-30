@@ -1,22 +1,14 @@
 <!DOCTYPE html><html lang="en"><head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <title>🦕 Dino Jump!</title>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{background:linear-gradient(180deg,#87CEEB 0%,#87CEEB 60%,#90EE90 60%,#228B22 100%);
-  font-family:'Fredoka One',cursive;overflow:hidden;height:100dvh;width:100vw;user-select:none}
-#hud{position:fixed;top:0;left:0;right:0;height:52px;display:flex;align-items:center;
-  justify-content:space-between;padding:0 14px;background:rgba(0,0,0,.25);
-  backdrop-filter:blur(10px);z-index:10;gap:8px}
-.back-btn{background:rgba(255,255,255,.15);border:1.5px solid rgba(255,255,255,.3);
-  border-radius:50%;width:40px;height:40px;color:#fff;font-size:1.1rem;cursor:pointer;
-  display:flex;align-items:center;justify-content:center;text-decoration:none;flex-shrink:0}
-.hud-title{font-size:1rem;color:#fff;flex:1;text-align:center}
-.hud-right{display:flex;align-items:center;gap:10px;flex-shrink:0}
-.hud-score{font-size:1rem;color:#FFD700}
-.hud-lives{font-size:1rem}
-#canvas{position:fixed;top:52px;left:0;width:100%;height:calc(100dvh - 52px);display:block;cursor:pointer;touch-action:none}
+body{background:#2a6f97;font-family:'Fredoka One',cursive;user-select:none}
+.sh-hud .pill{background:rgba(0,0,0,.28);border:2px solid rgba(255,255,255,.2);text-align:center;color:#fff}
+.sh-hud .lbl{color:#e6f6ff;text-transform:uppercase}
+.sh-hud .val{color:#FFD700}
+#canvas{display:block;cursor:pointer;touch-action:none;border-radius:14px}
 #overlay{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;
   align-items:center;justify-content:center;gap:12px;
   background:rgba(0,40,80,.88);backdrop-filter:blur(12px)}
@@ -34,28 +26,35 @@ body{background:linear-gradient(180deg,#87CEEB 0%,#87CEEB 60%,#90EE90 60%,#228B2
   padding:13px 38px;font-family:'Fredoka One',cursive;font-size:1.15rem;color:#003300;
   cursor:pointer;touch-action:manipulation;box-shadow:0 5px 18px rgba(105,255,71,.4)}
 .play-btn:active{transform:scale(.94)}
-</style></head><body>
-<div id="hud">
-  <a href="index.html" class="back-btn">🏠</a>
-  <div class="hud-title">🦕 Dino Jump!</div>
-  <div class="hud-right">
-    <span class="hud-lives" id="livesDisplay">❤️❤️❤️</span>
-    <span class="hud-score">⭐ <span id="score">0</span></span>
+.sh-card{display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px;width:min(420px,94%)}
+@media (max-height:520px){.sh-card{gap:6px}body.shell .sh-card .ov-sub{margin:0}}
+</style>
+<link rel="stylesheet" href="arcade-shell.css"></head><body class="shell full">
+<div class="sh">
+  <a href="index.html" class="sh-home" aria-label="Home">🏠</a>
+  <div class="sh-hud">
+    <div class="pill wide"><div class="lbl">Lives</div><div class="val" id="livesDisplay">❤️❤️❤️</div></div>
+    <div class="pill"><div class="lbl">⭐ Score</div><div class="val" id="score">0</div></div>
+    <div class="pill"><div class="lbl">🏆 Best</div><div class="val" id="best">0</div></div>
   </div>
+  <div class="sh-slot"><button type="button" class="sh-topbtn" id="pb" onclick="togglePause()" aria-label="Pause" hidden>⏸</button></div>
+  <main class="sh-stage"><canvas id="canvas"></canvas></main>
 </div>
-<canvas id="canvas"></canvas>
 <div id="overlay">
-  <div class="ov-ico">🦕</div>
-  <div class="ov-title" id="ovTitle">Dino Jump!</div>
-  <div class="ov-sub">Tap or press SPACE to jump!<br>Dodge the obstacles! You have 3 lives!</div>
-  <div class="ov-score" id="finalScore"></div>
-  <div class="diff-row">
-    <button class="diff-btn active" id="d1" onclick="setDiff(1)">🌱 Easy</button>
-    <button class="diff-btn" id="d2" onclick="setDiff(2)">🔥 Medium</button>
-    <button class="diff-btn" id="d3" onclick="setDiff(3)">⚡ Hard</button>
+  <div class="sh-card">
+    <div class="ov-ico sh-em">🦕</div>
+    <div class="ov-title sh-ti" id="ovTitle">Dino Jump!</div>
+    <div class="ov-sub sh-sub">Tap, press SPACE or press A to jump!<br>Dodge the obstacles! You have 3 lives!</div>
+    <div class="ov-score sh-scr" id="finalScore"></div>
+    <div class="diff-row">
+      <button class="diff-btn active" id="d1" onclick="setDiff(1)">🌱 Easy</button>
+      <button class="diff-btn" id="d2" onclick="setDiff(2)">🔥 Medium</button>
+      <button class="diff-btn" id="d3" onclick="setDiff(3)">⚡ Hard</button>
+    </div>
+    <button class="play-btn sh-go" onclick="startGame()">Run! 🏃</button>
   </div>
-  <button class="play-btn" onclick="startGame()">Run! 🏃</button>
 </div>
+<script src="arcade-shell.js"></script>
 <script>
 const canvas = document.getElementById('canvas');
 const ctx    = canvas.getContext('2d');
@@ -81,31 +80,35 @@ const _oc  = document.createElement('canvas');
 const _oct = _oc.getContext('2d');
 
 function blitEmoji(emoji, fontSize, destX, destY, flipX) {
+  // drawn at screen resolution (K) so the art stays sharp when the world is scaled up
   const pad = 12;
   const sz  = Math.ceil(fontSize) + pad * 2;
-  if (_oc.width  !== sz) _oc.width  = sz;
-  if (_oc.height !== sz) _oc.height = sz;
-  _oct.clearRect(0, 0, sz, sz);
-  _oct.font         = `${fontSize}px serif`;
+  const px  = Math.ceil(sz * K);
+  if (_oc.width  !== px) _oc.width  = px;
+  if (_oc.height !== px) _oc.height = px;
+  _oct.clearRect(0, 0, px, px);
+  _oct.font         = `${fontSize * K}px serif`;
   _oct.textAlign    = 'center';
   _oct.textBaseline = 'middle';
-  _oct.fillText(emoji, sz / 2, sz / 2);
+  _oct.fillText(emoji, px / 2, px / 2);
+  const d = px / K;
   if (flipX) {
     ctx.save();
     ctx.translate(destX, destY);
     ctx.scale(-1, 1);
-    ctx.drawImage(_oc, -sz / 2, -sz / 2);
+    ctx.drawImage(_oc, -d / 2, -d / 2, d, d);
     ctx.restore();
   } else {
-    ctx.drawImage(_oc, destX - sz / 2, destY - sz / 2);
+    ctx.drawImage(_oc, destX - d / 2, destY - d / 2, d, d);
   }
 }
 
 // ── DIFFICULTY ──────────────────────────────────────────────
+// speeds are world units per 1/60 s; minGap/maxGap are steps between obstacles
 const DIFF = {
-  1: { baseSpeed: 3,   grow: 0.02,  minGap: 90, maxGap: 160, label:'Easy'   },
-  2: { baseSpeed: 4.5, grow: 0.035, minGap: 65, maxGap: 120, label:'Medium' },
-  3: { baseSpeed: 6,   grow: 0.055, minGap: 45, maxGap: 90,  label:'Hard'   },
+  1: { baseSpeed: 3.4, grow: 0.012, minGap: 90, maxGap: 160, label:'Easy'   },
+  2: { baseSpeed: 4.6, grow: 0.018, minGap: 70, maxGap: 125, label:'Medium' },
+  3: { baseSpeed: 6,   grow: 0.025, minGap: 56, maxGap: 95,  label:'Hard'   },
 };
 let diff = 1;
 function setDiff(d) {
@@ -113,142 +116,162 @@ function setDiff(d) {
   [1,2,3].forEach(i => document.getElementById('d'+i).classList.toggle('active', i===d));
 }
 
-// ── STATE ───────────────────────────────────────────────────
-let W, H, GY;
+// ── WORLD ───────────────────────────────────────────────────
+// The dino, jump and obstacles are the same size on every screen; only the view changes.
+const VIEW_W = 440, VIEW_H = 330;          // smallest slice of the world that must be visible
+const DW = 46, DH = 52, JUMP_V = -11, GRAV = 0.55;   // jump ≈ 110 high, 40 steps in the air
+const STEP = 1000 / 60;
+let W = VIEW_W, H = VIEW_H, GY = H * 0.72, K = 1;
 let obstacles = [], clouds = [], coins = [];
 let score = 0, hiScore = +localStorage.getItem('dino_hi')||0;
-let speed, frame, running = false, raf;
-let lives, invincible = 0;
-let deathQueued = false;
+let speed = 0, frame = 0, running = false, paused = false, raf, lastTs = 0, acc = 0;
+let lives = 3, invincible = 0, nextObstacle = 0;
+const D = { x:60, y:0, vy:0, onGround:true };
 
-const D = { x:0, y:0, vy:0, w:0, h:0, onGround:true };
-
-function resize() {
-  W = canvas.width  = canvas.offsetWidth;
-  H = canvas.height = canvas.offsetHeight;
-  GY = H * 0.72;
+function onFit(sw, sh) {
+  const s = Math.min(sw / VIEW_W, sh / VIEW_H);
+  const oldW = W, oldGY = GY;
+  W = sw / s; H = sh / s;
+  GY = Math.min(H * 0.74, H - 80);
+  canvas.style.width = sw + 'px'; canvas.style.height = sh + 'px';
+  K = s * Math.min(window.devicePixelRatio || 1, 3);
+  canvas.width = Math.round(W * K); canvas.height = Math.round(H * K);
+  ctx.setTransform(K, 0, 0, K, 0, 0);
+  // keep everything on the ground, and the same distance away, after a rotate
+  const dy = GY - oldGY;
+  D.x = Math.max(36, W * 0.1);
+  D.y = running ? D.y + dy : GY - DH;
+  coins.forEach(c => c.y += dy);
+  obstacles.forEach(o => { if (o.x > oldW) o.x += W - oldW; });
 }
-window.addEventListener('resize', () => { resize(); if (!running) drawStatic(); });
 
 // ── GAME INIT ───────────────────────────────────────────────
 function startGame() {
   document.getElementById('overlay').style.display = 'none';
-  resize();
-  const cfg = DIFF[diff];
-  D.w = H * 0.09; D.h = H * 0.10;
-  D.x = W * 0.12; D.y = GY - D.h;
-  D.vy = 0; D.onGround = true;
+  D.x = Math.max(36, W * 0.1); D.y = GY - DH; D.vy = 0; D.onGround = true;
   obstacles = []; clouds = []; coins = [];
-  score = 0; speed = cfg.baseSpeed; frame = 0;
-  lives = 3; invincible = 0; deathQueued = false;
+  score = 0; speed = DIFF[diff].baseSpeed; frame = 0; nextObstacle = 40;
+  lives = 3; invincible = 0;
   updateHUD();
-  running = true;
+  running = true; paused = false;
+  document.getElementById('pb').textContent = '⏸';
   if (raf) cancelAnimationFrame(raf);
-  loop();
+  lastTs = performance.now(); acc = 0;
+  raf = requestAnimationFrame(loop);
+}
+
+function togglePause() {
+  if (!running) return;
+  paused = !paused;
+  document.getElementById('pb').textContent = paused ? '▶️' : '⏸';
+  if (paused) { cancelAnimationFrame(raf); draw(); }
+  else { lastTs = performance.now(); acc = 0; raf = requestAnimationFrame(loop); }
 }
 
 let lostAt = 0;
 function jump() {
   if (!running) { if (Date.now() - lostAt > 900) startGame(); return; }
+  if (paused) { togglePause(); return; }
   if (D.onGround) {
-    D.vy = H * -0.022;
+    D.vy = JUMP_V;
     D.onGround = false;
     if (navigator.vibrate) navigator.vibrate(8);
   }
 }
 
 // ── MAIN LOOP ───────────────────────────────────────────────
-function loop() {
-  if (!running) return;
+// the game always advances 60 steps a second, whatever the screen's refresh rate
+function loop(ts) {
+  if (!running || paused) return;
   raf = requestAnimationFrame(loop);
+  acc += Math.min(Math.max(ts - lastTs, 0), 100); lastTs = ts;
+  let stepped = false;
+  while (acc >= STEP - 0.5 && running) { acc -= STEP; step(); stepped = true; }
+  if (stepped) draw();
+}
+
+function step() {
   frame++;
-
   const cfg = DIFF[diff];
-  speed = cfg.baseSpeed + score * cfg.grow;
+  speed = Math.min(cfg.baseSpeed + score * cfg.grow, cfg.baseSpeed * 2);
 
-  ctx.clearRect(0, 0, W, H);
-
-  // Sky gradient
-  const sk = ctx.createLinearGradient(0, 0, 0, GY);
-  sk.addColorStop(0, '#87CEEB'); sk.addColorStop(1, '#B0E2FF');
-  ctx.fillStyle = sk; ctx.fillRect(0, 0, W, GY);
-
-  // Ground
-  ctx.fillStyle = '#4CAF50'; ctx.fillRect(0, GY, W, H - GY);
-  ctx.fillStyle = '#388E3C'; ctx.fillRect(0, GY, W, 6);
-  ctx.fillStyle = 'rgba(0,0,0,.06)';
-  for (let x = (frame * speed * 0.5) % 60; x < W; x += 60)
-    ctx.fillRect(x, GY + 8, 30, 3);
-
-  // ── Clouds (sky-blue bg so glyph composites correctly)
   if (frame % 90 === 0) clouds.push({
     x: W + 80, y: H*(0.08+Math.random()*0.28),
     spd: 0.8+Math.random()*0.6, sc: 0.7+Math.random()*0.7
   });
   for (let i = clouds.length-1; i >= 0; i--) {
-    const c = clouds[i]; c.x -= c.spd;
-    blitEmoji('☁️', H*0.055*c.sc, c.x, c.y, false);
-    if (c.x < -100) clouds.splice(i, 1);
+    clouds[i].x -= clouds[i].spd;
+    if (clouds[i].x < -100) clouds.splice(i, 1);
   }
 
-  // ── Coins
-  if (frame % 120 === 0) coins.push({
-    x: W + 30, y: GY - D.h * (1.4 + Math.random()), r: H*0.022
-  });
+  if (frame % 120 === 0) coins.push({ x: W + 30, y: GY - DH * (1.4 + Math.random()), r: 12 });
   for (let i = coins.length-1; i >= 0; i--) {
     const c = coins[i]; c.x -= speed * 0.9;
-    blitEmoji('💰', c.r*2.2, c.x, c.y + c.r, false);
-    if (!deathQueued &&
-        Math.abs(c.x - (D.x+D.w/2)) < c.r + D.w*0.35 &&
-        Math.abs((c.y+c.r) - (D.y+D.h/2)) < c.r + D.h*0.4) {
+    if (Math.abs(c.x - (D.x+DW/2)) < c.r + DW*0.35 &&
+        Math.abs((c.y+c.r) - (D.y+DH/2)) < c.r + DH*0.4) {
       coins.splice(i, 1); score += 5; updateHUD(); continue;
     }
     if (c.x < -40) coins.splice(i, 1);
   }
 
-  // ── Dino physics
-  D.vy += H * 0.0012;
+  D.vy += GRAV;
   D.y  += D.vy;
-  if (D.y >= GY - D.h) { D.y = GY - D.h; D.vy = 0; D.onGround = true; }
-
-  // ── Draw dino
-  if (invincible === 0 || Math.floor(invincible / 5) % 2 === 0) {
-    const dinoMidY = D.y + D.h / 2;
-    blitEmoji('🦕', D.h * 1.15, D.x + D.w/2, dinoMidY, true);
-  }
+  if (D.y >= GY - DH) { D.y = GY - DH; D.vy = 0; D.onGround = true; }
   if (invincible > 0) invincible--;
 
-  // ── Obstacles
-  if (frame % Math.max(cfg.minGap, cfg.maxGap - score) === 0) spawnObstacle();
-  let hitThisFrame = false;
+  // obstacles keep their spacing because they all move at the ground speed
+  if (--nextObstacle <= 0) {
+    spawnObstacle();
+    const low = cfg.minGap, high = Math.max(low + 12, cfg.maxGap - score * 0.5);
+    nextObstacle = Math.round(low + Math.random() * (high - low));
+  }
+  let hitThisStep = false;
   for (let i = obstacles.length-1; i >= 0; i--) {
     const o = obstacles[i];
-    o.x -= o.speed;
-    // Obstacles sit on the ground — bg is the green ground strip
-    blitEmoji(o.emoji, o.h * 1.15, o.x + o.w/2, GY - o.h/2, false);
-
-    if (!hitThisFrame && invincible === 0 &&
-        o.x < D.x + D.w * 0.65 && o.x + o.w * 0.65 > D.x &&
-        GY - o.h < D.y + D.h * 0.75) {
-      hitThisFrame = true;
-      deathQueued = false;
+    o.x -= speed;
+    if (!hitThisStep && invincible === 0 &&
+        o.x < D.x + DW * 0.65 && o.x + o.w * 0.65 > D.x &&
+        GY - o.h < D.y + DH * 0.75) {
+      hitThisStep = true;
       loseLife();
     }
     if (o.x < -100) obstacles.splice(i, 1);
   }
 
-  // Score ticker
   if (frame % 6 === 0) { score++; updateHUD(); }
+}
+
+// ── DRAW ────────────────────────────────────────────────────
+function draw() {
+  const sk = ctx.createLinearGradient(0, 0, 0, GY);
+  sk.addColorStop(0, '#87CEEB'); sk.addColorStop(1, '#B0E2FF');
+  ctx.fillStyle = sk; ctx.fillRect(0, 0, W, GY);
+  ctx.fillStyle = '#4CAF50'; ctx.fillRect(0, GY, W, H - GY);
+  ctx.fillStyle = '#388E3C'; ctx.fillRect(0, GY, W, 6);
+  ctx.fillStyle = 'rgba(0,0,0,.06)';
+  for (let x = -((frame * speed) % 60); x < W; x += 60) ctx.fillRect(x, GY + 8, 30, 3);
+
+  clouds.forEach(c => blitEmoji('☁️', 30 * c.sc, c.x, c.y, false));
+  coins.forEach(c => blitEmoji('💰', c.r*2.2, c.x, c.y + c.r, false));
+  if (invincible === 0 || Math.floor(invincible / 5) % 2 === 0)
+    blitEmoji('🦕', DH * 1.15, D.x + DW/2, D.y + DH/2, true);
+  obstacles.forEach(o => blitEmoji(o.emoji, o.h * 1.15, o.x + o.w/2, GY - o.h/2, false));
+
+  if (paused) {
+    ctx.fillStyle = 'rgba(0,30,60,.6)'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#FFD700'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '34px "Fredoka One",system-ui,sans-serif';
+    ctx.fillText('Paused — tap to run', W/2, H/2);
+  }
 }
 
 function spawnObstacle() {
   const types = ['🌵','🪨','🌿','🏔️','🎋'];
   obstacles.push({
-    x: W + 60,
+    x: W + 40,
     emoji: types[Math.floor(Math.random() * types.length)],
-    w: D.w * 0.8,
-    h: D.h * (0.75 + Math.random() * 0.5),
-    speed: speed * (0.9 + Math.random() * 0.35),
+    w: DW * 0.8,
+    h: DH * (0.75 + Math.random() * 0.5),
   });
 }
 
@@ -261,6 +284,7 @@ function loseLife() {
     cancelAnimationFrame(raf);
     if (score > hiScore) { hiScore = score; localStorage.setItem('dino_hi', hiScore); }
     lostAt = Date.now();
+    updateHUD();
     setTimeout(showGameOver, 300);
   }
 }
@@ -275,18 +299,20 @@ function showGameOver() {
 
 function updateHUD() {
   document.getElementById('score').textContent = score;
+  document.getElementById('best').textContent = hiScore;
   document.getElementById('livesDisplay').textContent = '❤️'.repeat(Math.max(0, lives));
 }
 
-function drawStatic() {
-  resize(); ctx.clearRect(0, 0, W, H);
-  const sk = ctx.createLinearGradient(0,0,0,H*0.72);
-  sk.addColorStop(0,'#87CEEB'); sk.addColorStop(1,'#B0E2FF');
-  ctx.fillStyle = sk; ctx.fillRect(0, 0, W, H*0.72);
-  ctx.fillStyle = '#4CAF50'; ctx.fillRect(0, H*0.72, W, H*0.28);
-}
-
-canvas.addEventListener('pointerdown', e => { e.preventDefault(); jump(); });
-document.addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); jump(); } });
-resize(); drawStatic();
+// tap anywhere on the play area
+document.querySelector('.sh-stage').addEventListener('pointerdown', e => { e.preventDefault(); jump(); });
+document.addEventListener('keydown', e => {
+  if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); if (!e.repeat) jump(); }
+  if (e.key === 'p' || e.key === 'Escape') togglePause();
+});
+updateHUD();
+ArcadeShell.init({
+  overlay: '#overlay', pauseBtn: '#pb', onFit, draw,
+  running: () => running, paused: () => paused, pause: togglePause,
+  pad: { a: ' ', up: 'ArrowUp' }
+});
 </script></body></html>

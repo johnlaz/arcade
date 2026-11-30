@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>🐸 Hoppy Dash!</title>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
 <style>
@@ -82,47 +82,46 @@
   @keyframes fup{from{opacity:1;transform:translateY(0) scale(1)}to{opacity:0;transform:translateY(-110px) scale(.3)}}
   .sp{height:20px}
 </style>
+<link rel="stylesheet" href="arcade-shell.css">
 </head>
 <body>
-<header>
-  <a href="index.html" class="back">🏠</a>
-  <div class="title">🐸 Hoppy Dash!</div>
-  <div style="width:44px"></div>
-</header>
-<div class="hud">
-  <div class="pill"><div class="lbl">⭐ Score</div><div class="val" id="sc">0</div></div>
-  <div class="pill"><div class="lbl">🏆 Best</div><div class="val" id="hi">0</div></div>
-  <div class="pill"><div class="lbl">❤️ Lives</div><div class="val" id="lv2">❤️❤️❤️</div></div>
-  <div class="pill"><div class="lbl">🚀 Level</div><div class="val" id="lv">1</div></div>
-</div>
-<div class="wrap">
-  <canvas id="gc"></canvas>
-  <div class="dpad">
-    <button class="db" id="du">⬆️</button>
-    <button class="db" id="dl">⬅️</button>
-    <div class="dc">🐸</div>
-    <button class="db" id="dr">➡️</button>
-    <button class="db" id="dd">⬇️</button>
+<div class="sh">
+  <a href="index.html" class="sh-home" aria-label="Home">🏠</a>
+  <div class="sh-hud">
+    <div class="pill"><div class="lbl">⭐ Score</div><div class="val" id="sc">0</div></div>
+    <div class="pill"><div class="lbl">🏆 Best</div><div class="val" id="hi">0</div></div>
+    <div class="pill wide"><div class="lbl">❤️ Lives</div><div class="val" id="lv2">❤️❤️❤️</div></div>
+    <div class="pill"><div class="lbl">🚀 Level</div><div class="val" id="lv">1</div></div>
   </div>
-  <div class="brow">
-    <button class="abtn" id="pb" onclick="togglePause()">⏸ PAUSE</button>
+  <div class="sh-slot"><button type="button" class="sh-topbtn" id="pb" onclick="togglePause()" aria-label="Pause" hidden>⏸</button></div>
+  <main class="sh-stage"><canvas id="gc"></canvas></main>
+  <div class="sh-dock">
+    <div class="sh-pad">
+      <div class="dpad">
+        <button class="db" id="du">⬆️</button>
+        <button class="db" id="dl">⬅️</button>
+        <div class="dc">🐸</div>
+        <button class="db" id="dr">➡️</button>
+        <button class="db" id="dd">⬇️</button>
+      </div>
+    </div>
   </div>
-  <div class="sp"></div>
 </div>
 <div id="overlay">
-  <div class="ocard">
-    <span class="oem" id="oem">🐸</span>
-    <div class="otitle" id="otitle">Hoppy Dash!</div>
-    <div class="osub" id="osub">Hop across the road and river to reach the lily pads! Gaps between cars are <b>guaranteed</b> so crossing is always possible!</div>
-    <div class="oscr" id="oscr"></div>
+  <div class="ocard sh-card">
+    <span class="oem sh-em" id="oem">🐸</span>
+    <div class="otitle sh-ti" id="otitle">Hoppy Dash!</div>
+    <div class="osub sh-sub" id="osub">Hop across the road and river to reach the lily pads! Gaps between cars are <b>guaranteed</b> so crossing is always possible!</div>
+    <div class="oscr sh-scr" id="oscr"></div>
     <div class="diff-row">
       <button class="diff-btn active" id="d1" onclick="setDiff(1)">🌱 Easy</button>
       <button class="diff-btn" id="d2" onclick="setDiff(2)">🔥 Medium</button>
       <button class="diff-btn" id="d3" onclick="setDiff(3)">⚡ Hard</button>
     </div>
-    <button class="opbtn" id="obtn" onclick="startGame()">🎮 Let's Hop!</button>
+    <button class="opbtn sh-go" id="obtn" onclick="startGame()">🎮 Let's Hop!</button>
   </div>
 </div>
+<script src="arcade-shell.js"></script>
 <script>
 const canvas = document.getElementById('gc');
 const ctx    = canvas.getContext('2d');
@@ -137,27 +136,27 @@ const _oc  = document.createElement('canvas');
 const _oct = _oc.getContext('2d');
 
 function blitEmoji(emoji, fontSize, cx, cy) {
-  // cx, cy = centre position on main canvas
+  // cx, cy = centre position on main canvas; drawn at screen resolution so it stays sharp
   const pad = 10;
   const sz  = Math.ceil(fontSize) + pad * 2;
-  if (_oc.width  !== sz) _oc.width  = sz;
-  if (_oc.height !== sz) _oc.height = sz;
-  _oct.clearRect(0, 0, sz, sz);
-  _oct.font         = `${fontSize}px serif`;
+  const k   = shell ? shell.scale : 1;
+  const px  = Math.ceil(sz * k);
+  if (_oc.width  !== px) _oc.width  = px;
+  if (_oc.height !== px) _oc.height = px;
+  _oct.clearRect(0, 0, px, px);
+  _oct.font         = `${fontSize * k}px serif`;
   _oct.textAlign    = 'center';
   _oct.textBaseline = 'middle';
-  _oct.fillText(emoji, sz / 2, sz / 2);
-  ctx.drawImage(_oc, cx - sz / 2, cy - sz / 2);
+  _oct.fillText(emoji, px / 2, px / 2);
+  ctx.drawImage(_oc, cx - sz / 2, cy - sz / 2, px / k, px / k);
 }
+let shell = null;
 
 
 // Grid dimensions
 const COLS = 11, ROWS = 13;
-const SZ   = Math.floor(Math.min(window.innerWidth - 32, 448));
-const CELL  = Math.floor(SZ / COLS);
-canvas.width  = COLS * CELL;
-canvas.height = ROWS * CELL;
-const CW = canvas.width, CH = canvas.height;
+const CELL = 40;  // board units; the shared layer scales the board to the screen
+const CW = COLS * CELL, CH = ROWS * CELL;
 
 // ── DIFFICULTY ────────────────────────────────────────────────────
 // carSpeed  : base pixels/frame for cars (in tile units per frame)
@@ -267,7 +266,7 @@ function startGame() {
   score = 0; lives = 3; level = 1; goalsFilled = [];
   buildLanes(level); resetFrog(); updateHUD();
   gameRunning = true; gamePaused = false; invincible = 0;
-  document.getElementById('pb').textContent = '⏸ PAUSE';
+  document.getElementById('pb').textContent = '⏸';
   lastTs = performance.now();
   if (raf) cancelAnimationFrame(raf);
   raf = requestAnimationFrame(loop);
@@ -276,7 +275,8 @@ function startGame() {
 function togglePause() {
   if (!gameRunning) return;
   gamePaused = !gamePaused;
-  document.getElementById('pb').textContent = gamePaused ? '▶️ GO!' : '⏸ PAUSE';
+  document.getElementById('pb').textContent = gamePaused ? '▶️' : '⏸';
+  if (gamePaused) draw();
   if (!gamePaused) { lastTs = performance.now(); raf = requestAnimationFrame(loop); }
 }
 
@@ -533,24 +533,36 @@ document.addEventListener('keydown', e => {
   if (e.key==='p'||e.key==='Escape') togglePause();
 });
 
-// Swipe on canvas
+// Swipe anywhere that is not a button: one hop per swipe, as soon as it is clear
+const stage = document.querySelector('.sh');
 let swp = null;
-canvas.addEventListener('touchstart', e=>{e.preventDefault();swp=e.touches[0];},{passive:false});
-canvas.addEventListener('touchend', e=>{
-  e.preventDefault(); if(!swp) return;
-  const dx=e.changedTouches[0].clientX-swp.clientX, dy=e.changedTouches[0].clientY-swp.clientY;
-  if(Math.abs(dx)>Math.abs(dy)){if(Math.abs(dx)>18)hop(dx>0?1:-1,0);}
-  else{if(Math.abs(dy)>18)hop(0,dy>0?1:-1);}
-  swp=null;
-},{passive:false});
+stage.addEventListener('touchstart', e=>{if(e.target.closest('button,a,.dpad'))return;e.preventDefault();const t=e.changedTouches[0];swp={id:t.identifier,x:t.clientX,y:t.clientY};},{passive:false});
+function swipeMove(e){
+  if(!swp) return; e.preventDefault();
+  for (const t of e.changedTouches) {
+    if (t.identifier !== swp.id) continue;
+    const dx=t.clientX-swp.x, dy=t.clientY-swp.y;
+    if (Math.max(Math.abs(dx),Math.abs(dy)) <= 18) continue;
+    if(Math.abs(dx)>Math.abs(dy)) hop(dx>0?1:-1,0); else hop(0,dy>0?1:-1);
+    swp=null; return;
+  }
+}
+stage.addEventListener('touchmove', swipeMove, {passive:false});
+stage.addEventListener('touchend', swipeMove, {passive:false});
+stage.addEventListener('touchcancel', ()=>{swp=null;});
 
 function spawn(e, cx, cy) {
   const el=document.createElement('div'); el.className='particle'; el.textContent=e;
-  const r=canvas.getBoundingClientRect();
-  el.style.left=(r.left+cx)+'px'; el.style.top=(r.top+cy)+'px';
+  const at=shell.screenPos(cx,cy); el.style.left=at.x+'px'; el.style.top=at.y+'px';
   document.body.appendChild(el); setTimeout(()=>el.remove(),1000);
 }
 
+buildLanes(1); resetFrog(); goalsFilled = [];
+shell = ArcadeShell.init({
+  overlay: '#overlay', pauseBtn: '#pb', canvas, size: [CW, CH], draw,
+  running: () => gameRunning, paused: () => gamePaused, pause: togglePause,
+  pad: { up:'ArrowUp', down:'ArrowDown', left:'ArrowLeft', right:'ArrowRight', a:'ArrowUp' }
+});
 draw();
 </script>
 </body>

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>🌈 Star Smasher!</title>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -181,65 +181,47 @@
   }
 
   .spacer { height: 20px; }
+  #launch-btn { width: min(220px, 100%); max-width: none; flex: none; padding: 0 22px; touch-action: none; }
 </style>
+<link rel="stylesheet" href="arcade-shell.css">
 </head>
 <body>
 
-<header>
-  <a href="index.html" class="back-btn">🏠</a>
-  <div class="header-title">🌈 Star Smasher!</div>
-  <div style="width:44px"></div>
-</header>
-
-<div class="score-bar">
-  <div class="score-pill">
-    <div class="label">⭐ Score</div>
-    <div class="value" id="score-val">0</div>
+<div class="sh">
+  <a href="index.html" class="sh-home" aria-label="Home">🏠</a>
+  <div class="sh-hud">
+    <div class="score-pill"><div class="label">⭐ Score</div><div class="value" id="score-val">0</div></div>
+    <div class="score-pill"><div class="label">🏆 Best</div><div class="value" id="high-val">0</div></div>
+    <div class="score-pill wide"><div class="label">💫 Balls</div><div class="value" id="balls-val">❤️❤️❤️</div></div>
+    <div class="score-pill"><div class="label">🚀 Level</div><div class="value" id="level-val">1</div></div>
   </div>
-  <div class="score-pill">
-    <div class="label">🏆 Best</div>
-    <div class="value" id="high-val">0</div>
+  <div class="sh-slot"><button type="button" class="sh-topbtn" id="pause-btn" onclick="togglePause()" aria-label="Pause" hidden>⏸</button></div>
+  <main class="sh-stage"><canvas id="game-canvas"></canvas></main>
+  <div class="sh-dock">
+    <div class="sh-act touch-only">
+      <button class="action-btn" id="launch-btn">🚀 LAUNCH!</button>
+    </div>
   </div>
-  <div class="score-pill">
-    <div class="label">💫 Balls</div>
-    <div class="value" id="balls-val">❤️❤️❤️</div>
-  </div>
-  <div class="score-pill">
-    <div class="label">🚀 Level</div>
-    <div class="value" id="level-val">1</div>
-  </div>
-</div>
-
-<div class="game-wrapper">
-  <canvas id="game-canvas"></canvas>
-
-  <!-- Ball speed control -->
-  <div class="speed-row">
-    <label>🐢 Ball</label>
-    <input type="range" id="speed-slider" min="1" max="5" value="2" step="1">
-    <div class="speed-val" id="speed-label">2</div>
-    <label>🔥</label>
-  </div>
-
-  <div class="bottom-row">
-    <button class="action-btn" id="launch-btn" onclick="launchBall()">🚀 LAUNCH!</button>
-    <button class="action-btn" id="pause-btn"  onclick="togglePause()">⏸ PAUSE</button>
-  </div>
-
-  <div class="spacer"></div>
 </div>
 
 <!-- Overlay -->
 <div id="overlay">
-  <div class="overlay-card">
-    <span class="ov-emoji" id="ov-emoji">🌈</span>
-    <div class="ov-title"  id="ov-title">Star Smasher!</div>
-    <div class="ov-sub"    id="ov-sub">Drag your finger to move the paddle! Smash all the bricks to win! Don't let the ball fall!</div>
-    <div class="ov-score"  id="ov-score"></div>
-    <button class="big-play-btn" id="ov-btn" onclick="startGame()">🎮 Let's Smash!</button>
+  <div class="overlay-card sh-card">
+    <span class="ov-emoji sh-em" id="ov-emoji">🌈</span>
+    <div class="ov-title sh-ti" id="ov-title">Star Smasher!</div>
+    <div class="ov-sub sh-sub" id="ov-sub">Slide your finger to move the paddle and tap to launch. Controller: stick to move, A to launch.</div>
+    <div class="ov-score sh-scr" id="ov-score"></div>
+    <div class="speed-row">
+      <label for="speed-slider">🐢 Ball</label>
+      <input type="range" id="speed-slider" min="1" max="5" value="2" step="1">
+      <div class="speed-val" id="speed-label">2</div>
+      <span>🔥</span>
+    </div>
+    <button class="big-play-btn sh-go" id="ov-btn" onclick="startGame()">🎮 Let's Smash!</button>
   </div>
 </div>
 
+<script src="arcade-shell.js"></script>
 <script>
 // ═══════════════════════════════════════════════════════════════
 //  STAR SMASHER — Brick Breaker, kid-friendly, touch-first
@@ -248,12 +230,10 @@
 const canvas = document.getElementById('game-canvas');
 const ctx    = canvas.getContext('2d');
 
-// Size canvas to fit phone nicely
-const MAX_W  = Math.min(window.innerWidth - 32, 448);
-const CW     = MAX_W;
-const CH     = Math.round(MAX_W * 1.35);  // taller than wide
-canvas.width  = CW;
-canvas.height = CH;
+// Fixed board size; the shared layer scales it to the screen, so play feels the same everywhere
+const CW = 400;
+const CH = 540;  // taller than wide
+let shell = null;
 
 // ── SPEED TABLE: pixels per frame at 60fps ───────────────────────
 // Index 0 = slowest, 4 = fastest
@@ -430,6 +410,7 @@ function initLevel() {
   buildBricks(level);
   powerups = [];
   extraBalls = [];
+  widePaddleTimer = 0; bannerTimer = 0;
   resetBall();
 }
 
@@ -439,7 +420,7 @@ function startGame() {
   highScore = parseInt(localStorage.getItem('smashHS') || '0');
   initLevel(); updateHUD();
   gameRunning = true; gamePaused = false;
-  document.getElementById('pause-btn').textContent = '⏸ PAUSE';
+  document.getElementById('pause-btn').textContent = '⏸';
   lastTs = performance.now();
   if (raf) cancelAnimationFrame(raf);
   raf = requestAnimationFrame(loop);
@@ -448,7 +429,8 @@ function startGame() {
 function togglePause() {
   if (!gameRunning) return;
   gamePaused = !gamePaused;
-  document.getElementById('pause-btn').textContent = gamePaused ? '▶️ GO!' : '⏸ PAUSE';
+  document.getElementById('pause-btn').textContent = gamePaused ? '▶️' : '⏸';
+  if (gamePaused) draw();
   if (!gamePaused) { lastTs = performance.now(); raf = requestAnimationFrame(loop); }
 }
 
@@ -473,6 +455,13 @@ function update(dt) {
   keyboardPaddle(dt);
   // Scale factor for dt (target 60fps = 16.67ms)
   const scale = dt / 16.67;
+
+  // Timed effects follow real time, so they last the same on fast screens
+  if (bannerTimer > 0) bannerTimer -= dt;
+  if (widePaddleTimer > 0) {
+    widePaddleTimer -= dt;
+    if (widePaddleTimer <= 0) { widePaddleTimer = 0; paddle.w = PADDLE_W_BASE; }
+  }
 
   // Keep ball on paddle if not launched
   if (!ball.active) {
@@ -686,6 +675,7 @@ function loseLife() {
   resetBall();
   powerups = []; extraBalls = [];
   paddle.w = PADDLE_W_BASE;
+  widePaddleTimer = 0;
 }
 
 // ── LEVEL COMPLETE ────────────────────────────────────────────────
@@ -734,8 +724,6 @@ function draw() {
 
   // Wide paddle timer bar
   if (widePaddleTimer > 0) {
-    widePaddleTimer -= 16.67;
-    if (widePaddleTimer <= 0) { widePaddleTimer = 0; paddle.w = PADDLE_W_BASE; }
     const pct = widePaddleTimer / 8000;
     ctx.fillStyle = 'rgba(0,229,255,0.25)';
     ctx.fillRect(0, CH - 6, CW * pct, 6);
@@ -848,7 +836,6 @@ function drawPowerups() {
 
 function drawBanner() {
   if (bannerTimer <= 0) return;
-  bannerTimer -= 16.67;
   const alpha = Math.min(1, bannerTimer / 400);
   ctx.save();
   ctx.globalAlpha = alpha;
@@ -867,7 +854,7 @@ function drawLaunchHint() {
   ctx.font = `bold ${Math.round(CW * 0.045)}px "Fredoka One", cursive`;
   ctx.fillStyle = '#FFD700';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText('Tap 🚀 LAUNCH to start!', CW/2, paddle.top - ball.r - 28);
+  ctx.fillText('Tap to launch!', CW/2, paddle.top - ball.r - 28);
   ctx.restore();
 }
 
@@ -879,7 +866,7 @@ function drawPauseOverlay() {
   ctx.font = `bold ${Math.round(CW*0.08)}px "Fredoka One",cursive`;
   ctx.fillStyle = '#C8B8FF'; ctx.fillText('PAUSED', CW/2, CH/2 + CW*0.02);
   ctx.font = `${Math.round(CW*0.05)}px Nunito`;
-  ctx.fillStyle = 'rgba(200,184,255,.65)'; ctx.fillText('Tap GO! to continue', CW/2, CH/2 + CW*0.12);
+  ctx.fillStyle = 'rgba(200,184,255,.65)'; ctx.fillText('Press ▶️ to continue', CW/2, CH/2 + CW*0.12);
   ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
 }
 
@@ -905,9 +892,9 @@ function lighten(hex, pct) {
 function spawnParticle(emoji, px, py) {
   const el = document.createElement('div');
   el.className = 'particle'; el.textContent = emoji;
-  const rect = canvas.getBoundingClientRect();
-  el.style.left = (rect.left + (px || CW/2)) + 'px';
-  el.style.top  = (rect.top  + (py || CH/2)) + 'px';
+  const at = shell.screenPos(px || CW/2, py || CH/2);
+  el.style.left = at.x + 'px';
+  el.style.top  = at.y + 'px';
   document.body.appendChild(el);
   setTimeout(() => el.remove(), 1050);
 }
@@ -916,25 +903,36 @@ function spawnParticle(emoji, px, py) {
 // The paddle tracks finger position directly — no buttons needed.
 
 function handleMove(clientX) {
+  if (gamePaused) return;
   const rect = canvas.getBoundingClientRect();
-  const scaleX = CW / rect.width;
-  const canvasX = (clientX - rect.left) * scaleX;
+  const canvasX = (clientX - rect.left - canvas.clientLeft) * CW / canvas.clientWidth;
   paddle.x = Math.max(paddle.w/2, Math.min(CW - paddle.w/2, canvasX));
 }
 
-canvas.addEventListener('touchmove', e => {
+// Slide anywhere that is not a button to move; a quick tap launches the ball
+const stage = document.querySelector('.sh');
+let drag = null;
+stage.addEventListener('pointerdown', e => {
+  if (e.target.closest('button,a') || drag) return;
   e.preventDefault();
-  handleMove(e.touches[0].clientX);
-}, { passive: false });
-
-canvas.addEventListener('touchstart', e => {
-  e.preventDefault();
-  handleMove(e.touches[0].clientX);
-  // Unlock audio context on first touch
+  drag = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() };
+  try { stage.setPointerCapture(e.pointerId); } catch(e2) {}
+  handleMove(e.clientX);
   try { if (actx && actx.state === 'suspended') actx.resume(); } catch(e2) {}
-}, { passive: false });
+});
+stage.addEventListener('pointermove', e => {
+  if (e.pointerType === 'mouse' || (drag && e.pointerId === drag.id)) handleMove(e.clientX);
+});
+stage.addEventListener('pointerup', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  if (performance.now() - drag.t < 350 && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 16) launchBall();
+  drag = null;
+});
+stage.addEventListener('pointercancel', () => { drag = null; });
 
-canvas.addEventListener('mousemove', e => handleMove(e.clientX));
+// LAUNCH also works while another finger is steering
+const launchBtn = document.getElementById('launch-btn');
+launchBtn.addEventListener('pointerdown', e => { e.preventDefault(); launchBall(); });
 
 // Keyboard (desktop fallback)
 const keys = {};
@@ -947,7 +945,13 @@ document.addEventListener('keyup',   e => { keys[e.key] = false; });
 
 // ── BOOT ──────────────────────────────────────────────────────────
 initLevel();
-draw();
+shell = ArcadeShell.init({
+  overlay: '#overlay', pauseBtn: '#pause-btn', canvas, size: [CW, CH], draw,
+  running: () => gameRunning, paused: () => gamePaused, pause: togglePause,
+  pad: { left:'ArrowLeft', right:'ArrowRight', a:' ' },
+  stick: false,   // the stick moves the paddle smoothly instead
+  analog: (x, y, frames) => { paddle.x = Math.max(paddle.w/2, Math.min(CW - paddle.w/2, paddle.x + x * 10 * frames)); }
+});
 </script>
 </body>
 </html>

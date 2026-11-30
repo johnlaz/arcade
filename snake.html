@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>🐍 Slither Munch!</title>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
 <style>
@@ -86,56 +86,53 @@
   @keyframes fup{from{opacity:1;transform:translateY(0) scale(1)}to{opacity:0;transform:translateY(-120px) scale(.3)}}
   .sp{height:20px}
 </style>
+<link rel="stylesheet" href="arcade-shell.css">
 </head>
 <body>
-<header>
-  <a href="index.html" class="back">🏠</a>
-  <div class="title">🐍 Slither Munch!</div>
-  <div style="width:44px"></div>
-</header>
-<div class="hud">
-  <div class="pill"><div class="lbl">⭐ Score</div><div class="val" id="sc">0</div></div>
-  <div class="pill"><div class="lbl">🏆 Best</div><div class="val" id="hi">0</div></div>
-  <div class="pill"><div class="lbl">🍎 Eaten</div><div class="val" id="ea">0</div></div>
-  <div class="pill"><div class="lbl">🚀 Level</div><div class="val" id="lv">1</div></div>
-</div>
-<div class="wrap">
-  <canvas id="gc"></canvas>
-  <div class="speed-row">
-    <label>🐢 Speed</label>
-    <input type="range" id="sl" min="1" max="5" value="2">
-    <div class="sv" id="sv">2</div>
-    <label>⚡</label>
+<div class="sh">
+  <a href="index.html" class="sh-home" aria-label="Home">🏠</a>
+  <div class="sh-hud">
+    <div class="pill"><div class="lbl">⭐ Score</div><div class="val" id="sc">0</div></div>
+    <div class="pill"><div class="lbl">🏆 Best</div><div class="val" id="hi">0</div></div>
+    <div class="pill"><div class="lbl">🍎 Eaten</div><div class="val" id="ea">0</div></div>
+    <div class="pill"><div class="lbl">🚀 Level</div><div class="val" id="lv">1</div></div>
   </div>
-  <div class="dpad">
-    <button class="db" id="du">⬆️</button>
-    <button class="db" id="dl">⬅️</button>
-    <div class="dc">🐍</div>
-    <button class="db" id="dr">➡️</button>
-    <button class="db" id="dd">⬇️</button>
+  <div class="sh-slot"><button type="button" class="sh-topbtn" id="pb" onclick="togglePause()" aria-label="Pause" hidden>⏸</button></div>
+  <main class="sh-stage"><canvas id="gc"></canvas></main>
+  <div class="sh-dock">
+    <div class="sh-pad">
+      <div class="dpad">
+        <button class="db" id="du">⬆️</button>
+        <button class="db" id="dl">⬅️</button>
+        <div class="dc">🐍</div>
+        <button class="db" id="dr">➡️</button>
+        <button class="db" id="dd">⬇️</button>
+      </div>
+    </div>
   </div>
-  <div class="brow">
-    <button class="abtn" id="pb" onclick="togglePause()">⏸ PAUSE</button>
-  </div>
-  <div class="sp"></div>
 </div>
 <div id="overlay">
-  <div class="ocard">
-    <span class="oem" id="oem">🐍</span>
-    <div class="otitle" id="otitle">Slither Munch!</div>
-    <div class="osub" id="osub">Swipe or use the D-pad to turn! Eat 🍎 fruit to grow. Don't hit the walls or your own tail!</div>
-    <div class="oscr" id="oscr"></div>
-    <button class="opbtn" id="obtn" onclick="startGame()">🎮 Let's Slither!</button>
+  <div class="ocard sh-card">
+    <span class="oem sh-em" id="oem">🐍</span>
+    <div class="otitle sh-ti" id="otitle">Slither Munch!</div>
+    <div class="osub sh-sub" id="osub">Swipe, use the arrows or a controller to turn! Eat 🍎 fruit to grow. Don't hit the walls or your own tail!</div>
+    <div class="oscr sh-scr" id="oscr"></div>
+    <div class="speed-row">
+      <label for="sl">🐢 Speed</label>
+      <input type="range" id="sl" min="1" max="5" value="2">
+      <div class="sv" id="sv">2</div>
+      <span>⚡</span>
+    </div>
+    <button class="opbtn sh-go" id="obtn" onclick="startGame()">🎮 Let's Slither!</button>
   </div>
 </div>
+<script src="arcade-shell.js"></script>
 <script>
 const canvas = document.getElementById('gc');
 const ctx = canvas.getContext('2d');
-const SZ = Math.floor(Math.min(window.innerWidth - 32, 448));
 const GRID = 20; // cells across
-const CELL = Math.floor(SZ / GRID);
-canvas.width = canvas.height = GRID * CELL;
-const CW = canvas.width;
+const CELL = 22; // board units; the shared layer scales the board to the screen
+const CW = GRID * CELL;
 
 // Speed: ms per step
 const SPD = [220, 160, 110, 75, 48];
@@ -151,7 +148,7 @@ const FRUITS = [
   {e:'🍓',p:18},{e:'🌟',p:30},{e:'💎',p:50},{e:'🍭',p:25}
 ];
 
-let snake, dir, nextDir, fruit, score, highScore, eaten, level;
+let snake, dir, turns = [], waiting = true, fruit, score, highScore, eaten, level, shell;
 let gameRunning = false, gamePaused = false;
 let stepTimer = 0, lastTs = 0, raf;
 let specialFruit = null, specialTimer = 0;
@@ -161,7 +158,7 @@ function rnd(n) { return Math.floor(Math.random() * n); }
 function initGame() {
   const mid = Math.floor(GRID / 2);
   snake = [{x: mid, y: mid}, {x: mid-1, y: mid}, {x: mid-2, y: mid}];
-  dir = {x:1, y:0}; nextDir = {x:1, y:0};
+  dir = {x:1, y:0}; turns = []; waiting = true;
   score = 0; eaten = 0; level = 1;
   stepTimer = 0;
   placeFruit(); placeFruit();
@@ -190,7 +187,7 @@ function startGame() {
   highScore = parseInt(localStorage.getItem('snakeHS')||'0');
   initGame(); updateHUD();
   gameRunning = true; gamePaused = false;
-  document.getElementById('pb').textContent = '⏸ PAUSE';
+  document.getElementById('pb').textContent = '⏸';
   lastTs = performance.now(); stepTimer = 0;
   if (raf) cancelAnimationFrame(raf);
   raf = requestAnimationFrame(loop);
@@ -199,7 +196,8 @@ function startGame() {
 function togglePause() {
   if (!gameRunning) return;
   gamePaused = !gamePaused;
-  document.getElementById('pb').textContent = gamePaused ? '▶️ GO!' : '⏸ PAUSE';
+  document.getElementById('pb').textContent = gamePaused ? '▶️' : '⏸';
+  if (gamePaused) draw();
   if (!gamePaused) { lastTs = performance.now(); raf = requestAnimationFrame(loop); }
 }
 
@@ -207,8 +205,8 @@ function loop(ts) {
   if (!gameRunning || gamePaused) return;
   const dt = Math.min(ts - lastTs, 100);
   lastTs = ts;
-  stepTimer += dt;
-  if (specialFruit) { specialTimer -= dt; if (specialTimer <= 0) specialFruit = null; }
+  if (!waiting) stepTimer += dt;
+  if (specialFruit && !waiting) { specialTimer -= dt; if (specialTimer <= 0) specialFruit = null; }
   if (stepTimer >= SPD[spdIdx]) {
     stepTimer -= SPD[spdIdx];
     step();
@@ -218,7 +216,7 @@ function loop(ts) {
 }
 
 function step() {
-  dir = {...nextDir};
+  if (turns.length) dir = turns.shift();
   const head = {x: snake[0].x + dir.x, y: snake[0].y + dir.y};
 
   // Wall collision — wrap or die
@@ -323,6 +321,12 @@ function draw() {
     ctx.fillRect(specialFruit.x*CELL, specialFruit.y*CELL+CELL-4, CELL*pct, 4);
   }
 
+  if (gameRunning && waiting) {
+    ctx.fillStyle = 'rgba(10,5,30,.75)'; ctx.fillRect(0, CW*0.66, CW, 62);
+    ctx.fillStyle = '#FFD700'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '22px "Fredoka One",system-ui,sans-serif';
+    ctx.fillText('Swipe or press an arrow to go!', CW/2, CW*0.66 + 31);
+  }
   if (gamePaused) drawPause();
 }
 
@@ -366,9 +370,17 @@ function sfxDie(){[300,240,180].forEach((f,i)=>setTimeout(()=>beep(f,.1,'sawtoot
 // ── INPUT ────────────────────────────────────────────────────────
 function setDir(dx,dy) {
   if (!gameRunning || gamePaused) return;
-  if (dx===1&&dir.x===-1) return; if (dx===-1&&dir.x===1) return;
-  if (dy===1&&dir.y===-1) return; if (dy===-1&&dir.y===1) return;
-  nextDir = {x:dx,y:dy};
+  if (waiting) {
+    // first press starts the round; pressing "backwards" simply turns the snake around
+    if (dx === -dir.x && dy === -dir.y) { snake.reverse(); dir = {x:dx,y:dy}; }
+    else dir = {x:dx,y:dy};
+    waiting = false; stepTimer = 0;
+  } else {
+    // remember up to two quick turns so none get lost between steps
+    const from = turns.length ? turns[turns.length-1] : dir;
+    if ((dx === from.x && dy === from.y) || (dx === -from.x && dy === -from.y) || turns.length > 1) return;
+    turns.push({x:dx,y:dy});
+  }
   try{if(actx&&actx.state==='suspended')actx.resume()}catch(e){}
 }
 
@@ -385,28 +397,37 @@ document.addEventListener('keydown',e=>{
   if(e.key==='p'||e.key==='Escape')togglePause();
 });
 
-// Swipe
-let ts0=null,tx0,ty0;
-canvas.addEventListener('touchstart',e=>{e.preventDefault();ts0=e.touches[0];tx0=ts0.clientX;ty0=ts0.clientY},{passive:false});
-canvas.addEventListener('touchend',e=>{
-  e.preventDefault();if(!ts0)return;
-  const dx=e.changedTouches[0].clientX-tx0, dy=e.changedTouches[0].clientY-ty0;
-  if(Math.abs(dx)>Math.abs(dy)){if(Math.abs(dx)>14)setDir(dx>0?1:-1,0);}
-  else{if(Math.abs(dy)>14)setDir(0,dy>0?1:-1);}
-  ts0=null;
+// Swipe anywhere that is not a button; keep the finger down to steer turn after turn
+const stage=document.querySelector('.sh');
+let swipe=null;
+stage.addEventListener('touchstart',e=>{if(e.target.closest('button,a,.dpad'))return;e.preventDefault();const t=e.changedTouches[0];swipe={id:t.identifier,x:t.clientX,y:t.clientY}},{passive:false});
+stage.addEventListener('touchmove',e=>{
+  if(!swipe)return;e.preventDefault();
+  for(const t of e.changedTouches){
+    if(t.identifier!==swipe.id)continue;
+    const dx=t.clientX-swipe.x, dy=t.clientY-swipe.y;
+    if(Math.max(Math.abs(dx),Math.abs(dy))<18)continue;
+    if(Math.abs(dx)>Math.abs(dy))setDir(dx>0?1:-1,0);else setDir(0,dy>0?1:-1);
+    swipe.x=t.clientX;swipe.y=t.clientY;
+  }
 },{passive:false});
+['touchend','touchcancel'].forEach(n=>stage.addEventListener(n,()=>{swipe=null}));
 
 // ── PARTICLES ───────────────────────────────────────────────────
 function spawn(e,cx,cy){
   const el=document.createElement('div');
   el.className='particle';el.textContent=e;
-  const r=canvas.getBoundingClientRect();
-  el.style.left=(r.left+cx)+'px';el.style.top=(r.top+cy)+'px';
+  const at=shell.screenPos(cx,cy);el.style.left=at.x+'px';el.style.top=at.y+'px';
   document.body.appendChild(el);setTimeout(()=>el.remove(),1000);
 }
 
 // Boot
-draw();
+initGame();
+shell = ArcadeShell.init({
+  overlay: '#overlay', pauseBtn: '#pb', canvas, size: [CW, CW], draw,
+  running: () => gameRunning, paused: () => gamePaused, pause: togglePause,
+  pad: { up:'ArrowUp', down:'ArrowDown', left:'ArrowLeft', right:'ArrowRight' }
+});
 </script>
 </body>
 </html>

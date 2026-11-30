@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>🃏 Memory Magic!</title>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
 <style>
@@ -74,38 +74,64 @@
   @keyframes fup{from{opacity:1;transform:translateY(0) scale(1)}to{opacity:0;transform:translateY(-100px) scale(.3)}}
   .sp{height:20px}
 </style>
+<link rel="stylesheet" href="arcade-shell.css">
+<style>
+  /* memory-specific layout */
+  .grid{max-width:none;width:auto;justify-content:center;align-content:center;padding:6px}
+  .card{aspect-ratio:auto;width:var(--c,70px);height:var(--c,70px);font-size:calc(var(--c,70px) * .52);border-radius:calc(var(--c,70px) * .17)}
+  .card-front{font-size:calc(var(--c,70px) * .38)}
+  .diff-row{width:100%}
+  .diff-btn{color:#fff;min-width:86px;height:50px;line-height:1.15}
+  .start-btn{font-size:19px;padding:12px 28px;width:auto}
+  .pad-hint{font-size:12px;color:#C8B8FF;text-align:center;font-weight:900}
+  .start-btn.nudge{animation:nudge .5s ease 3}
+  @keyframes nudge{50%{transform:scale(1.08)}}
+  body.shell .sh-dock{flex-direction:column;gap:10px}
+  body.shell .sh-pad2{width:min(100%,420px)}
+  @media (orientation:landscape){
+    body.shell .sh,body.shell.pad-mode .sh{--side:clamp(122px,18vw,220px)}
+    body.shell .sh-pad2{grid-area:pad;align-self:center;width:100%}
+    body.shell .diff-row{flex-direction:column}
+    body.shell .diff-btn{flex:none;width:100%}
+    body.shell .start-btn{width:100%;padding:12px 8px;font-size:17px}
+  }
+</style>
 </head>
 <body>
-<header>
-  <a href="index.html" class="back">🏠</a>
-  <div class="title">🃏 Memory Magic!</div>
-  <div style="width:44px"></div>
-</header>
-<div class="hud">
-  <div class="pill"><div class="lbl">⭐ Score</div><div class="val" id="sc">0</div></div>
-  <div class="pill"><div class="lbl">🏆 Best</div><div class="val" id="hi">0</div></div>
-  <div class="pill"><div class="lbl">👆 Moves</div><div class="val" id="mv">0</div></div>
-  <div class="pill"><div class="lbl">⏱ Time</div><div class="val" id="tv">0</div></div>
-</div>
-<div class="wrap">
-  <div class="diff-row">
-    <button class="diff-btn active" id="d1" onclick="setDiff(1)">🌱 Easy<br><small>4×3</small></button>
-    <button class="diff-btn" id="d2" onclick="setDiff(2)">🔥 Medium<br><small>4×4</small></button>
-    <button class="diff-btn" id="d3" onclick="setDiff(3)">⚡ Hard<br><small>5×4</small></button>
+<div class="sh">
+  <a href="index.html" class="sh-home" aria-label="Home">🏠</a>
+  <div class="sh-hud">
+    <div class="pill"><div class="lbl">⭐ Score</div><div class="val" id="sc">0</div></div>
+    <div class="pill"><div class="lbl">🏆 Best</div><div class="val" id="hi">0</div></div>
+    <div class="pill"><div class="lbl">👆 Moves</div><div class="val" id="mv">0</div></div>
+    <div class="pill"><div class="lbl">⏱ Time</div><div class="val" id="tv">0</div></div>
   </div>
-  <div class="grid" id="grid"></div>
-  <button class="start-btn" onclick="startGame()">🃏 Deal Cards!</button>
-  <div class="sp"></div>
+  <div class="sh-slot"></div>
+  <main class="sh-stage"><div class="grid" id="grid"></div></main>
+  <div class="sh-dock">
+    <div class="sh-pad2">
+      <div class="diff-row">
+        <button class="diff-btn active" id="d1" onclick="setDiff(1)">🌱 Easy<br><small>4×3</small></button>
+        <button class="diff-btn" id="d2" onclick="setDiff(2)">🔥 Medium<br><small>4×4</small></button>
+        <button class="diff-btn" id="d3" onclick="setDiff(3)">⚡ Hard<br><small>5×4</small></button>
+      </div>
+    </div>
+    <div class="sh-act">
+      <button class="start-btn" id="deal" onclick="startGame()">🃏 Deal Cards!</button>
+      <div class="pad-hint">A flip · Y new deal · LB/RB level</div>
+    </div>
+  </div>
 </div>
 <div id="overlay">
-  <div class="ocard">
-    <span class="oem" id="oem">🃏</span>
-    <div class="otitle" id="otitle">Memory Magic!</div>
-    <div class="osub" id="osub">Tap cards to flip them and find matching pairs! Remember where you saw each emoji!</div>
-    <div class="oscr" id="oscr"></div>
-    <button class="opbtn" id="obtn" onclick="startGame()">🃏 Deal Cards!</button>
+  <div class="ocard sh-card">
+    <span class="oem sh-em" id="oem">🃏</span>
+    <div class="otitle sh-ti" id="otitle">Memory Magic!</div>
+    <div class="osub sh-sub" id="osub">Tap cards to flip them and find matching pairs! Remember where you saw each emoji!</div>
+    <div class="oscr sh-scr" id="oscr"></div>
+    <button class="opbtn sh-go" id="obtn" onclick="startGame()">🃏 Deal Cards!</button>
   </div>
 </div>
+<script src="arcade-shell.js"></script>
 <script>
 const ALL_EMOJIS=['🌟','🎉','🦄','🍭','🌈','🎈','💎','🦋','🐳','🦊','🍕','🎮',
   '🏆','🚀','🌺','🎵','🦁','🍦','⚽','🎯','🐙','🦕','🍩','🎪'];
@@ -116,9 +142,30 @@ let timerInterval=null, elapsed=0;
 
 const CONFIGS={1:{cols:4,rows:3},2:{cols:4,rows:4},3:{cols:5,rows:4}};
 
+let shell=null, dealt=false;
 function setDiff(d){
+  const changed=d!==diff;
   diff=d;
   [1,2,3].forEach(i=>document.getElementById('d'+i).classList.toggle('active',i===d));
+  if(!changed||!dealt)return;
+  // deal the new size straight away unless a round is already under way
+  if(!gameRunning||(moves===0&&flipped.length===0))startGame();
+  else{const b=document.getElementById('deal');b.classList.remove('nudge');void b.offsetWidth;b.classList.add('nudge');}
+}
+// biggest square card that shows the whole deal, turning the grid sideways if that fits better
+let layoutCards=[4,3];
+function layoutGrid(){
+  const stage=document.querySelector('.sh-stage'),grid=document.getElementById('grid');
+  const W=stage.clientWidth-14,H=stage.clientHeight-14,gap=Math.max(5,Math.min(12,Math.min(W,H)*.022));
+  const [a,b]=layoutCards;
+  let best=null;
+  [[a,b],[b,a]].forEach(([cols,rows])=>{
+    const size=Math.floor(Math.min((W-gap*(cols-1))/cols,(H-gap*(rows-1))/rows,190));
+    if(!best||size>best.size)best={cols,size};
+  });
+  grid.style.gap=gap+'px';
+  grid.style.setProperty('--c',best.size+'px');
+  grid.style.gridTemplateColumns=`repeat(${best.cols},${best.size}px)`;
 }
 
 function startGame(){
@@ -138,7 +185,7 @@ function startGame(){
   updateHUD();
 
   const grid=document.getElementById('grid');
-  grid.style.gridTemplateColumns=`repeat(${cols},1fr)`;
+  layoutCards=[cols,rows];dealt=true;
   grid.innerHTML='';
   cards=deck.map((emoji,i)=>{
     const card=document.createElement('div');
@@ -148,6 +195,7 @@ function startGame(){
     grid.appendChild(card);
     return {el:card,emoji,flipped:false,matched:false};
   });
+  layoutGrid();
   try{if(actx&&actx.state==='suspended')actx.resume()}catch(e){}
 }
 
@@ -223,12 +271,21 @@ function sfxMatch(){beep(660,.08);setTimeout(()=>beep(880,.1),90)}
 function sfxMiss(){beep(220,.1,'sawtooth',.08)}
 function sfxWin(){[440,550,660,770,880].forEach((f,i)=>setTimeout(()=>beep(f,.1,'square',.1),i*80))}
 
+function padLevel(step){setDiff(Math.max(1,Math.min(3,diff+step)));}
+
 function spawnPtcl(e,el){
   const r=el.getBoundingClientRect();
   const p=document.createElement('div');p.className='particle';p.textContent=e;
   p.style.left=(r.left+r.width/2)+'px';p.style.top=(r.top+r.height/2)+'px';
   document.body.appendChild(p);setTimeout(()=>p.remove(),900);
 }
+
+shell=ArcadeShell.init({
+  overlay:'#overlay', running:()=>gameRunning&&matched<cards.length/2, onFit:layoutGrid,
+  targets:()=>[...cards.filter(c=>!c.matched).map(c=>c.el),
+    ...['d1','d2','d3','deal'].map(id=>document.getElementById(id))],
+  pad:{ y:()=>startGame(), lb:()=>padLevel(-1), rb:()=>padLevel(1) }
+});
 </script>
 </body>
 </html>
