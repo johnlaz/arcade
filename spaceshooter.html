@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>🚀 Star Blaster!</title>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
 <style>
@@ -55,7 +55,7 @@
     border-radius:12px;top:50%;left:50%;transform:translate(-50%,-50%);
     border:2px solid rgba(255,255,255,.1)}
   .right-controls{display:flex;flex-direction:column;gap:10px;flex:1;align-items:center}
-  #fire-btn,.db{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+  .db{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
   #fire-btn{width:110px;height:110px;border:none;border-radius:50%;cursor:pointer;
     background:radial-gradient(circle,#ff9500,#ff4500);color:#fff;
     font-family:'Fredoka One',cursive;font-size:17px;
@@ -63,11 +63,6 @@
     user-select:none;transition:transform .08s,box-shadow .08s;
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
   #fire-btn:active{transform:scale(.93);box-shadow:0 0 10px rgba(255,149,0,.3),0 2px 0 rgba(0,0,0,.4)}
-  #pb{width:100%;max-width:110px;height:44px;border:none;border-radius:14px;
-    font-family:'Fredoka One',cursive;font-size:15px;cursor:pointer;
-    background:linear-gradient(135deg,var(--purple),#7c3aed);color:#fff;
-    box-shadow:0 4px 0 rgba(0,0,0,.4);transition:transform .1s,box-shadow .1s}
-  #pb:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.4)}
   #overlay{position:fixed;inset:0;background:rgba(10,5,20,.9);display:flex;flex-direction:column;
     align-items:center;justify-content:center;z-index:100;backdrop-filter:blur(6px)}
   #overlay.hidden{display:none}
@@ -88,67 +83,75 @@
   .particle{position:fixed;pointer-events:none;font-size:22px;z-index:200;animation:fup .8s ease-out forwards}
   @keyframes fup{from{opacity:1;transform:translateY(0) scale(1)}to{opacity:0;transform:translateY(-90px) scale(.2)}}
   .sp{height:20px}
+
+  .pill{background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.15);text-align:center}
+  .pill .lbl{color:#C8B8FF;text-transform:uppercase;font-weight:900}.pill .val{font-family:'Fredoka One',cursive;color:#FFD700}
+  body.shell .sh-act .abtn{flex:none;width:84px;min-height:56px;height:auto;max-width:none;border:0;border-radius:18px;color:#fff;
+    font:400 14px/1.25 'Fredoka One',system-ui,sans-serif;cursor:pointer;padding:6px 4px;box-shadow:0 5px 0 rgba(0,0,0,.4);
+    background:linear-gradient(135deg,#c77dff,#7c3aed);touch-action:none}
+  body.shell .sh-act .abtn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.4)}
+  body.shell.pad-mode .sh-act .abtn.touch-only{display:none}
+  #gc{cursor:pointer}
+  body.shell .sh-act .abtn#fire-btn{width:min(112px,22vw);height:min(112px,22vw);min-height:72px;min-width:72px;border-radius:50%;font-size:17px;
+    background:radial-gradient(circle,#ff9500,#ff4500)}
+  body.shell .dc{display:flex;align-items:center;justify-content:center}
 </style>
+<link rel="stylesheet" href="arcade-shell.css">
 </head>
-<body>
-<header>
-  <a href="index.html" class="back">🏠</a>
-  <div class="title">🚀 Star Blaster!</div>
-  <div style="width:44px"></div>
-</header>
-<div class="hud">
-  <div class="pill"><div class="lbl">⭐ Score</div><div class="val" id="sc">0</div></div>
-  <div class="pill"><div class="lbl">🏆 Best</div><div class="val" id="hi">0</div></div>
-  <div class="pill"><div class="lbl">❤️ Lives</div><div class="val" id="lv2">❤️❤️❤️</div></div>
-  <div class="pill"><div class="lbl">🌊 Wave</div><div class="val" id="lv">1</div></div>
-</div>
-<div class="wrap">
-  <canvas id="gc"></canvas>
-  <div class="controls">
-    <div class="dpad">
-      <button class="db" id="du">⬆️</button>
-      <button class="db" id="dl">⬅️</button>
-      <div class="dc"></div>
-      <button class="db" id="dr">➡️</button>
-      <button class="db" id="dd">⬇️</button>
-    </div>
-    <div class="right-controls">
-      <button id="fire-btn"><span style="font-size:28px">💥</span><span>FIRE!</span></button>
-      <button id="pb" onclick="togglePause()">⏸ PAUSE</button>
-    </div>
+<body class="shell">
+<div class="sh">
+  <a href="index.html" class="sh-home" aria-label="Home">🏠</a>
+  <div class="sh-hud">
+    <div class="pill"><div class="lbl">⭐ Score</div><div class="val" id="sc">0</div></div>
+    <div class="pill"><div class="lbl">🏆 Best</div><div class="val" id="hi">0</div></div>
+    <div class="pill"><div class="lbl">❤️ Lives</div><div class="val" id="lv2">❤️❤️❤️</div></div>
+    <div class="pill"><div class="lbl">🌊 Wave</div><div class="val" id="lv">1</div></div>
   </div>
-  <div class="sp"></div>
+  <div class="sh-slot"><button type="button" class="sh-topbtn" id="pb" onclick="togglePause()" aria-label="Pause" hidden>⏸</button></div>
+  <main class="sh-stage"><canvas id="gc"></canvas></main>
+  <div class="sh-dock">
+    <div class="sh-pad">
+      <div class="dpad">
+        <button type="button" class="db" id="du" aria-label="Up">⬆️</button>
+        <button type="button" class="db" id="dl" aria-label="Left">⬅️</button>
+        <div class="dc">🚀</div>
+        <button type="button" class="db" id="dr" aria-label="Right">➡️</button>
+        <button type="button" class="db" id="dd" aria-label="Down">⬇️</button>
+      </div>
+    </div>
+    <div class="sh-act"><button type="button" class="abtn touch-only" id="fire-btn"><span style="font-size:28px">💥</span><br>FIRE!</button></div>
+  </div>
 </div>
 <div id="overlay">
-  <div class="ocard">
-    <span class="oem" id="oem">🚀</span>
-    <div class="otitle" id="otitle">Star Blaster!</div>
-    <div class="osub" id="osub">D-pad to fly, 💥 FIRE to shoot! Destroy all the aliens and asteroids! Watch out for their bombs!</div>
-    <div class="oscr" id="oscr"></div>
-    <button class="opbtn" id="obtn" onclick="startGame()">🎮 Blast Off!</button>
+  <div class="ocard sh-card">
+    <span class="oem sh-em" id="oem">🚀</span>
+    <div class="otitle sh-ti" id="otitle">Star Blaster!</div>
+    <div class="osub sh-sub" id="osub">Drag anywhere to fly and shoot, or use the arrows and 💥 FIRE. Clear the aliens and dodge their bombs!<br><span class="pad-hint">🎮 Stick or D-pad flies · hold A to fire</span></div>
+    <div class="oscr sh-scr" id="oscr"></div>
+    <button class="opbtn sh-go" id="obtn" onclick="startGame()">🎮 Blast Off!</button>
   </div>
 </div>
+<script src="arcade-shell.js"></script>
 <script>
 const canvas=document.getElementById('gc');
 const ctx=canvas.getContext('2d');
-const SZ=Math.floor(Math.min(window.innerWidth-32,448));
-canvas.width=SZ; canvas.height=Math.round(SZ*1.2);
-const CW=canvas.width, CH=canvas.height;
+let CW=420; const CH=540;   // board units; wider screens get a wider sky
+let shell=null;
 
 const SHIP_SPD=4.5;
 const BULLET_SPD=10;
 const ENEMY_EMOJIS=['👾','👽','🛸','🤖','👻'];
 const ROCK_EMOJIS=['🪨','☄️','💫'];
 
-let ship,bullets,enemies,rocks,bombs,particles2;
-let score,highScore,lives,wave;
+let ship={x:210,y:430,w:36,h:36},bullets=[],enemies=[],rocks=[],bombs=[],particles2=[];
+let score=0,highScore=0,lives=3,wave=1;
 let gameRunning=false,gamePaused=false;
-let raf,lastTs=0;
+let round=0;
 let shootCooldown=0,bombClock=0;
 const keys={};
 
 // Stars background
-const STARS=Array.from({length:60},()=>({
+const STARS=Array.from({length:70},()=>({
   x:Math.random()*CW,y:Math.random()*CH,
   r:Math.random()*1.5+0.5,spd:0.3+Math.random()*0.5
 }));
@@ -189,19 +192,16 @@ function spawnWave(){
 function startGame(){
   document.getElementById('overlay').classList.add('hidden');
   highScore=parseInt(localStorage.getItem('blasterHS')||'0');
+  round++;hitCooldown=0;shootCooldown=0;clearKeys();
   initGame();updateHUD();
   gameRunning=true;gamePaused=false;
-  document.getElementById('pb').textContent='⏸ PAUSE';
-  lastTs=performance.now();
-  if(raf)cancelAnimationFrame(raf);
-  raf=requestAnimationFrame(loop);
+  document.getElementById('pb').textContent='⏸';
 }
 
 function togglePause(){
   if(!gameRunning)return;
-  gamePaused=!gamePaused;
-  document.getElementById('pb').textContent=gamePaused?'▶️ GO!':'⏸ PAUSE';
-  if(!gamePaused){lastTs=performance.now();raf=requestAnimationFrame(loop);}
+  gamePaused=!gamePaused;clearKeys();
+  document.getElementById('pb').textContent=gamePaused?'▶️':'⏸';
 }
 
 function fire(){
@@ -213,12 +213,9 @@ function fire(){
   try{if(actx&&actx.state==='suspended')actx.resume()}catch(e){}
 }
 
-function loop(ts){
-  if(!gameRunning||gamePaused)return;
-  const dt=Math.min(ts-lastTs,50);
-  lastTs=ts;
-  update(dt);draw();
-  raf=requestAnimationFrame(loop);
+function tick(){
+  if(gameRunning&&!gamePaused)update(1000/60);
+  else if(!gameRunning)STARS.forEach(s=>{s.y+=s.spd*.5;if(s.y>CH){s.y=0;s.x=Math.random()*CW;}});
 }
 
 function update(dt){
@@ -230,6 +227,8 @@ function update(dt){
   if(keys['ArrowRight']||keys['d']) ship.x=Math.min(CW-ship.w/2,ship.x+SHIP_SPD*sc);
   if(keys['ArrowUp']||keys['w']) ship.y=Math.max(ship.h/2,ship.y-SHIP_SPD*sc);
   if(keys['ArrowDown']||keys['s']) ship.y=Math.min(CH-ship.h/2,ship.y+SHIP_SPD*sc);
+  if(keys[' ']||keys['Enter']||drag) fire();
+  if(hitCooldown>0) hitCooldown-=sc;
 
   // Bullets
   bullets.forEach(b=>b.y+=b.vy*sc);
@@ -327,11 +326,12 @@ let hitCooldown=0;
 function hitShip(){
   if(hitCooldown>0)return;
   hitCooldown=90;lives--;updateHUD();sfxHit();
-  setTimeout(()=>hitCooldown=0,1500);
   if(lives<=0){
     gameRunning=false;
     if(score>highScore){highScore=score;localStorage.setItem('blasterHS',highScore);}
-    setTimeout(()=>showOverlay('💥','Game Over!','Great shooting! Try again!','⭐ '+score+' points!','🔄 Play Again!',startGame),400);
+    updateHUD();drag=null;
+    const mine=round;
+    setTimeout(()=>{if(mine===round)showOverlay('💥','Game Over!','Great shooting! Try again!','⭐ '+score+' points!','🔄 Play Again!',startGame)},500);
   }
 }
 
@@ -422,7 +422,7 @@ function draw(){
     ctx.fillStyle='rgba(10,5,30,.72)';ctx.fillRect(0,0,CW,CH);
     ctx.font=`bold 60px "Fredoka One",cursive`;
     ctx.fillStyle='#FFD700';ctx.textAlign='center';ctx.textBaseline='middle';
-    ctx.fillText('⏸',CW/2,CH/2);
+    ctx.fillText('⏸',CW/2,CH/2-24);ctx.font='22px "Fredoka One",cursive';ctx.fillStyle='#C8B8FF';ctx.fillText('Tap to keep playing',CW/2,CH/2+40);
   }
 }
 
@@ -446,46 +446,60 @@ function sfxBomb(){beep(180,.06,'sawtooth',.06)}
 function sfxWaveClear(){[440,550,660,880].forEach((f,i)=>setTimeout(()=>beep(f,.1,'square',.12),i*80))}
 
 // ── INPUT ────────────────────────────────────────────────────
+let drag=null;
+function clearKeys(){for(const k in keys)keys[k]=false;drag=null;}
+function wake(){try{if(actx&&actx.state==='suspended')actx.resume()}catch(e){}}
 document.addEventListener('keydown',e=>{
+  if(!gameRunning)return;
   keys[e.key]=true;
-  if(e.key===' '||e.key==='Enter'){e.preventDefault();fire();}
-  if(e.key==='p'||e.key==='Escape')togglePause();
+  if(e.key===' '||e.key==='Enter'||e.key.startsWith('Arrow'))e.preventDefault();
+  if(e.key===' '||e.key==='Enter')fire();
+  if(!e.repeat&&(e.key==='p'||e.key==='Escape'))togglePause();
 });
 document.addEventListener('keyup',e=>keys[e.key]=false);
+window.addEventListener('blur',clearKeys);
 
-// FIRE: press or hold, even while another finger is steering
-(()=>{
-  const b=document.getElementById('fire-btn');let rep=null;
-  const stop=()=>{clearInterval(rep);rep=null;};
-  b.addEventListener('pointerdown',e=>{e.preventDefault();stop();fire();rep=setInterval(fire,60);
-    try{b.setPointerCapture(e.pointerId)}catch(x){}});
-  ['pointerup','pointercancel','lostpointercapture'].forEach(t=>b.addEventListener(t,stop));
-  window.addEventListener('blur',stop);
-})();
+// FIRE and the arrows: hold them down, one finger each
+function hold(el,key){
+  el.addEventListener('pointerdown',e=>{e.preventDefault();wake();keys[key]=true;if(key===' ')fire();
+    try{el.setPointerCapture(e.pointerId)}catch(x){}});
+  ['pointerup','pointercancel','lostpointercapture'].forEach(t=>el.addEventListener(t,()=>keys[key]=false));
+  el.addEventListener('contextmenu',e=>e.preventDefault());
+}
+hold(document.getElementById('fire-btn'),' ');
+[['du','ArrowUp'],['dd','ArrowDown'],['dl','ArrowLeft'],['dr','ArrowRight']].forEach(([id,k])=>hold(document.getElementById(id),k));
 
-const DMAP={du:[0,-1],dd:[0,1],dl:[-1,0],dr:[1,0]};
-Object.entries(DMAP).forEach(([id,[dx,dy]])=>{
-  const btn=document.getElementById(id);
-  let iv=null;
-  const start=e=>{e.preventDefault();
-    keys[id]=true;
-    iv=setInterval(()=>{
-      if(!gameRunning||gamePaused)return;
-      ship.x=Math.max(ship.w/2,Math.min(CW-ship.w/2,ship.x+dx*SHIP_SPD));
-      ship.y=Math.max(ship.h/2,Math.min(CH-ship.h/2,ship.y+dy*SHIP_SPD));
-    },16);
-    try{if(actx&&actx.state==='suspended')actx.resume()}catch(e2){}
-  };
-  const stop=e=>{e.preventDefault();clearInterval(iv);iv=null;};
-  btn.addEventListener('touchstart',start,{passive:false});
-  btn.addEventListener('touchend',stop,{passive:false});
-  btn.addEventListener('touchcancel',stop,{passive:false});
-  btn.addEventListener('mousedown',start);
-  btn.addEventListener('mouseup',stop);
-  btn.addEventListener('mouseleave',stop);
+// drag anywhere on the sky: the ship moves with the finger and keeps firing
+const stage=document.querySelector('.sh-stage');
+const clampShip=()=>{ship.x=Math.max(ship.w/2,Math.min(CW-ship.w/2,ship.x));ship.y=Math.max(ship.h/2,Math.min(CH-ship.h/2,ship.y));};
+stage.addEventListener('pointerdown',e=>{
+  if(gamePaused){togglePause();return;}
+  if(!gameRunning||drag)return;wake();
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY};try{stage.setPointerCapture(e.pointerId)}catch(x){}
 });
+stage.addEventListener('pointermove',e=>{
+  if(!drag||drag.id!==e.pointerId||gamePaused)return;
+  const k=CH/canvas.clientHeight*1.15;
+  ship.x+=(e.clientX-drag.x)*k;ship.y+=(e.clientY-drag.y)*k;clampShip();
+  drag.x=e.clientX;drag.y=e.clientY;
+});
+['pointerup','pointercancel','lostpointercapture'].forEach(t=>stage.addEventListener(t,e=>{if(drag&&drag.id===e.pointerId)drag=null;}));
 
-draw();
+// keep everything in place if the screen turns mid-game
+function resize(w){
+  if(w===CW)return;const k=w/CW;CW=w;
+  [[ship],enemies,rocks,bombs,bullets,particles2,STARS].forEach(list=>list.forEach(o=>o.x*=k));
+}
+highScore=parseInt(localStorage.getItem('blasterHS')||'0');updateHUD();
+shell=ArcadeShell.init({
+  overlay:'#overlay', pauseBtn:'#pb', canvas, draw,
+  size:(w,h)=>[Math.max(420,Math.min(760,Math.round(CH*w/h))),CH], onSize:w=>resize(w),
+  running:()=>gameRunning, paused:()=>gamePaused, pause:togglePause,
+  stick:false, analog:(x,y,f)=>{ship.x+=x*SHIP_SPD*1.2*f;ship.y+=y*SHIP_SPD*1.2*f;clampShip();},
+  pad:{up:'ArrowUp',down:'ArrowDown',left:'ArrowLeft',right:'ArrowRight',a:' ',b:' ',rb:' '}
+});
+shell.loop(tick,draw);
+window.__g={get s(){return{running:gameRunning,paused:gamePaused,score,lives,wave,x:ship.x,y:ship.y,CW,enemies:enemies.length,bullets:bullets.length}},api:shell,ship:()=>ship,enemies:()=>enemies,clear(){rocks.length=0;bombs.length=0}};
 </script>
 </body>
 </html>

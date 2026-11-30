@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>🌟 Chomp Chase!</title>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -45,9 +45,9 @@
   .speed-row label{font-family:'Fredoka One',cursive;font-size:15px;color:var(--text2);white-space:nowrap}
   .speed-row input[type=range]{flex:1;accent-color:var(--pink);cursor:pointer}
   .speed-val{font-family:'Fredoka One',cursive;font-size:15px;color:var(--gold);min-width:28px;text-align:right}
-  .dpad-wrapper{position:relative;width:210px;height:210px}
-  .dpad-btn{position:absolute;width:68px;height:68px;border:none;border-radius:18px;cursor:pointer;font-size:30px;display:flex;align-items:center;justify-content:center;user-select:none;box-shadow:0 6px 0 rgba(0,0,0,.45);transition:transform .08s,box-shadow .08s}
-  .dpad-btn:active{transform:translateY(4px)!important;box-shadow:0 2px 0 rgba(0,0,0,.45)!important}
+  .dpad{position:relative;width:210px;height:210px}
+  .db{position:absolute;width:68px;height:68px;border:none;border-radius:18px;cursor:pointer;font-size:30px;display:flex;align-items:center;justify-content:center;user-select:none;box-shadow:0 6px 0 rgba(0,0,0,.45);transition:transform .08s,box-shadow .08s}
+  .db:active{transform:translateY(4px)!important;box-shadow:0 2px 0 rgba(0,0,0,.45)!important}
   #btn-up   {background:linear-gradient(135deg,#a8edea,#fed6e3);color:#333;top:0;   left:50%;transform:translateX(-50%)}
   #btn-down {background:linear-gradient(135deg,#a8edea,#fed6e3);color:#333;bottom:0;left:50%;transform:translateX(-50%)}
   #btn-left {background:linear-gradient(135deg,#ffecd2,#fcb69f);color:#333;left:0; top:50%; transform:translateY(-50%)}
@@ -56,12 +56,10 @@
   #btn-down:active {transform:translateX(-50%) translateY(4px)!important}
   #btn-left:active {transform:translateY(calc(-50% + 4px))!important}
   #btn-right:active{transform:translateY(calc(-50% + 4px))!important}
-  .dpad-center{position:absolute;width:50px;height:50px;background:rgba(255,255,255,.06);border-radius:14px;top:50%;left:50%;transform:translate(-50%,-50%);border:2px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:22px}
+  .dc{position:absolute;width:50px;height:50px;background:rgba(255,255,255,.06);border-radius:14px;top:50%;left:50%;transform:translate(-50%,-50%);border:2px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:22px}
   .bottom-row{display:flex;gap:12px;width:100%;justify-content:center}
   .action-btn{flex:1;max-width:160px;height:56px;border:none;border-radius:18px;font-family:'Fredoka One',cursive;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;box-shadow:0 6px 0 rgba(0,0,0,.4);user-select:none;transition:transform .1s,box-shadow .1s}
   .action-btn:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.4)}
-  #pause-btn{background:linear-gradient(135deg,var(--purple),#7c3aed);color:#fff}
-  #sound-btn{background:linear-gradient(135deg,var(--orange),#ff6b35);color:#fff}
   #overlay{position:fixed;inset:0;background:rgba(10,5,20,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:100;backdrop-filter:blur(6px)}
   #overlay.hidden{display:none}
   .overlay-card{background:linear-gradient(135deg,#2d1b4e,#1a0a2e);border:3px solid var(--purple);border-radius:28px;padding:32px 36px;text-align:center;box-shadow:0 0 60px rgba(199,125,255,.3);max-width:340px;width:90%}
@@ -75,58 +73,61 @@
   .particle{position:fixed;pointer-events:none;font-size:26px;z-index:200;animation:flyup 1s ease-out forwards}
   @keyframes flyup{from{opacity:1;transform:translateY(0) scale(1)}to{opacity:0;transform:translateY(-110px) scale(.4)}}
   .spacer{height:20px}
+
+  .pill{background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.15);text-align:center}
+  .pill .lbl{color:#C8B8FF;text-transform:uppercase;font-weight:900}.pill .val{font-family:'Fredoka One',cursive;color:#FFD700}
+  body.shell .sh-act .abtn{flex:none;width:84px;min-height:56px;height:auto;max-width:none;border:0;border-radius:18px;color:#fff;
+    font:400 14px/1.25 'Fredoka One',system-ui,sans-serif;cursor:pointer;padding:6px 4px;box-shadow:0 5px 0 rgba(0,0,0,.4);
+    background:linear-gradient(135deg,#c77dff,#7c3aed);touch-action:none}
+  body.shell .sh-act .abtn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.4)}
+  body.shell.pad-mode .sh-act .abtn.touch-only{display:none}
+  #game-canvas{cursor:pointer}
+  body.shell .dc{display:flex;align-items:center;justify-content:center}
 </style>
+<link rel="stylesheet" href="arcade-shell.css">
 </head>
-<body>
+<body class="shell">
 
-<header>
-  <a href="index.html" class="back-btn">🏠</a>
-  <div class="header-title">🌟 Chomp Chase!</div>
-  <div style="width:44px"></div>
-</header>
-
-<div class="score-bar">
-  <div class="score-pill"><div class="label">⭐ Score</div><div class="value" id="score-val">0</div></div>
-  <div class="score-pill"><div class="label">🏆 Best</div><div class="value" id="high-val">0</div></div>
-  <div class="score-pill"><div class="label">❤️ Lives</div><div class="value" id="lives-val">❤️❤️❤️</div></div>
-  <div class="score-pill"><div class="label">🚀 Level</div><div class="value" id="level-val">1</div></div>
+<div class="sh">
+  <a href="index.html" class="sh-home" aria-label="Home">🏠</a>
+  <div class="sh-hud">
+    <div class="pill"><div class="lbl">⭐ Score</div><div class="val" id="score-val">0</div></div>
+    <div class="pill"><div class="lbl">🏆 Best</div><div class="val" id="high-val">0</div></div>
+    <div class="pill"><div class="lbl">❤️ Lives</div><div class="val" id="lives-val">❤️❤️❤️</div></div>
+    <div class="pill"><div class="lbl">🚀 Level</div><div class="val" id="level-val">1</div></div>
+  </div>
+  <div class="sh-slot"><button type="button" class="sh-topbtn" id="pb" onclick="togglePause()" aria-label="Pause" hidden>⏸</button></div>
+  <main class="sh-stage"><canvas id="game-canvas"></canvas></main>
+  <div class="sh-dock">
+    <div class="sh-pad">
+      <div class="dpad">
+        <button type="button" class="db" id="btn-up" aria-label="Up">⬆️</button>
+        <button type="button" class="db" id="btn-left" aria-label="Left">⬅️</button>
+        <div class="dc">😋</div>
+        <button type="button" class="db" id="btn-right" aria-label="Right">➡️</button>
+        <button type="button" class="db" id="btn-down" aria-label="Down">⬇️</button>
+      </div>
+    </div>
+    <div class="sh-act"><button type="button" class="abtn" id="sound-btn" onclick="this.blur();toggleSound()">🔊<br>Sound</button></div>
+  </div>
 </div>
-
-<div class="game-wrapper">
-  <canvas id="game-canvas"></canvas>
-
-  <div class="speed-row">
-    <label>🐢</label>
-    <input type="range" id="speed-slider" min="1" max="5" value="2" step="1">
-    <div class="speed-val" id="speed-label">2</div>
-    <label>🐇</label>
-  </div>
-
-  <div class="dpad-wrapper">
-    <button class="dpad-btn" id="btn-up">⬆️</button>
-    <button class="dpad-btn" id="btn-left">⬅️</button>
-    <div class="dpad-center">😋</div>
-    <button class="dpad-btn" id="btn-right">➡️</button>
-    <button class="dpad-btn" id="btn-down">⬇️</button>
-  </div>
-
-  <div class="bottom-row">
-    <button class="action-btn" id="pause-btn" onclick="togglePause()">⏸ PAUSE</button>
-    <button class="action-btn" id="sound-btn" onclick="toggleSound()">🔊 SOUND</button>
-  </div>
-  <div class="spacer"></div>
-</div>
-
 <div id="overlay">
-  <div class="overlay-card">
-    <span class="ov-emoji" id="ov-emoji">😋</span>
-    <div class="ov-title" id="ov-title">Chomp Chase!</div>
-    <div class="ov-sub" id="ov-sub">Eat all the dots! Grab a pink ⚡ Power Star to scare the ghosts — then chomp them for bonus points!</div>
-    <div class="ov-score" id="ov-score"></div>
-    <button class="big-play-btn" id="ov-btn" onclick="startGame()">🎮 Let's Play!</button>
+  <div class="overlay-card sh-card">
+    <span class="ov-emoji sh-em" id="ov-emoji">😋</span>
+    <div class="ov-title sh-ti" id="ov-title">Chomp Chase!</div>
+    <div class="ov-sub sh-sub" id="ov-sub">Eat all the dots! Grab a pink ⚡ Power Star to scare the ghosts — then chomp them for bonus points! Swipe or use the arrows.</div>
+    <div class="ov-score sh-scr" id="ov-score"></div>
+    <div class="speed-row">
+      <label for="speed-slider">🐢 Speed</label>
+      <input type="range" id="speed-slider" min="1" max="5" value="2" step="1">
+      <div class="speed-val" id="speed-label">2</div>
+      <span>🐇</span>
+    </div>
+    <button class="big-play-btn sh-go" id="ov-btn" onclick="startGame()">🎮 Let's Play!</button>
   </div>
 </div>
 
+<script src="arcade-shell.js"></script>
 <script>
 // ═══════════════════════════════════════════════════════════════
 //  CHOMP CHASE — tile-stepped movement, kid-friendly speed
@@ -136,10 +137,9 @@ const canvas = document.getElementById('game-canvas');
 const ctx    = canvas.getContext('2d');
 
 const COLS = 19, ROWS = 21;
-const CELL = Math.floor(Math.min(window.innerWidth - 32, 448) / COLS);
-canvas.width  = COLS * CELL;
-canvas.height = ROWS * CELL;
-const CW = canvas.width, CH = canvas.height;
+const CELL = 24;   // board units; the shared shell scales it to the screen
+const CW = COLS * CELL, CH = ROWS * CELL;
+let shell = null;
 
 // ── MAZE ─────────────────────────────────────────────────────────
 // 0=open 1=wall 2=dot 3=power pellet 4=ghost pen interior 5=gate
@@ -181,10 +181,10 @@ function resetMap() {
 const SPEED_MS = [280, 180, 120, 85, 55];
 let speedIdx = 1;
 
-document.getElementById('speed-slider').addEventListener('input', function() {
-  speedIdx = parseInt(this.value) - 1;
-  document.getElementById('speed-label').textContent = this.value;
-});
+const slider=document.getElementById('speed-slider');
+function setSpeed(v){ speedIdx=Math.max(0,Math.min(4,(parseInt(v)||2)-1)); slider.value=speedIdx+1; document.getElementById('speed-label').textContent=speedIdx+1; }
+slider.addEventListener('input', () => { setSpeed(slider.value); try{localStorage.setItem('chompSpeed',slider.value)}catch(e){} });
+try{ setSpeed(localStorage.getItem('chompSpeed')||2) }catch(e){}
 
 function pacStepMs()   { return SPEED_MS[speedIdx]; }
 function ghostStepMs() { return Math.round(SPEED_MS[speedIdx] * 1.3); }
@@ -212,8 +212,8 @@ const C_WALLB    = '#6d3aff';
 let pac;
 function resetPac() {
   pac = {
-    col:9, row:15,          // current tile
-    fromCol:9, fromRow:15,
+    col:9, row:16,          // current tile
+    fromCol:9, fromRow:16,
     dir:{x:0,y:0},
     nextDir:{x:1,y:0},      // buffered input
     animT:1,                 // 0..1, 1=arrived
@@ -304,7 +304,7 @@ function startGame(){
   highScore=parseInt(localStorage.getItem('chompHS')||'0');
   initLevel(); updateHUD();
   gameRunning=true; gamePaused=false;
-  document.getElementById('pause-btn').textContent='⏸ PAUSE';
+  document.getElementById('pb').textContent='⏸';
   lastTs=performance.now();
   if(raf) cancelAnimationFrame(raf);
   raf=requestAnimationFrame(loop);
@@ -313,13 +313,15 @@ function startGame(){
 function togglePause(){
   if(!gameRunning) return;
   gamePaused=!gamePaused;
-  document.getElementById('pause-btn').textContent=gamePaused?'▶️ GO!':'⏸ PAUSE';
-  if(!gamePaused){ lastTs=performance.now(); raf=requestAnimationFrame(loop); }
+  document.getElementById('pb').textContent=gamePaused?'▶️':'⏸';
+  cancelAnimationFrame(raf);
+  if(gamePaused) draw();
+  else{ lastTs=performance.now(); raf=requestAnimationFrame(loop); }
 }
 
 function toggleSound(){
   soundOn=!soundOn;
-  document.getElementById('sound-btn').textContent=soundOn?'🔊 SOUND':'🔇 MUTED';
+  document.getElementById('sound-btn').innerHTML=soundOn?'🔊<br>Sound':'🔇<br>Muted';
 }
 
 // ── MAIN LOOP ─────────────────────────────────────────────────────
@@ -505,7 +507,8 @@ function checkHits(){
     if(g.inPen) return;
     // Compare tile positions (current and from for ghost during transit)
     const onSameTile = (g.col===pac.col && g.row===pac.row) ||
-                       (g.fromCol===pac.col && g.fromRow===pac.row && g.animT<0.5);
+                       (g.fromCol===pac.col && g.fromRow===pac.row && g.animT<0.5) ||
+                       (g.col===pac.fromCol && g.row===pac.fromRow && g.fromCol===pac.col && g.fromRow===pac.row);
     if(!onSameTile) return;
 
     if(g.scared && !g.eaten){
@@ -651,7 +654,7 @@ function drawPauseOverlay(){
   ctx.font=`bold ${CELL*0.85}px "Fredoka One",cursive`;
   ctx.fillStyle='#C8B8FF'; ctx.fillText('PAUSED',CW/2,CH/2+CELL*0.3);
   ctx.font=`${CELL*0.5}px Nunito`; ctx.fillStyle='rgba(200,184,255,.6)';
-  ctx.fillText('Tap GO! to continue',CW/2,CH/2+CELL*1.4);
+  ctx.fillText('Tap to keep playing',CW/2,CH/2+CELL*1.4);
   ctx.textAlign='left'; ctx.textBaseline='alphabetic';
 }
 
@@ -684,33 +687,41 @@ function setDir(dx,dy){
 const BTN_DIRS=[{x:0,y:-1},{x:0,y:1},{x:-1,y:0},{x:1,y:0}];
 ['btn-up','btn-down','btn-left','btn-right'].forEach((id,i)=>{
   const btn=document.getElementById(id);
-  btn.addEventListener('touchstart',e=>{e.preventDefault();setDir(BTN_DIRS[i].x,BTN_DIRS[i].y);},{passive:false});
-  btn.addEventListener('mousedown',()=>setDir(BTN_DIRS[i].x,BTN_DIRS[i].y));
+  btn.addEventListener('pointerdown',e=>{e.preventDefault();setDir(BTN_DIRS[i].x,BTN_DIRS[i].y);});
+  btn.addEventListener('contextmenu',e=>e.preventDefault());
 });
 
 document.addEventListener('keydown',e=>{
   const K={'ArrowUp':[0,-1],'ArrowDown':[0,1],'ArrowLeft':[-1,0],'ArrowRight':[1,0]};
   if(K[e.key]){e.preventDefault();setDir(...K[e.key]);return;}
-  if(e.key==='p'||e.key==='P'||e.key==='Escape') togglePause();
+  if(!e.repeat&&(e.key==='p'||e.key==='P'||e.key==='Escape')) togglePause();
 });
 
-// Swipe
+// Swipe anywhere on the board; the turn is taken as soon as the finger moves
+const stage=document.querySelector('.sh-stage');
 let swp=null;
-canvas.addEventListener('touchstart',e=>{e.preventDefault();swp=e.touches[0];},{passive:false});
-canvas.addEventListener('touchend',e=>{
-  e.preventDefault();
-  if(!swp) return;
-  const t=e.changedTouches[0];
-  const dx=t.clientX-swp.clientX, dy=t.clientY-swp.clientY;
-  if(Math.abs(dx)>Math.abs(dy)){if(Math.abs(dx)>12)setDir(dx>0?1:-1,0);}
-  else{if(Math.abs(dy)>12)setDir(0,dy>0?1:-1);}
-  swp=null;
-},{passive:false});
+stage.addEventListener('pointerdown',e=>{
+  if(gamePaused){togglePause();return;}
+  swp={id:e.pointerId,x:e.clientX,y:e.clientY};try{stage.setPointerCapture(e.pointerId)}catch(_){}
+});
+stage.addEventListener('pointermove',e=>{
+  if(!swp||swp.id!==e.pointerId) return;
+  const dx=e.clientX-swp.x, dy=e.clientY-swp.y;
+  if(Math.max(Math.abs(dx),Math.abs(dy))<20) return;
+  if(Math.abs(dx)>Math.abs(dy)) setDir(dx>0?1:-1,0); else setDir(0,dy>0?1:-1);
+  swp.x=e.clientX; swp.y=e.clientY;
+});
+['pointerup','pointercancel'].forEach(t=>stage.addEventListener(t,()=>swp=null));
 
 // ── BOOT ──────────────────────────────────────────────────────────
-resetMap();
-ghosts=[];
-draw();   // show the maze before game starts
+highScore=parseInt(localStorage.getItem('chompHS')||'0');
+initLevel(); updateHUD();
+shell=ArcadeShell.init({
+  overlay:'#overlay', pauseBtn:'#pb', canvas, size:[CW,CH], draw,
+  running:()=>gameRunning, paused:()=>gamePaused, pause:togglePause,
+  pad:{up:'ArrowUp',down:'ArrowDown',left:'ArrowLeft',right:'ArrowRight'}
+});
+window.__g={get s(){return{running:gameRunning,paused:gamePaused,score,level,lives,dotsEaten,totalDots,x:pac.col,y:pac.row,dir:pac.dir,speed:speedIdx+1}},update,draw,setDir,map:()=>map,ghosts:()=>ghosts,stop(){cancelAnimationFrame(raf)}};
 </script>
 </body>
 </html>

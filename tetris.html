@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>🧱 Block Bash! 🎉</title>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -245,13 +245,13 @@
   }
 
   /* D-pad */
-  .dpad-wrapper {
+  .dpad {
     position: relative;
     width: 200px;
     height: 200px;
   }
 
-  .dpad-btn {
+  .db {
     position: absolute;
     width: 64px;
     height: 64px;
@@ -267,7 +267,7 @@
     -webkit-user-select: none;
     box-shadow: 0 6px 0 rgba(0,0,0,0.45);
   }
-  .dpad-btn:active {
+  .db:active {
     transform: translateY(4px);
     box-shadow: 0 2px 0 rgba(0,0,0,0.45);
   }
@@ -301,7 +301,7 @@
   #btn-right:active { transform: translateY(calc(-50% + 4px)); }
 
   /* center dot */
-  .dpad-center {
+  .dc {
     position: absolute;
     width: 48px; height: 48px;
     background: rgba(255,255,255,0.06);
@@ -319,15 +319,6 @@
     justify-content: center;
   }
 
-  #pause-btn {
-    background: linear-gradient(135deg, var(--purple), #7c3aed);
-    color: #fff;
-  }
-
-  #drop-btn {
-    background: linear-gradient(135deg, var(--green), #22c55e);
-    color: #003300;
-  }
 
   /* Overlay */
   #overlay {
@@ -451,101 +442,74 @@
     animation: pulse-freeze 1s ease infinite;
     border-color: #00f2fe;
   }
+
+  .pill{background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.15);text-align:center}
+  .pill .lbl{color:#C8B8FF;text-transform:uppercase;font-weight:900}.pill .val{font-family:'Fredoka One',cursive;color:#FFD700}
+  body.shell .sh-act .abtn{flex:none;width:84px;min-height:56px;height:auto;max-width:none;border:0;border-radius:18px;color:#fff;
+    font:400 14px/1.25 'Fredoka One',system-ui,sans-serif;cursor:pointer;padding:6px 4px;box-shadow:0 5px 0 rgba(0,0,0,.4);
+    background:linear-gradient(135deg,#c77dff,#7c3aed);touch-action:none}
+  body.shell .sh-act .abtn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.4)}
+  body.shell.pad-mode .sh-act .abtn.touch-only{display:none}
+  body.shell .sh .sh-act{display:grid;grid-template-columns:repeat(2,auto);gap:8px;align-content:end;justify-content:center}
+  body.shell .sh-act .abtn{width:min(74px,calc(var(--side,170px) / 2 - 6px));font-size:13px}
+  body.shell .sh-act #freeze-btn{background:linear-gradient(135deg,#4facfe,#00c6d8);color:#002244}
+  body.shell .sh-act #freeze-btn.frozen{background:linear-gradient(135deg,#f093fb,#f5576c);color:#fff}
+  body.shell .sh-act #rotate-btn{background:linear-gradient(135deg,#FF9500,#ff6b35)}
+  body.shell .sh-act #drop-btn{background:linear-gradient(135deg,#69FF47,#22c55e);color:#003300}
+  body.shell .dc{display:flex;align-items:center;justify-content:center}
 </style>
+<link rel="stylesheet" href="arcade-shell.css">
 </head>
-<body>
+<body class="shell">
 
-<header>
-  <a href="index.html" class="back-btn">🏠</a>
-  <div class="header-title">🧱 Block Bash!</div>
-  <div style="width:44px"></div>
-</header>
-
-<div class="score-bar">
-  <div class="score-pill">
-    <div class="label">⭐ Score</div>
-    <div class="value" id="score-val">0</div>
+<div class="sh">
+  <a href="index.html" class="sh-home" aria-label="Home">🏠</a>
+  <div class="sh-hud">
+    <div class="pill"><div class="lbl">⭐ Score</div><div class="val" id="score-val">0</div></div>
+    <div class="pill"><div class="lbl">🏆 Best</div><div class="val" id="best-val">0</div></div>
+    <div class="pill"><div class="lbl">🚀 Level</div><div class="val" id="level-val">1</div></div>
+    <div class="pill"><div class="lbl">✨ Lines</div><div class="val" id="lines-val">0</div></div>
   </div>
-  <div class="score-pill">
-    <div class="label">🚀 Level</div>
-    <div class="value" id="level-val">1</div>
-  </div>
-  <div class="score-pill">
-    <div class="label">✨ Lines</div>
-    <div class="value" id="lines-val">0</div>
-  </div>
-</div>
-
-<div class="game-wrapper">
-  <div class="canvas-row">
-    <canvas id="game-canvas" width="200" height="400"></canvas>
-    <div class="side-panels">
-      <div class="mini-panel">
-        <div class="panel-label">⏭ Next</div>
-        <canvas id="next-canvas" width="72" height="72"></canvas>
-      </div>
-      <div class="mini-panel">
-        <div class="panel-label">📦 Hold</div>
-        <canvas id="hold-canvas" width="72" height="72"></canvas>
+  <div class="sh-slot"><button type="button" class="sh-topbtn" id="pb" onclick="togglePause()" aria-label="Pause" hidden>⏸</button></div>
+  <main class="sh-stage"><canvas id="game-canvas"></canvas></main>
+  <div class="sh-dock">
+    <div class="sh-pad">
+      <div class="dpad">
+        <button type="button" class="db" id="btn-up" aria-label="Up">⬆️</button>
+        <button type="button" class="db" id="btn-left" aria-label="Left">⬅️</button>
+        <div class="dc">🧱</div>
+        <button type="button" class="db" id="btn-right" aria-label="Right">➡️</button>
+        <button type="button" class="db" id="btn-down" aria-label="Down">⬇️</button>
       </div>
     </div>
+    <div class="sh-act">
+      <button type="button" class="abtn touch-only" id="rotate-btn">🔄<br>Spin</button>
+      <button type="button" class="abtn touch-only" id="drop-btn">💥<br>Slam</button>
+      <button type="button" class="abtn touch-only" id="freeze-btn">❄️<br>Freeze</button>
+      <button type="button" class="abtn touch-only" id="hold-btn">📦<br>Hold</button>
+    </div>
   </div>
-
-  <!-- Action row -->
-  <div class="action-row">
-    <button class="action-btn" id="freeze-btn" onclick="toggleFreeze()">
-      ❄️ FREEZE
-    </button>
-    <button class="action-btn" id="rotate-btn" onclick="rotatePiece()">
-      🔄 SPIN!
-    </button>
-  </div>
-
-  <!-- D-pad -->
-  <div class="dpad-wrapper">
-    <button class="dpad-btn" id="btn-up">⬆️</button>
-    <button class="dpad-btn" id="btn-left">⬅️</button>
-    <div class="dpad-center"></div>
-    <button class="dpad-btn" id="btn-right">➡️</button>
-    <button class="dpad-btn" id="btn-down">⬇️</button>
-  </div>
-
-  <!-- Bottom row -->
-  <div class="bottom-row">
-    <button class="action-btn" id="pause-btn" onclick="togglePause()" style="max-width:140px; height:56px; font-size:16px;">
-      ⏸ PAUSE
-    </button>
-    <button class="action-btn" id="drop-btn" onclick="hardDrop()" style="max-width:180px; height:56px; font-size:16px; background: linear-gradient(135deg, #69FF47, #22c55e); color:#003300;">
-      💥 SLAM DOWN!
-    </button>
-  </div>
-
-  <div class="spacer"></div>
 </div>
-
-<!-- Overlay (start / game over) -->
 <div id="overlay">
-  <div class="overlay-card">
-    <span class="overlay-emoji" id="overlay-emoji">🧱</span>
-    <div class="overlay-title" id="overlay-title">Block Bash!</div>
-    <div class="overlay-sub" id="overlay-sub">Stack blocks, clear lines, get stars! Tap a falling block to spin it!</div>
-    <div class="overlay-score" id="overlay-score"></div>
-    <button class="big-play-btn" id="overlay-btn" onclick="startGame()">🎮 Let's Play!</button>
+  <div class="overlay-card sh-card">
+    <span class="overlay-emoji sh-em" id="overlay-emoji">🧱</span>
+    <div class="overlay-title sh-ti" id="overlay-title">Block Bash!</div>
+    <div class="overlay-sub sh-sub" id="overlay-sub">Fill whole rows to clear them. Tap to spin, drag to slide, flick down to slam.<br><span class="pad-hint">🎮 D-pad slides · A spins · B slams · Y holds · LB freezes</span></div>
+    <div class="overlay-score sh-scr" id="overlay-score"></div>
+    <button class="big-play-btn sh-go" id="overlay-btn" onclick="startGame()">🎮 Let's Play!</button>
   </div>
 </div>
 
+<script src="arcade-shell.js"></script>
 <script>
 // ─── CONSTANTS ───────────────────────────────────────────────────
 const COLS = 10, ROWS = 20, CELL = 20;
 const canvas = document.getElementById('game-canvas');
 const ctx = canvas.getContext('2d');
-const nextCanvas = document.getElementById('next-canvas');
-const nextCtx = nextCanvas.getContext('2d');
-const holdCanvas = document.getElementById('hold-canvas');
-const holdCtx = holdCanvas.getContext('2d');
-
-canvas.width = COLS * CELL;
-canvas.height = ROWS * CELL;
+// one board: the play field on the left, next and hold boxes on the right
+const BW = COLS * CELL, BH = ROWS * CELL, CW = BW + 92;
+let shell = null, best = 0, bag = [];
+try { best = +localStorage.getItem('blockHS') || 0; } catch (e) {}
 
 // Bright kid-friendly piece colors
 const COLORS = [
@@ -571,13 +535,12 @@ const PIECES = [
 ];
 
 // ─── GAME STATE ──────────────────────────────────────────────────
-let board, piece, pieceX, pieceY, pieceType;
+let board = null, piece = null, pieceX = 0, pieceY = 0, pieceType = 0;
 let nextType, holdType, holdUsed;
 let score, level, lines;
 let gameRunning, gamePaused, frozen;
 let dropTimer, dropInterval;
-let animFrame;
-let lastTime = 0, dropAccum = 0;
+let dropAccum = 0;
 
 function newBoard() {
   return Array.from({length: ROWS}, () => new Array(COLS).fill(0));
@@ -593,17 +556,16 @@ function startGame() {
   gameRunning = true;
   updateFreezeBtn();
   updateScoreDisplay();
-  nextType = randPiece();
+  bag = []; held = null; canvas.classList.remove('frozen-canvas'); nextType = randPiece();
   spawnPiece();
-  lastTime = performance.now();
   dropAccum = 0;
-  if (animFrame) cancelAnimationFrame(animFrame);
-  animFrame = requestAnimationFrame(gameLoop);
-  document.getElementById('pause-btn').textContent = '⏸ PAUSE';
+  document.getElementById('pb').textContent = '⏸';
 }
 
+// every shape turns up once in each run of seven
 function randPiece() {
-  return Math.floor(Math.random() * 7) + 1;
+  if (!bag.length) bag = [1,2,3,4,5,6,7].sort(() => Math.random() - .5);
+  return bag.pop();
 }
 
 function spawnPiece() {
@@ -623,19 +585,13 @@ function getDropMs() {
   return Math.max(100, 800 - (level - 1) * 70);
 }
 
-function gameLoop(ts) {
-  if (!gameRunning) return;
-  if (!gamePaused && !frozen) {
-    const dt = ts - lastTime;
-    dropAccum += dt;
-    if (dropAccum >= getDropMs()) {
-      dropAccum = 0;
-      moveDown();
-    }
+function tick() {
+  if (!gameRunning || gamePaused) return;
+  if (held && --held.wait <= 0) { held.fn(); held.wait = held.rate; }
+  if (!frozen) {
+    dropAccum += 1000 / 60;
+    if (dropAccum >= getDropMs()) { dropAccum = 0; moveDown(); }
   }
-  lastTime = ts;
-  draw();
-  animFrame = requestAnimationFrame(gameLoop);
 }
 
 // ─── MOVEMENT ────────────────────────────────────────────────────
@@ -706,7 +662,7 @@ function softDrop() {
 }
 
 function holdPiece() {
-  if (!gameRunning || holdUsed) return;
+  if (!gameRunning || gamePaused || holdUsed) return;
   if (holdType === null) {
     holdType = pieceType;
     spawnPiece();
@@ -760,7 +716,7 @@ function clearLines() {
 
 // ─── FREEZE ──────────────────────────────────────────────────────
 function toggleFreeze() {
-  if (!gameRunning) return;
+  if (!gameRunning || gamePaused) return;
   frozen = !frozen;
   updateFreezeBtn();
   if (frozen) {
@@ -780,34 +736,29 @@ function unfreeze() {
 
 function updateFreezeBtn() {
   const btn = document.getElementById('freeze-btn');
-  if (frozen) {
-    btn.innerHTML = '🔥 UNFREEZE';
-    btn.classList.add('frozen');
-  } else {
-    btn.innerHTML = '❄️ FREEZE';
-    btn.classList.remove('frozen');
-  }
+  btn.innerHTML = frozen ? '🔥<br>Go' : '❄️<br>Freeze';
+  btn.classList.toggle('frozen', frozen);
 }
 
 // ─── PAUSE ───────────────────────────────────────────────────────
 function togglePause() {
   if (!gameRunning) return;
-  gamePaused = !gamePaused;
-  document.getElementById('pause-btn').textContent = gamePaused ? '▶️ GO!' : '⏸ PAUSE';
-  if (!gamePaused) {
-    lastTime = performance.now();
-  }
+  gamePaused = !gamePaused; held = null;
+  document.getElementById('pb').textContent = gamePaused ? '▶️' : '⏸';
 }
 
 // ─── GAME OVER ───────────────────────────────────────────────────
 function gameOver() {
-  gameRunning = false;
-  cancelAnimationFrame(animFrame);
+  gameRunning = false; held = null; frozen = false;
+  canvas.classList.remove('frozen-canvas'); updateFreezeBtn();
+  const record = score > best;
+  if (record) { best = score; try { localStorage.setItem('blockHS', best) } catch (e) {} }
+  updateScoreDisplay();
   const ov = document.getElementById('overlay');
   document.getElementById('overlay-emoji').textContent = '😅';
   document.getElementById('overlay-title').textContent = 'Game Over!';
   document.getElementById('overlay-sub').textContent = 'Great effort! Keep stacking!';
-  document.getElementById('overlay-score').textContent = '⭐ ' + score + ' points!';
+  document.getElementById('overlay-score').textContent = '⭐ ' + score + ' points!' + (record && score ? ' New best! 🎉' : '');
   document.getElementById('overlay-btn').textContent = '🔄 Play Again!';
   ov.classList.remove('hidden');
 }
@@ -817,6 +768,7 @@ function updateScoreDisplay() {
   document.getElementById('score-val').textContent = score;
   document.getElementById('level-val').textContent = level;
   document.getElementById('lines-val').textContent = lines;
+  document.getElementById('best-val').textContent = best;
 }
 
 // ─── DRAW ─────────────────────────────────────────────────────────
@@ -855,8 +807,10 @@ function roundRect(ctx, x, y, w, h, r) {
 
 function draw() {
   // Background
+  ctx.fillStyle = '#150b30';
+  ctx.fillRect(0, 0, CW, BH);
   ctx.fillStyle = '#0d0720';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillRect(0, 0, BW, BH);
 
   // Grid dots
   ctx.fillStyle = 'rgba(255,255,255,0.04)';
@@ -867,7 +821,7 @@ function draw() {
   }
 
   // Ghost piece
-  if (gameRunning && !gamePaused) {
+  if (piece && gameRunning && !gamePaused) {
     let ghostY = pieceY;
     while (!collides(piece, pieceX, ghostY + 1)) ghostY++;
     for (let r = 0; r < piece.length; r++) {
@@ -882,12 +836,12 @@ function draw() {
   // Board
   for (let r = 0; r < ROWS; r++) {
     for (let c = 0; c < COLS; c++) {
-      if (board[r][c]) drawCell(board[r][c], c*CELL, r*CELL, CELL, ctx);
+      if (board && board[r][c]) drawCell(board[r][c], c*CELL, r*CELL, CELL, ctx);
     }
   }
 
   // Active piece
-  if (gameRunning) {
+  if (piece && gameRunning) {
     for (let r = 0; r < piece.length; r++) {
       for (let c = 0; c < piece[r].length; c++) {
         if (piece[r][c]) drawCell(piece[r][c], (pieceX+c)*CELL, (pieceY+r)*CELL, CELL, ctx);
@@ -896,42 +850,36 @@ function draw() {
     // Frozen overlay
     if (frozen) {
       ctx.fillStyle = 'rgba(0, 200, 255, 0.07)';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillRect(0, 0, BW, BH);
     }
   }
 
-  // Pause overlay
+  drawMini(8, 'NEXT', nextType);
+  drawMini(102, 'HOLD', holdType);
+
   if (gamePaused) {
-    ctx.fillStyle = 'rgba(10,5,30,0.7)';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.font = 'bold 36px "Fredoka One", cursive';
-    ctx.fillStyle = '#FFD700';
+    ctx.fillStyle = 'rgba(10,5,30,0.75)';
+    ctx.fillRect(0, 0, CW, BH);
     ctx.textAlign = 'center';
-    ctx.fillText('⏸ PAUSED', canvas.width/2, canvas.height/2);
-    ctx.font = '16px Nunito';
+    ctx.font = '30px "Fredoka One", cursive';
+    ctx.fillStyle = '#FFD700';
+    ctx.fillText('⏸ PAUSED', CW/2, BH/2);
+    ctx.font = '15px Nunito, sans-serif';
     ctx.fillStyle = '#C8B8FF';
-    ctx.fillText('Tap GO! to continue', canvas.width/2, canvas.height/2 + 36);
+    ctx.fillText('Tap to keep playing', CW/2, BH/2 + 32);
     ctx.textAlign = 'left';
   }
-
-  // Next
-  drawMini(nextCtx, nextCanvas, nextType);
-  drawMini(holdCtx, holdCanvas, holdType);
 }
 
-function drawMini(ctx2, cv, type) {
-  ctx2.fillStyle = '#0d0720';
-  ctx2.fillRect(0, 0, cv.width, cv.height);
+function drawMini(y, label, type) {
+  const x = BW + 8, w = CW - BW - 16;
+  ctx.fillStyle = '#0d0720'; roundRect(ctx, x, y, w, 86, 10); ctx.fill();
+  ctx.font = '12px "Fredoka One", cursive'; ctx.fillStyle = '#C8B8FF'; ctx.textAlign = 'center';
+  ctx.fillText(label, x + w / 2, y + 16); ctx.textAlign = 'left';
   if (!type) return;
-  const p = PIECES[type];
-  const cellSz = 14;
-  const offsetX = Math.floor((cv.width - p[0].length * cellSz) / 2);
-  const offsetY = Math.floor((cv.height - p.length * cellSz) / 2);
-  for (let r = 0; r < p.length; r++) {
-    for (let c = 0; c < p[r].length; c++) {
-      if (p[r][c]) drawCell(p[r][c], offsetX + c*cellSz, offsetY + r*cellSz, cellSz, ctx2);
-    }
-  }
+  const p = PIECES[type], used = p.filter(r => r.some(v => v)), s = 15;
+  const ox = x + (w - p[0].length * s) / 2, oy = y + 22 + (60 - used.length * s) / 2;
+  used.forEach((row, r) => row.forEach((v, c) => { if (v) drawCell(v, ox + c * s, oy + r * s, s, ctx); }));
 }
 
 // ─── PARTICLES ───────────────────────────────────────────────────
@@ -945,87 +893,73 @@ function spawnParticle(emoji) {
   setTimeout(() => el.remove(), 1000);
 }
 
-// ─── TOUCH / TAP on canvas ────────────────────────────────────────
-let touchStartX = null, touchStartY = null, touchStartTime = null;
-
-canvas.addEventListener('touchstart', e => {
-  e.preventDefault();
-  const t = e.touches[0];
-  touchStartX = t.clientX;
-  touchStartY = t.clientY;
-  touchStartTime = Date.now();
-}, {passive: false});
-
-canvas.addEventListener('touchend', e => {
-  e.preventDefault();
-  if (touchStartX === null) return;
-  const t = e.changedTouches[0];
-  const dx = t.clientX - touchStartX;
-  const dy = t.clientY - touchStartY;
-  const dt = Date.now() - touchStartTime;
-  const dist = Math.sqrt(dx*dx + dy*dy);
-
-  if (dist < 15 && dt < 300) {
-    // tap = rotate
-    rotatePiece();
-  } else if (Math.abs(dx) > Math.abs(dy)) {
-    // horizontal swipe
-    if (dx > 20) moveRight();
-    else if (dx < -20) moveLeft();
-  } else {
-    // vertical swipe
-    if (dy > 20) hardDrop();
-    else if (dy < -20) holdPiece();
-  }
-  touchStartX = null;
-}, {passive: false});
-
-// ─── D-PAD BUTTONS ───────────────────────────────────────────────
-function setupDpadBtn(id, action) {
-  const btn = document.getElementById(id);
-  let interval = null;
-
-  const start = (e) => {
-    e.preventDefault();
-    action();
-    interval = setInterval(action, 120);
-  };
-  const stop = (e) => {
-    e.preventDefault();
-    clearInterval(interval);
-    interval = null;
-  };
-
-  btn.addEventListener('touchstart', start, {passive:false});
-  btn.addEventListener('touchend',stop,{passive:false});
-  btn.addEventListener('touchcancel',stop,{passive:false});
-  btn.addEventListener('mousedown', start);
-  btn.addEventListener('mouseup', stop);
-  btn.addEventListener('mouseleave', stop);
-}
-
-setupDpadBtn('btn-left', moveLeft);
-setupDpadBtn('btn-right', moveRight);
-setupDpadBtn('btn-down', softDrop);
-setupDpadBtn('btn-up', rotatePiece);
-
-// ─── KEYBOARD ────────────────────────────────────────────────────
-document.addEventListener('keydown', e => {
+// ─── TOUCH: tap spins, drag slides, flick down slams, flick up holds ───
+const stage = document.querySelector('.sh-stage');
+let drag = null;
+stage.addEventListener('pointerdown', e => {
+  if (gamePaused) { togglePause(); return; }
   if (!gameRunning) return;
-  switch(e.code) {
-    case 'ArrowLeft': e.preventDefault(); moveLeft(); break;
-    case 'ArrowRight': e.preventDefault(); moveRight(); break;
-    case 'ArrowDown': e.preventDefault(); softDrop(); break;
-    case 'ArrowUp': e.preventDefault(); rotatePiece(); break;
-    case 'Space': e.preventDefault(); hardDrop(); break;
-    case 'ShiftLeft': case 'ShiftRight': holdPiece(); break;
-    case 'KeyP': case 'Escape': togglePause(); break;
-    case 'KeyF': toggleFreeze(); break;
+  drag = { id: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: performance.now(), moved: false };
+  try { stage.setPointerCapture(e.pointerId) } catch (x) {}
+});
+stage.addEventListener('pointermove', e => {
+  if (!drag || drag.id !== e.pointerId) return;
+  const col = canvas.clientWidth / CW * CELL, dy = e.clientY - drag.sy;
+  while (Math.abs(e.clientX - drag.x) >= col && Math.abs(e.clientX - drag.sx) > Math.abs(dy)) {
+    const d = Math.sign(e.clientX - drag.x); d > 0 ? moveRight() : moveLeft(); drag.x += d * col; drag.moved = true;
   }
 });
+stage.addEventListener('pointerup', e => {
+  if (!drag || drag.id !== e.pointerId) return;
+  const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy, dt = performance.now() - drag.t;
+  const r = canvas.getBoundingClientRect(), bx = (e.clientX - r.left) / r.width * CW, by = (e.clientY - r.top) / r.height * BH;
+  if (!drag.moved && Math.hypot(dx, dy) < 15) { if (bx > BW && by > 95 && by < 195) holdPiece(); else if (dt < 350) rotatePiece(); }
+  else if (Math.abs(dy) > Math.abs(dx) && dt < 450) { if (dy > 50) hardDrop(); else if (dy < -50) holdPiece(); }
+  drag = null;
+});
+stage.addEventListener('pointercancel', () => drag = null);
 
-// ─── INIT DRAW ───────────────────────────────────────────────────
-draw();
+// ─── BUTTONS AND KEYS: hold to repeat ─────────────────────────────
+let held = null;
+function press(name, fn, rate) { fn(); held = rate && gameRunning ? { name, fn, rate, wait: 11 } : null; }
+function lift(name) { if (held && held.name === name) held = null; }
+function bind(id, name, fn, rate) {
+  const b = document.getElementById(id);
+  b.addEventListener('pointerdown', e => { e.preventDefault(); press(name, fn, rate); });
+  ['pointerup','pointercancel','pointerleave'].forEach(t => b.addEventListener(t, () => lift(name)));
+  b.addEventListener('click', e => { if (e.detail === 0) fn(); });
+  b.addEventListener('contextmenu', e => e.preventDefault());
+}
+bind('btn-left', 'ArrowLeft', moveLeft, 5);
+bind('btn-right', 'ArrowRight', moveRight, 5);
+bind('btn-down', 'ArrowDown', softDrop, 3);
+bind('btn-up', 'ArrowUp', rotatePiece);
+bind('rotate-btn', 'rot', rotatePiece);
+bind('drop-btn', 'drop', hardDrop);
+bind('freeze-btn', 'frz', toggleFreeze);
+bind('hold-btn', 'hold', holdPiece);
+
+document.addEventListener('keydown', e => {
+  if (!gameRunning) return;
+  const k = e.key;
+  const REP = { ArrowLeft: [moveLeft, 5], ArrowRight: [moveRight, 5], ArrowDown: [softDrop, 3] };
+  const ONE = { ArrowUp: rotatePiece, ' ': hardDrop, Shift: holdPiece, c: holdPiece, f: toggleFreeze, x: rotatePiece };
+  if (REP[k]) { e.preventDefault(); if (!e.repeat) press(k, REP[k][0], REP[k][1]); }
+  else if (ONE[k]) { e.preventDefault(); if (!e.repeat) ONE[k](); }
+  else if (!e.repeat && (k === 'p' || k === 'P' || k === 'Escape')) togglePause();
+});
+document.addEventListener('keyup', e => lift(e.key));
+window.addEventListener('blur', () => held = null);
+
+// ─── INIT ────────────────────────────────────────────────────────
+score = 0; level = 1; lines = 0; updateScoreDisplay();
+shell = ArcadeShell.init({
+  overlay: '#overlay', pauseBtn: '#pb', canvas, size: [CW, BH], draw,
+  running: () => gameRunning, paused: () => gamePaused, pause: togglePause,
+  pad: { left: 'ArrowLeft', right: 'ArrowRight', down: 'ArrowDown', up: 'ArrowUp', a: 'ArrowUp', b: ' ', rb: ' ', y: 'c', lb: 'f' }
+});
+shell.loop(tick, draw);
+window.__g = { get s() { return { running: gameRunning, paused: gamePaused, score, level, lines, x: pieceX, y: pieceY, type: pieceType, next: nextType, hold: holdType, frozen, best } }, api: shell, board: () => board, piece: () => piece };
 </script>
 </body>
 </html>

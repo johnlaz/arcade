@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>🌀 Maze Runner!</title>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
 <style>
@@ -51,7 +51,6 @@
     display:flex;align-items:center;justify-content:center;gap:6px;
     box-shadow:0 6px 0 rgba(0,0,0,.4);user-select:none;transition:transform .1s,box-shadow .1s}
   .abtn:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.4)}
-  #pb{background:linear-gradient(135deg,var(--purple),#7c3aed);color:#fff}
   #overlay{position:fixed;inset:0;background:rgba(10,5,20,.9);display:flex;flex-direction:column;
     align-items:center;justify-content:center;z-index:100;backdrop-filter:blur(6px)}
   #overlay.hidden{display:none}
@@ -77,48 +76,58 @@
   .particle{position:fixed;pointer-events:none;font-size:22px;z-index:200;animation:fup .8s ease-out forwards}
   @keyframes fup{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-90px)}}
   .sp{height:16px}
+
+  .pill{background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.15);text-align:center}
+  .pill .lbl{color:#C8B8FF;text-transform:uppercase;font-weight:900}.pill .val{font-family:'Fredoka One',cursive;color:#FFD700}
+  body.shell .sh-act .abtn{flex:none;width:84px;min-height:56px;height:auto;max-width:none;border:0;border-radius:18px;color:#fff;
+    font:400 14px/1.25 'Fredoka One',system-ui,sans-serif;cursor:pointer;padding:6px 4px;box-shadow:0 5px 0 rgba(0,0,0,.4);
+    background:linear-gradient(135deg,#c77dff,#7c3aed);touch-action:none}
+  body.shell .sh-act .abtn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.4)}
+  body.shell.pad-mode .sh-act .abtn.touch-only{display:none}
+  #gc{cursor:pointer}
+  body.shell .dc{display:flex;align-items:center;justify-content:center}
 </style>
+<link rel="stylesheet" href="arcade-shell.css">
 </head>
-<body>
-<header>
-  <a href="index.html" class="back">🏠</a>
-  <div class="title">🌀 Maze Runner!</div>
-  <div style="width:44px"></div>
-</header>
-<div class="hud">
-  <div class="pill"><div class="lbl">⭐ Score</div><div class="val" id="sc">0</div></div>
-  <div class="pill"><div class="lbl">🏆 Best</div><div class="val" id="hi">0</div></div>
-  <div class="pill"><div class="lbl">⏱ Time</div><div class="val" id="tv">0</div></div>
-  <div class="pill"><div class="lbl">🚀 Level</div><div class="val" id="lv">1</div></div>
-</div>
-<div class="wrap">
-  <canvas id="gc"></canvas>
-  <div class="dpad">
-    <button class="db" id="du">⬆️</button>
-    <button class="db" id="dl">⬅️</button>
-    <div class="dc">🧭</div>
-    <button class="db" id="dr">➡️</button>
-    <button class="db" id="dd">⬇️</button>
+<body class="shell">
+<div class="sh">
+  <a href="index.html" class="sh-home" aria-label="Home">🏠</a>
+  <div class="sh-hud">
+    <div class="pill"><div class="lbl">⭐ Score</div><div class="val" id="sc">0</div></div>
+    <div class="pill"><div class="lbl">🏆 Best</div><div class="val" id="hi">0</div></div>
+    <div class="pill"><div class="lbl">⏱ Time</div><div class="val" id="tv">0s</div></div>
+    <div class="pill"><div class="lbl">🚀 Level</div><div class="val" id="lv">1</div></div>
   </div>
-  <div class="brow">
-    <button class="abtn" id="pb" onclick="togglePause()">⏸ PAUSE</button>
+  <div class="sh-slot"><button type="button" class="sh-topbtn" id="pb" onclick="togglePause()" aria-label="Pause" hidden>⏸</button></div>
+  <main class="sh-stage"><canvas id="gc"></canvas></main>
+  <div class="sh-dock">
+    <div class="sh-pad">
+      <div class="dpad">
+        <button type="button" class="db" id="du" aria-label="Up">⬆️</button>
+        <button type="button" class="db" id="dl" aria-label="Left">⬅️</button>
+        <div class="dc">🧭</div>
+        <button type="button" class="db" id="dr" aria-label="Right">➡️</button>
+        <button type="button" class="db" id="dd" aria-label="Down">⬇️</button>
+      </div>
+    </div>
+    <div class="sh-act"><button type="button" class="abtn" id="menuBtn" onclick="openMenu()">🗺️<br>Mazes</button></div>
   </div>
-  <div class="sp"></div>
 </div>
 <div id="overlay">
-  <div class="ocard">
-    <span class="oem" id="oem">🌀</span>
-    <div class="otitle" id="otitle">Maze Runner!</div>
-    <div class="osub">Find your way to the 🚪 exit! Collect ⭐ stars along the way. Faster = more bonus points!</div>
-    <div class="oscr" id="oscr"></div>
+  <div class="ocard sh-card">
+    <span class="oem sh-em" id="oem">🌀</span>
+    <div class="otitle sh-ti" id="otitle">Maze Runner!</div>
+    <div class="osub sh-sub">Find your way to the 🚪 exit and grab ⭐ stars. Faster means bonus points! Swipe or use the arrows.<br><span class="pad-hint">🎮 D-pad moves · Y picks a new maze</span></div>
+    <div class="oscr sh-scr" id="oscr"></div>
     <div class="diff-row">
       <button class="diff-btn active" id="d1" onclick="setDiff(1)">🌱 Easy<br><small>9×9</small></button>
       <button class="diff-btn" id="d2" onclick="setDiff(2)">🔥 Medium<br><small>13×13</small></button>
       <button class="diff-btn" id="d3" onclick="setDiff(3)">⚡ Hard<br><small>17×17</small></button>
     </div>
-    <button class="opbtn" onclick="startGame()">🧭 Explore!</button>
+    <button class="opbtn sh-go" onclick="startGame()">🧭 Explore!</button>
   </div>
 </div>
+<script src="arcade-shell.js"></script>
 <script>
 const canvas = document.getElementById('gc');
 const ctx    = canvas.getContext('2d');
@@ -131,22 +140,22 @@ const ctx    = canvas.getContext('2d');
 const _oc  = document.createElement('canvas');
 const _oct = _oc.getContext('2d');
 function blitEmoji(emoji, fontSize, cx, cy) {
-  const pad = 10;
-  const sz  = Math.ceil(fontSize) + pad * 2;
-  if (_oc.width  !== sz) _oc.width  = sz;
-  if (_oc.height !== sz) _oc.height = sz;
-  _oct.clearRect(0, 0, sz, sz);
+  const pad = 10, k = shell ? shell.scale : 1;
+  const sz  = Math.ceil(fontSize) + pad * 2, px = Math.ceil(sz * k);
+  if (_oc.width !== px) { _oc.width = px; _oc.height = px; }
+  _oct.setTransform(1, 0, 0, 1, 0, 0);
+  _oct.clearRect(0, 0, px, px);
+  _oct.setTransform(px / sz, 0, 0, px / sz, 0, 0);
   _oct.font         = `${fontSize}px serif`;
   _oct.textAlign    = 'center';
   _oct.textBaseline = 'middle';
+  _oct.fillStyle    = '#fff';
   _oct.fillText(emoji, sz / 2, sz / 2);
-  ctx.drawImage(_oc, cx - sz / 2, cy - sz / 2);
+  ctx.drawImage(_oc, cx - sz / 2, cy - sz / 2, sz, sz);
 }
 
-const SZ     = Math.floor(Math.min(window.innerWidth - 32, 448));
-canvas.width  = SZ;
-canvas.height = SZ;
-const CW = SZ, CH = SZ;
+const CW = 480, CH = 480;   // board units; the shared shell scales it to the screen
+let shell = null, round = 0;
 
 // ── DIFFICULTY ────────────────────────────────────────────────
 const DIFF_CFG = { 1:{cols:9,rows:9}, 2:{cols:13,rows:13}, 3:{cols:17,rows:17} };
@@ -200,6 +209,7 @@ function placeStars(){
 function startGame(){
   document.getElementById('overlay').classList.add('hidden');
   highScore = parseInt(localStorage.getItem('mazeHS')||'0');
+  round++; finishing=false; clearKeys();
   const cfg = DIFF_CFG[diff];
   COLS=cfg.cols; ROWS=cfg.rows;
   CELL_SIZE = Math.floor(Math.min(CW/COLS, CH/ROWS));
@@ -209,7 +219,7 @@ function startGame(){
   placeStars();
   updateHUD();
   gameRunning=true; gamePaused=false; moveQueue=[];
-  document.getElementById('pb').textContent='⏸ PAUSE';
+  document.getElementById('pb').textContent='⏸';
   lastTs=performance.now();
   if(raf) cancelAnimationFrame(raf);
   raf=requestAnimationFrame(loop);
@@ -217,9 +227,17 @@ function startGame(){
 
 function togglePause(){
   if(!gameRunning)return;
-  gamePaused=!gamePaused;
-  document.getElementById('pb').textContent=gamePaused?'▶️ GO!':'⏸ PAUSE';
-  if(!gamePaused){lastTs=performance.now();raf=requestAnimationFrame(loop);}
+  gamePaused=!gamePaused; clearKeys();
+  document.getElementById('pb').textContent=gamePaused?'▶️':'⏸';
+  cancelAnimationFrame(raf);
+  if(gamePaused) draw();
+  else{lastTs=performance.now();raf=requestAnimationFrame(loop);}
+}
+function openMenu(){
+  if(!gameRunning)return;
+  gameRunning=false; gamePaused=false; round++; cancelAnimationFrame(raf); clearKeys(); updateHUD();
+  document.getElementById('oscr').textContent=score?'⭐ '+score+' points':'';
+  document.getElementById('overlay').classList.remove('hidden');
 }
 
 // ── MOVE ─────────────────────────────────────────────────────
@@ -241,19 +259,21 @@ function checkStars(){
   stars.forEach(s=>{
     if(!s.collected&&s.x===player.x&&s.y===player.y){
       s.collected=true; score+=50; updateHUD(); sfxStar();
-      spawnPtcl('⭐', player.x*CELL_SIZE+CELL_SIZE/2, player.y*CELL_SIZE+CELL_SIZE/2);
+      spawnPtcl('⭐', (CW-COLS*CELL_SIZE)/2+player.x*CELL_SIZE+CELL_SIZE/2, (CH-ROWS*CELL_SIZE)/2+player.y*CELL_SIZE+CELL_SIZE/2);
     }
   });
 }
 
 function levelComplete(){
   finishing=true;
-  const timeBonus = Math.max(0, 500 - elapsed*2);
+  const timeBonus = Math.max(0, Math.round(500 - elapsed*2));
   score += 200 + timeBonus;
   level++;
   sfxWin();
   [0,1,2,3].forEach(i=>setTimeout(()=>spawnPtcl(['🎉','⭐','✨'][i%3],CW/2,CH/2),i*100));
+  const mine=round;
   setTimeout(()=>{
+    if(mine!==round) return;
     const cfg = DIFF_CFG[diff];
     COLS=Math.min(cfg.cols+(level-1)*2, 21);
     ROWS=COLS;
@@ -342,17 +362,13 @@ function draw(){
   ctx.shadowBlur=0;
 
   // Mini-map (show visited hint — just show solved path glow)
-  // Timer on canvas
-  ctx.font=`bold ${Math.round(CW*.045)}px "Fredoka One",cursive`;
-  ctx.fillStyle='rgba(0,229,255,.5)'; ctx.textAlign='center'; ctx.textBaseline='top';
-  ctx.fillText(`⏱ ${Math.floor(elapsed)}s`,CW/2,4);
-  ctx.textAlign='left'; ctx.textBaseline='alphabetic';
 
   if(gamePaused){
     ctx.fillStyle='rgba(10,5,30,.72)'; ctx.fillRect(0,0,CW,CH);
     ctx.font=`bold ${CW*.12}px "Fredoka One",cursive`;
     ctx.fillStyle='#FFD700'; ctx.textAlign='center'; ctx.textBaseline='middle';
-    ctx.fillText('⏸',CW/2,CH/2);
+    ctx.fillText('⏸',CW/2,CH/2-20); ctx.font=`${CW*.05}px "Fredoka One",cursive`; ctx.fillStyle='#C8B8FF'; ctx.fillText('Tap to keep going',CW/2,CH/2+44);
+    ctx.textAlign='left'; ctx.textBaseline='alphabetic';
   }
 }
 
@@ -379,51 +395,54 @@ function sfxStar(){beep(660,.06,'square',.1);setTimeout(()=>beep(880,.06,'square
 function sfxWin(){[440,550,660,770,880].forEach((f,i)=>setTimeout(()=>beep(f,.1,'square',.12),i*80));}
 
 // ── INPUT ─────────────────────────────────────────────────────
+const KEYDIR={ArrowUp:N,ArrowDown:S,ArrowLeft:W,ArrowRight:E,w:N,s:S,a:W,d:E};
+function clearKeys(){ for(const k in keys) keys[k]=false; }
+// one step straight away, then a steady walk while the key or button stays down
+function press(k){ keys[k]=true; tryMove(KEYDIR[k]); lastMove=performance.now()+110; }
 document.addEventListener('keydown',e=>{
-  keys[e.key]=true;
-  const first={ArrowUp:N,ArrowDown:S,ArrowLeft:W,ArrowRight:E,w:N,s:S,a:W,d:E};
-  if(first[e.key]){e.preventDefault();tryMove(first[e.key]);lastMove=performance.now();}
-  if(e.key==='p'||e.key==='Escape')togglePause();
+  if(KEYDIR[e.key]){e.preventDefault();if(!e.repeat)press(e.key);}
+  if(!e.repeat&&(e.key==='p'||e.key==='Escape'))togglePause();
 });
 document.addEventListener('keyup',e=>keys[e.key]=false);
-
-// D-pad
-[[['du','ArrowUp',N],['dd','ArrowDown',S],['dl','ArrowLeft',W],['dr','ArrowRight',E]]].flat().forEach(([id,key,dir])=>{
+window.addEventListener('blur',clearKeys);
+[['du','ArrowUp'],['dd','ArrowDown'],['dl','ArrowLeft'],['dr','ArrowRight']].forEach(([id,key])=>{
   const btn=document.getElementById(id);
-  let iv=null;
-  const start=e=>{
-    e.preventDefault();keys[key]=true;
-    tryMove(dir);lastMove=performance.now();
-    iv=setInterval(()=>{if(gameRunning&&!gamePaused){tryMove(dir);lastMove=performance.now();}},MOVE_DELAY);
-    try{if(actx&&actx.state==='suspended')actx.resume();}catch(e2){}
-  };
-  const stop=e=>{e.preventDefault();keys[key]=false;clearInterval(iv);iv=null;};
-  btn.addEventListener('touchstart',start,{passive:false});
-  btn.addEventListener('touchend',stop,{passive:false});
-  btn.addEventListener('touchcancel',stop,{passive:false});
-  btn.addEventListener('mousedown',start);
-  btn.addEventListener('mouseup',stop);
-  btn.addEventListener('mouseleave',stop);
+  btn.addEventListener('pointerdown',e=>{e.preventDefault();press(key);});
+  ['pointerup','pointercancel','pointerleave'].forEach(t=>btn.addEventListener(t,()=>keys[key]=false));
+  btn.addEventListener('contextmenu',e=>e.preventDefault());
 });
-
-// Swipe on canvas
+// drag a finger anywhere on the board: every short stroke is one step
+const stage=document.querySelector('.sh-stage');
 let swp=null;
-canvas.addEventListener('touchstart',e=>{e.preventDefault();swp=e.touches[0];},{passive:false});
-canvas.addEventListener('touchend',e=>{
-  e.preventDefault();if(!swp)return;
-  const dx=e.changedTouches[0].clientX-swp.clientX,dy=e.changedTouches[0].clientY-swp.clientY;
-  if(Math.max(Math.abs(dx),Math.abs(dy))<24){swp=null;return;}
-  if(Math.abs(dx)>Math.abs(dy)){tryMove(dx>0?E:W);}else{tryMove(dy>0?S:N);}
-  swp=null;
-},{passive:false});
+stage.addEventListener('pointerdown',e=>{
+  if(gamePaused){togglePause();return;}
+  swp={id:e.pointerId,x:e.clientX,y:e.clientY};try{stage.setPointerCapture(e.pointerId)}catch(_){}
+});
+stage.addEventListener('pointermove',e=>{
+  if(!swp||swp.id!==e.pointerId)return;
+  const dx=e.clientX-swp.x,dy=e.clientY-swp.y;
+  if(Math.max(Math.abs(dx),Math.abs(dy))<26)return;
+  tryMove(Math.abs(dx)>Math.abs(dy)?(dx>0?E:W):(dy>0?S:N));
+  swp.x=e.clientX;swp.y=e.clientY;
+});
+['pointerup','pointercancel'].forEach(t=>stage.addEventListener(t,()=>swp=null));
 
 function spawnPtcl(e,cx,cy){
   const el=document.createElement('div');el.className='particle';el.textContent=e;
-  const r=canvas.getBoundingClientRect();
-  el.style.left=(r.left+cx)+'px';el.style.top=(r.top+cy)+'px';
+  const q=shell.screenPos(cx,cy);
+  el.style.left=q.x+'px';el.style.top=q.y+'px';
   document.body.appendChild(el);setTimeout(()=>el.remove(),800);
 }
-draw();
+// a maze behind the start screen
+COLS=ROWS=9; CELL_SIZE=Math.floor(CW/COLS); score=0; level=1; elapsed=0;
+highScore=parseInt(localStorage.getItem('mazeHS')||'0');
+maze=generateMaze(COLS,ROWS); player={x:0,y:0,px:0,py:0,animT:1}; placeStars(); updateHUD();
+shell=ArcadeShell.init({
+  overlay:'#overlay', pauseBtn:'#pb', canvas, size:[CW,CH], draw,
+  running:()=>gameRunning, paused:()=>gamePaused, pause:togglePause,
+  pad:{up:'ArrowUp',down:'ArrowDown',left:'ArrowLeft',right:'ArrowRight',y:openMenu}
+});
+window.__g={get s(){return{running:gameRunning,paused:gamePaused,score,level,elapsed,x:player.x,y:player.y,cols:COLS}},maze:()=>maze};
 </script>
 </body>
 </html>
