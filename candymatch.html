@@ -109,8 +109,9 @@ function tapCell(r,c){
     if(!findAndClear()){// Swap back if no match
       [grid[r][c],grid[sr][sc]]=[grid[sr][sc],grid[r][c]];
       document.getElementById('msg').textContent='No match there! Try again 🍬';
+      locked=false;
     }
-    locked=false;render();
+    render();
   },200);
 }
 
@@ -147,7 +148,7 @@ function findAndClear(){
     }
     render();
     // Chain check
-    setTimeout(()=>{if(findAndClear())render();},300);
+    setTimeout(()=>{if(findAndClear())render();else locked=false;},300);
   },350);
   return true;
 }

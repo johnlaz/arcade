@@ -191,7 +191,7 @@ function update(dt){
   if(ball.x+BALL_R>CW){ball.x=CW-BALL_R;ball.vx=-Math.abs(ball.vx);sfxBounce();}
 
   // Player paddle (bottom)
-  if(ball.vy>0&&ball.y+BALL_R>=player.y&&ball.y+BALL_R<=player.y+PAD_H+4
+  if(ball.vy>0&&ball.y+BALL_R>=player.y&&ball.y+BALL_R-ball.vy*sc<=player.y+PAD_H+4
       &&ball.x>=player.x-PAD_W/2&&ball.x<=player.x+PAD_W/2){
     const hit=(ball.x-(player.x-PAD_W/2))/PAD_W-.5;
     const spd=Math.hypot(ball.vx,ball.vy);
@@ -203,7 +203,7 @@ function update(dt){
   }
 
   // CPU/P2 paddle (top)
-  if(ball.vy<0&&ball.y-BALL_R<=cpu.y+PAD_H&&ball.y-BALL_R>=cpu.y-4
+  if(ball.vy<0&&ball.y-BALL_R<=cpu.y+PAD_H&&ball.y-BALL_R-ball.vy*sc>=cpu.y-4
       &&ball.x>=cpu.x-PAD_W/2&&ball.x<=cpu.x+PAD_W/2){
     const hit=(ball.x-(cpu.x-PAD_W/2))/PAD_W-.5;
     const spd=Math.hypot(ball.vx,ball.vy);

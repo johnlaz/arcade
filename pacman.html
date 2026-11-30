@@ -392,8 +392,12 @@ function stepPac(dt){
     }
 
     // Attempt move in current direction
-    const nc = pac.col + pac.dir.x;
+    let nc = pac.col + pac.dir.x;
     const nr = pac.row + pac.dir.y;
+    // side tunnel: leaving one edge comes in on the other
+    if((nc<0||nc>=COLS) && passable((nc+COLS)%COLS, nr)){
+      nc=(nc+COLS)%COLS; pac.fromCol=nc-pac.dir.x;
+    }
     if((pac.dir.x!==0||pac.dir.y!==0) && passable(nc, nr)){
       pac.col = nc; pac.row = nr;
       eatTile(pac.col, pac.row);

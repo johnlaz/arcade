@@ -147,8 +147,9 @@ function startGame() {
   loop();
 }
 
+let lostAt = 0;
 function jump() {
-  if (!running) { startGame(); return; }
+  if (!running) { if (Date.now() - lostAt > 900) startGame(); return; }
   if (D.onGround) {
     D.vy = H * -0.022;
     D.onGround = false;
@@ -259,6 +260,7 @@ function loseLife() {
     running = false;
     cancelAnimationFrame(raf);
     if (score > hiScore) { hiScore = score; localStorage.setItem('dino_hi', hiScore); }
+    lostAt = Date.now();
     setTimeout(showGameOver, 300);
   }
 }

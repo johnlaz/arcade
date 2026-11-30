@@ -131,7 +131,7 @@ function showNextNote(){
   // Light up the key
   document.querySelectorAll('.key').forEach(k=>k.classList.remove('playing'));
   const keyEl=document.getElementById('key'+currentNote);
-  if(keyEl){keyEl.classList.add('playing');setTimeout(()=>keyEl.classList.remove('playing'),400);}
+  if(keyEl)keyEl.classList.add('playing');
   document.getElementById('noteDisplay').textContent=KEY_EMOJIS[KEY_NOTES.indexOf(currentNote)];
   document.getElementById('msg').textContent=`Tap the glowing key! (${currentNote})`;
 }

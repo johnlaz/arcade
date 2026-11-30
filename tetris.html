@@ -997,7 +997,8 @@ function setupDpadBtn(id, action) {
   };
 
   btn.addEventListener('touchstart', start, {passive:false});
-  btn.addEventListener('touchend', stop, {passive:false});
+  btn.addEventListener('touchend',stop,{passive:false});
+  btn.addEventListener('touchcancel',stop,{passive:false});
   btn.addEventListener('mousedown', start);
   btn.addEventListener('mouseup', stop);
   btn.addEventListener('mouseleave', stop);

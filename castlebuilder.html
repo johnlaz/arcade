@@ -53,6 +53,7 @@ function startGame(){
 }
 
 function newMoving(){
+  moving.reached=false;
   const lastW=blocks[blocks.length-1].w;
   moving.w=lastW;moving.dir=Math.random()>.5?1:-1;moving.x=moving.dir>0?-lastW:W;
   moving.speed=Math.min(3+floor*.15,8);
@@ -64,6 +65,7 @@ function drop(){
   const last=blocks[blocks.length-1];
   const overlap={x:Math.max(moving.x,last.x),r:Math.min(moving.x+moving.w,last.x+last.w)};
   const ow=overlap.r-overlap.x;
+  if(!moving.reached){ if(ow>0) moving.reached=true; else if((moving.dir>0)===(moving.x<last.x)) return; }
   if(ow<=0){endGame();return;}
   // Place block
   const newY=last.y-BLOCK_H;

@@ -11,7 +11,7 @@ body{overflow:hidden;height:100dvh;width:100vw;user-select:none;
 .back-btn{background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.2);border-radius:50%;width:40px;height:40px;color:#fff;font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none}
 .hud-title{font-family:'Fredoka One',cursive;font-size:1rem;color:#fff}
 .hud-score{font-family:'Fredoka One',cursive;font-size:1rem;color:#FFD700}
-#canvas{position:fixed;top:52px;left:0;width:100%;height:calc(100dvh - 52px);display:block}
+#canvas{position:fixed;top:52px;left:0;width:100%;height:calc(100dvh - 52px);display:block;touch-action:none}
 #overlay{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(0,30,60,.88);backdrop-filter:blur(14px)}
 .ov-ico{font-size:5rem;animation:swim 2s ease-in-out infinite alternate}
 @keyframes swim{from{transform:translateX(-20px)}to{transform:translateX(20px)}}
@@ -104,11 +104,11 @@ function loop(){
   // Sharks
   for(let i=sharks.length-1;i>=0;i--){
     const s=sharks[i];s.x+=s.speed;
-    ctx.save();if(!s.flip){ctx.scale(-1,1);ctx.translate(-W,0);}
-    ctx.font=`${s.size*2.4}px serif`;ctx.fillText('🦈',s.flip?W-s.x:s.x,s.y);
+    ctx.save();ctx.translate(s.x,s.y);if(!s.flip)ctx.scale(-1,1);
+    ctx.font=`${s.size*2.4}px serif`;ctx.fillText('🦈',0,0);
     ctx.restore();
     const dx=s.x-fish.x,dy=s.y-fish.y;
-    if(dx*dx+dy*dy<(s.size+fish.size)*(s.size+fish.size)*3.5){
+    if(dx*dx+dy*dy<(s.size+fish.size)*(s.size+fish.size)*1.2){
       sharks.splice(i,1);lives--;document.getElementById('lives').textContent=lives;
       if(navigator.vibrate)navigator.vibrate([60,30,60]);if(lives<=0){endGame();return;}
       continue;

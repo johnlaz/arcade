@@ -310,24 +310,26 @@ function update(dt) {
       checkRow();
     }
   } else {
-    // Ride log when on water
     const lane = lanes[frog.row];
-    if (lane && lane.type === 'water') {
-      const log = onLog();
-      if (log) {
+    if (!lane) return;
+    // Ride log when on water
+    if (lane.type === 'water') {
+      if (onLog()) {
         frog.col = ((frog.col + lane.dir * lane.speed * scale) % COLS + COLS) % COLS;
-      }
+      } else { sfxSplat(); loseLife(); }
+    } else if (lane.type === 'road' && invincible <= 0 && hitCar()) {
+      sfxSplat(); loseLife();
     }
   }
 }
 
 // ── ROW CHECK ─────────────────────────────────────────────────────
 function checkRow() {
-  if (invincible > 0) return;
   const lane = lanes[frog.row];
   if (!lane) { loseLife(); return; }
 
-  if (lane.type === 'road' && hitCar()) { sfxSplat(); loseLife(); return; }
+  // the short safety window after a splat covers traffic only
+  if (lane.type === 'road' && invincible <= 0 && hitCar()) { sfxSplat(); loseLife(); return; }
 
   if (lane.type === 'water') {
     if (!onLog()) { sfxSplat(); loseLife(); return; }
@@ -349,10 +351,7 @@ function checkRow() {
     } else {
       sfxSplat(); loseLife();
     }
-    return;
   }
-  // Re-check road after arriving (frog could land mid-car)
-  if (lane.type === 'road' && hitCar()) { sfxSplat(); loseLife(); }
 }
 
 // ── COLLISION HELPERS ─────────────────────────────────────────────
@@ -360,10 +359,10 @@ function hitCar() {
   const lane = lanes[frog.row];
   if (!lane || !lane.objs) return false;
   const fc = ((frog.col % COLS) + COLS) % COLS;
+  // car and frog are both drawn centred half a tile in; hit only when they visibly overlap
   return lane.objs.some(o => {
-    const l = o.x, r = (o.x + o.w) % COLS;
-    if (l < r) return fc > l - 0.3 && fc < r - 0.1;
-    return fc > l - 0.3 || fc < r - 0.1;  // wraps around
+    const d = Math.abs(fc - o.x);
+    return Math.min(d, COLS - d) < 0.6;
   });
 }
 
@@ -371,10 +370,10 @@ function onLog() {
   const lane = lanes[frog.row];
   if (!lane || !lane.objs) return null;
   const fc = ((frog.col % COLS) + COLS) % COLS;
+  // safe while the middle of the frog is over the log, with a little grace at both ends
   return lane.objs.find(o => {
-    const l = o.x, r = (o.x + o.w) % COLS;
-    if (l < r) return fc >= l - 0.1 && fc <= r + 0.1;
-    return fc >= l - 0.1 || fc <= r + 0.1;
+    const along = ((fc + 0.5 - o.x + 0.25) % COLS + COLS) % COLS;
+    return along <= o.w + 0.5;
   });
 }
 

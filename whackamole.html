@@ -105,7 +105,7 @@ const MOLES=['🐭','🐹','🦔','🐿️','🦫'];
 const BADS=['💀','👿','🤡'];
 let holes=[], score, highScore, misses, timeLeft;
 let gameRunning=false, raf, lastTs=0;
-let moleTimers=[];
+let moleTimers=[], spawnTimer=null;
 
 // Build grid
 const grid=document.getElementById('grid');
@@ -132,7 +132,7 @@ function startGame(){
   lastTs=performance.now();
   if(raf)cancelAnimationFrame(raf);
   raf=requestAnimationFrame(loop);
-  scheduleMoles();
+  clearTimeout(spawnTimer);scheduleMoles();
 }
 
 function scheduleMoles(){
@@ -141,13 +141,13 @@ function scheduleMoles(){
   if(available.length>0){
     const h=available[Math.floor(Math.random()*available.length)];
     const bad=Math.random()<0.2;
-    h.bad=bad;
+    h.bad=bad; h.whacked=false;
     h.moleEl.textContent=bad?BADS[Math.floor(Math.random()*BADS.length)]:MOLES[Math.floor(Math.random()*MOLES.length)];
     h.up=true; h.moleEl.className='mole up';
     h.timer=setTimeout(()=>hideHole(h),800+Math.random()*700);
   }
   const next=300+Math.random()*400;
-  setTimeout(scheduleMoles,next);
+  spawnTimer=setTimeout(scheduleMoles,next);
 }
 
 function hideHole(h){
@@ -174,7 +174,7 @@ function whack(i){
   }
   updateHUD();
   h.up=false;h.whacked=true;
-  setTimeout(()=>{h.moleEl.className='mole';h.whacked=false;},300);
+  setTimeout(()=>{if(!h.up){h.moleEl.className='mole';h.whacked=false;}},300);
   try{if(actx&&actx.state==='suspended')actx.resume()}catch(e){}
 }
 

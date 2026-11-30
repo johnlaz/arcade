@@ -32,6 +32,12 @@ body{background:linear-gradient(160deg,#2d0a1e,#1a0a0e);overflow:hidden;height:1
 .ov-sub{font-size:.9rem;color:rgba(255,255,255,.7);text-align:center;font-family:'Nunito',sans-serif;font-weight:700}
 .play-btn{background:linear-gradient(135deg,#FF6B9D,#C77DFF);border:none;border-radius:22px;padding:13px 34px;font-size:1.1rem;color:#fff;cursor:pointer;touch-action:manipulation;box-shadow:0 5px 18px rgba(255,107,157,.4)}
 .play-btn:active{transform:scale(.94)}
+@media (orientation:landscape){
+  #stage{flex-direction:row;align-items:stretch}
+  .cupcake-display{max-width:none;min-width:0}
+  .palette-section{flex:0 0 min(48%,460px);max-width:none;max-height:100%;overflow-y:auto;justify-content:safe center}
+  .topping-btn{width:clamp(38px,10vh,58px);height:clamp(38px,10vh,58px)}
+}
 </style></head><body>
 <div id="hud">
   <a href="index.html" class="back-btn">🏠</a>

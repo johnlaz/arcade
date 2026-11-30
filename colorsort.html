@@ -48,9 +48,10 @@ body{background:linear-gradient(160deg,#1a0a2e,#0a1a3e);overflow:hidden;height:1
 <script>
 const COLORS=['#FF6B9D','#00E5FF','#69FF47','#FFD700','#C77DFF','#FF9500'];
 const TUBE_CAP=4;
-let tubes=[],selected=null,level=1;
+let tubes=[],selected=null,level=1,busy=false;
 
 function startLevel(lv){
+  busy=false;
   document.getElementById('overlay').style.display='none';
   level=lv;document.getElementById('levelNum').textContent=lv;
   document.getElementById('levelBadge').textContent='Level '+lv;
@@ -88,13 +89,14 @@ function render(){
     el.addEventListener('pointerdown',e=>{e.preventDefault();tapTube(i);});
     row.appendChild(el);
   });
-  if(isComplete){setTimeout(()=>{
+  if(isComplete&&!busy){busy=true;setTimeout(()=>{
     document.getElementById('msg').textContent='🎉 Level '+level+' complete!';
     setTimeout(()=>startLevel(level+1),1500);
   },300);}
 }
 
 function tapTube(i){
+  if(busy)return;
   if(selected===null){
     if(tubes[i].length===0)return;
     selected=i;document.getElementById('msg').textContent='Now tap where to pour!';

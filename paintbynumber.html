@@ -128,12 +128,12 @@ function setupCanvas(){
   canvas.style.width=canvas.style.height=sz+'px';
   ctx=canvas.getContext('2d');
   W=H=sz;
-  canvas.addEventListener('pointerdown',e=>{
+  canvas.onpointerdown=e=>{
     e.preventDefault();
     const r=canvas.getBoundingClientRect();
     const x=e.clientX-r.left,y=e.clientY-r.top;
     tapCanvas(x,y);
-  });
+  };
 }
 
 function buildPalette(){

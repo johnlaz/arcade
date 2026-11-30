@@ -109,7 +109,7 @@
   <div class="ocard">
     <span class="oem" id="oem">🍦</span>
     <div class="otitle" id="otitle">Scoop Rush!</div>
-    <div class="osub">Slide your finger on the left rail to move the waiter 🧑‍🍳 up and down the counter! Serve each customer their ice cream order before the timer runs out! Combos = bonus points!</div>
+    <div class="osub" id="osub">Slide your finger on the left rail to move the waiter 🧑‍🍳 up and down the counter! Serve each customer their ice cream order before the timer runs out! Combos = bonus points!</div>
     <div class="oscr" id="oscr"></div>
     <div class="diff-row">
       <button class="diff-btn active" id="d1" onclick="setDiff(1)">🌱 Easy</button>
@@ -362,7 +362,7 @@ function draw(){
     // Customer figure
     ctx.font=`${CW*0.09}px serif`;ctx.textAlign='center';ctx.textBaseline='middle';
     const chars=['👧','👦','👴','👵','🧑','🧒'];
-    ctx.fillText(chars[c.seatIdx%chars.length],0,0);
+    ctx.fillStyle='#000';ctx.fillText(chars[c.seatIdx%chars.length],0,0);
 
     // Speech bubble with order
     ctx.fillStyle='rgba(255,255,255,.92)';
@@ -390,7 +390,7 @@ function draw(){
   ctx.save();
   ctx.shadowColor='#FF6B9D'; ctx.shadowBlur=14;
   ctx.font=`${CW*0.11}px serif`; ctx.textAlign='center'; ctx.textBaseline='middle';
-  ctx.fillText('🧑‍🍳', barW/2, waiterY);
+  ctx.fillStyle='#000';ctx.fillText('🧑‍🍳', barW/2, waiterY);
   ctx.restore();
 
   // Waiter holding current order (if close to a customer, show their order)

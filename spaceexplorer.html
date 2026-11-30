@@ -13,11 +13,11 @@ body{background:radial-gradient(ellipse at center,#0a0a2e 0%,#000010 100%);overf
 /* Map view */
 #mapView{width:100%;flex:1;position:relative;display:flex;align-items:center;justify-content:center}
 .planet{position:absolute;cursor:pointer;touch-action:manipulation;display:flex;flex-direction:column;align-items:center;gap:4px;animation:orbit var(--period,10s) linear infinite}
-@keyframes orbit{from{transform:rotate(var(--start,0deg)) translateX(var(--r,80px)) rotate(calc(-1*var(--start,0deg)))}to{transform:rotate(calc(var(--start,0deg)+360deg)) translateX(var(--r,80px)) rotate(calc(-360deg - var(--start,0deg)))}}
-.planet-ico{font-size:clamp(2rem,8vw,3rem);filter:drop-shadow(0 0 10px currentColor)}
+@keyframes orbit{from{transform:rotate(var(--start,0deg)) translateX(var(--r,80px)) rotate(calc(-1*var(--start,0deg)))}to{transform:rotate(calc(var(--start,0deg) + 360deg)) translateX(var(--r,80px)) rotate(calc(-360deg - var(--start,0deg)))}}
+.planet-ico{font-size:clamp(1.3rem,6.5vmin,3rem);filter:drop-shadow(0 0 10px currentColor)}
 .planet-name{font-size:.6rem;color:rgba(255,255,255,.7);white-space:nowrap}
 /* Planet detail view */
-#detailView{position:fixed;inset:0;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:flex-start;padding:60px 16px 16px;background:rgba(0,0,0,.92);backdrop-filter:blur(16px)}
+#detailView{position:fixed;inset:0;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:flex-start;overflow-y:auto;padding:60px 16px 16px;background:rgba(0,0,0,.92);backdrop-filter:blur(16px)}
 .detail-planet{font-size:clamp(4rem,18vw,7rem);text-align:center;filter:drop-shadow(0 0 20px #C77DFF);animation:glow 2s ease-in-out infinite alternate}
 @keyframes glow{from{filter:drop-shadow(0 0 10px #C77DFF)}to{filter:drop-shadow(0 0 30px #FF6B9D)}}
 .detail-name{font-size:1.5rem;color:#FFD700;text-align:center}
@@ -59,7 +59,7 @@ body{background:radial-gradient(ellipse at center,#0a0a2e 0%,#000010 100%);overf
 <div id="overlay">
   <div class="ov-ico">🚀</div>
   <div class="ov-title">Space Explorer!</div>
-  <div class="ov-sub">Tap planets to visit them!<br>Learn cool facts and play mini-games!<br>Explore all 8 planets!</div>
+  <div class="ov-sub">Tap planets to visit them!<br>Learn cool facts and play mini-games!<br>Visit the Sun, Moon and planets!</div>
   <button class="play-btn" onclick="startGame()">Blast Off! 🌟</button>
 </div>
 <script>
@@ -85,14 +85,15 @@ function startGame(){
 function buildMap(){
   const map=document.getElementById('mapView');map.innerHTML='';
   // Sun in center
-  const sun=document.createElement('div');sun.style.cssText='position:absolute;font-size:clamp(3rem,12vw,5rem);filter:drop-shadow(0 0 20px #FFD700);animation:glow2 2s ease-in-out infinite alternate;cursor:default';
+  const sun=document.createElement('div');sun.style.cssText='position:absolute;font-size:clamp(2.2rem,11vmin,5rem);filter:drop-shadow(0 0 20px #FFD700);animation:glow2 2s ease-in-out infinite alternate;cursor:default';
   sun.textContent='☀️';
   sun.addEventListener('pointerdown',()=>openPlanet(PLANETS[0]));
   map.appendChild(sun);
   // Planets in orbits
   const orbitPlanets=PLANETS.slice(1);
   orbitPlanets.forEach((p,i)=>{
-    const radius=Math.min(map.offsetWidth,map.offsetHeight)*(0.2+i*.08);
+    const reach=Math.max(110,Math.min(map.offsetWidth,map.offsetHeight)/2-34);
+    const radius=reach*(0.4+0.6*i/Math.max(1,orbitPlanets.length-1));
     const el=document.createElement('div');el.className='planet';
     el.style.setProperty('--r',radius+'px');
     el.style.setProperty('--period',(8+i*3)+'s');
@@ -107,7 +108,10 @@ function buildMap(){
   });
 }
 
+let openedAt=0;
 function openPlanet(p){
+  openedAt=Date.now();
+  document.getElementById('detailView').scrollTop=0;
   document.getElementById('detailView').style.display='flex';
   document.getElementById('detailPlanet').textContent=p.emoji;
   document.getElementById('detailName').textContent=p.name;
@@ -137,5 +141,6 @@ function openPlanet(p){
   });
 }
 
-function closeDetail(){document.getElementById('detailView').style.display='none';}
+function closeDetail(){if(Date.now()-openedAt<450)return;document.getElementById('detailView').style.display='none';}
+window.addEventListener('resize',()=>{if(document.querySelector('.planet'))buildMap();});
 </script></body></html>

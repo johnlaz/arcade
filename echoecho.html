@@ -26,6 +26,11 @@ body{background:linear-gradient(160deg,#0a0a2e,#1a002e);overflow:hidden;height:1
 .ov-score{font-size:1.2rem;color:#FFD700}
 .play-btn{background:linear-gradient(135deg,#C77DFF,#FF6B9D);border:none;border-radius:22px;padding:13px 34px;font-size:1.1rem;color:#fff;cursor:pointer;touch-action:manipulation;box-shadow:0 5px 18px rgba(199,125,255,.4)}
 .play-btn:active{transform:scale(.94)}
+@media (orientation:landscape) and (max-height:600px){
+  #stage{padding:6px 16px}
+  .buttons{grid-template-columns:repeat(4,1fr);max-width:min(640px,100%)}
+  .echo-btn{max-height:40vh;width:100%}
+}
 </style></head><body>
 <div id="hud">
   <a href="index.html" class="back-btn">🏠</a>
@@ -103,7 +108,7 @@ function addAndPlay(){
       const pip=document.getElementById('seqDisplay').children[i];
       if(pip){pip.classList.add('lit');pip.style.color=BTNS[idx].color;setTimeout(()=>pip.classList.remove('lit'),400);}
       playTone(BTNS[idx].freq,350);
-      if(i===sequence.length-1)setTimeout(()=>{locked=false;document.getElementById('msg').textContent='Your turn! Repeat the pattern! 🎤';},600);
+      if(i===sequence.length-1)setTimeout(()=>{[...document.getElementById('seqDisplay').children].forEach(p=>{p.style.background='rgba(255,255,255,.14)';p.style.color='#fff';});locked=false;document.getElementById('msg').textContent='Your turn! Repeat the pattern! 🎤';},600);
     },delay);
     delay+=650;
   });
@@ -132,6 +137,8 @@ function tapBtn(idx){
     },800);
     return;
   }
+  const done=document.getElementById('seqDisplay').children[pos];
+  if(done){done.style.background=BTNS[idx].color+'88';done.style.color=BTNS[idx].color;}
   if(playerSeq.length===sequence.length){
     // Correct!
     locked=true;round=sequence.length+1;

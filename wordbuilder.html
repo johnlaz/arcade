@@ -36,6 +36,14 @@ body{background:linear-gradient(160deg,#0a1a3e,#1a0a2e);overflow:hidden;height:1
 .ov-sub{font-size:.9rem;color:rgba(255,255,255,.7);text-align:center;font-family:'Nunito',sans-serif;font-weight:700}
 .play-btn{background:linear-gradient(135deg,#00E5FF,#0066cc);border:none;border-radius:22px;padding:13px 34px;font-size:1.1rem;color:#fff;cursor:pointer;touch-action:manipulation;box-shadow:0 5px 18px rgba(0,229,255,.4)}
 .play-btn:active{transform:scale(.94)}
+@media (orientation:landscape) and (max-height:600px){
+  #stage{gap:1.6vh;padding:1.6vh 12px;min-height:0}
+  .word-pic{font-size:19vh;line-height:1.1}
+  .word-hint{font-size:4.4vh}
+  .slot{width:13vh;height:14vh;font-size:8vh}
+  .letters{max-width:none}
+  .letter-btn{width:15vh;height:15vh;font-size:8vh}
+}
 </style></head><body>
 <div id="hud">
   <a href="index.html" class="back-btn">🏠</a>

@@ -104,8 +104,9 @@ function startGame() {
   loop();
 }
 
+let lostAt = 0;
 function jump() {
-  if (!running) { startGame(); return; }
+  if (!running) { if (Date.now() - lostAt > 900) startGame(); return; }
   // Double-jump allowed on easy, single on harder
   const maxJumps = diff === 1 ? 2 : 1;
   if (!U.onGround && U.jumpCount >= maxJumps) return;
@@ -226,6 +227,7 @@ function loseLife() {
     running = false;
     cancelAnimationFrame(raf);
     if (score > hiScore) { hiScore = score; localStorage.setItem('uni_hi', hiScore); }
+    lostAt = Date.now();
     setTimeout(showGameOver, 300);
   }
 }

@@ -223,8 +223,9 @@ function togglePause(){
 }
 
 // ── MOVE ─────────────────────────────────────────────────────
+let finishing=false;
 function tryMove(dir){
-  if(!gameRunning||gamePaused) return;
+  if(!gameRunning||gamePaused||finishing) return;
   if(!(maze[player.y][player.x]&dir)) return; // wall blocks
   const nx=player.x+DX[dir], ny=player.y+DY[dir];
   if(nx<0||nx>=COLS||ny<0||ny>=ROWS) return;
@@ -246,6 +247,7 @@ function checkStars(){
 }
 
 function levelComplete(){
+  finishing=true;
   const timeBonus = Math.max(0, 500 - elapsed*2);
   score += 200 + timeBonus;
   level++;
@@ -259,6 +261,7 @@ function levelComplete(){
     maze=generateMaze(COLS,ROWS);
     player={x:0,y:0,px:0,py:0,animT:1};
     elapsed=0; placeStars(); updateHUD();
+    finishing=false;
   },600);
 }
 
@@ -397,6 +400,7 @@ document.addEventListener('keyup',e=>keys[e.key]=false);
   const stop=e=>{e.preventDefault();keys[key]=false;clearInterval(iv);iv=null;};
   btn.addEventListener('touchstart',start,{passive:false});
   btn.addEventListener('touchend',stop,{passive:false});
+  btn.addEventListener('touchcancel',stop,{passive:false});
   btn.addEventListener('mousedown',start);
   btn.addEventListener('mouseup',stop);
   btn.addEventListener('mouseleave',stop);
@@ -408,6 +412,7 @@ canvas.addEventListener('touchstart',e=>{e.preventDefault();swp=e.touches[0];},{
 canvas.addEventListener('touchend',e=>{
   e.preventDefault();if(!swp)return;
   const dx=e.changedTouches[0].clientX-swp.clientX,dy=e.changedTouches[0].clientY-swp.clientY;
+  if(Math.max(Math.abs(dx),Math.abs(dy))<24){swp=null;return;}
   if(Math.abs(dx)>Math.abs(dy)){tryMove(dx>0?E:W);}else{tryMove(dy>0?S:N);}
   swp=null;
 },{passive:false});

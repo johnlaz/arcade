@@ -128,8 +128,9 @@ function startGame(){
   raf=requestAnimationFrame(loop);
 }
 
+let deadAt=0;
 function flap(){
-  if(!gameRunning){startGame();return;}
+  if(!gameRunning){if(Date.now()-deadAt>900)startGame();return;}
   bird.vy=FLAP_FORCE;bird.flapping=true;
   setTimeout(()=>bird.flapping=false,120);
   sfxFlap();
@@ -195,7 +196,7 @@ function update(dt){
 }
 
 function die(){
-  gameRunning=false;
+  gameRunning=false;deadAt=Date.now();
   if(score>highScore){highScore=score;localStorage.setItem('flutterHS',highScore);}
   sfxDie();
   setTimeout(()=>showOverlay('💥','Bonk!','So close! Try again!','⭐ '+score+' score  💎 '+gemCount+' gems','🔄 Flutter Again!',startGame),500);

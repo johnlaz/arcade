@@ -111,7 +111,7 @@ const ALL_EMOJIS=['🌟','🎉','🦄','🍭','🌈','🎈','💎','🦋','🐳'
   '🏆','🚀','🌺','🎵','🦁','🍦','⚽','🎯','🐙','🦕','🍩','🎪'];
 
 let diff=1, cards=[], flipped=[], matched=0, moves=0, score=0, highScore=0;
-let gameRunning=false, canFlip=true;
+let gameRunning=false, canFlip=true, pairTimer=null, endTimer=null;
 let timerInterval=null, elapsed=0;
 
 const CONFIGS={1:{cols:4,rows:3},2:{cols:4,rows:4},3:{cols:5,rows:4}};
@@ -132,6 +132,7 @@ function startGame(){
 
   moves=0;score=0;matched=0;elapsed=0;canFlip=true;flipped=[];
   if(timerInterval)clearInterval(timerInterval);
+  clearTimeout(pairTimer);clearTimeout(endTimer);canFlip=true;
   timerInterval=setInterval(()=>{elapsed++;document.getElementById('tv').textContent=elapsed},1000);
   gameRunning=true;
   updateHUD();
@@ -162,17 +163,17 @@ function flipCard(i){
     const [a,b]=flipped;
     if(cards[a].emoji===cards[b].emoji){
       // Match!
-      setTimeout(()=>{
+      pairTimer=setTimeout(()=>{
         cards[a].matched=cards[b].matched=true;
         cards[a].el.classList.add('matched');cards[b].el.classList.add('matched');
         matched++;score+=Math.max(10,100-elapsed*2+50);
         sfxMatch();updateHUD();
         spawnPtcl('⭐',cards[a].el);spawnPtcl('✨',cards[b].el);
         flipped=[];canFlip=true;
-        if(matched===cards.length/2)setTimeout(gameOver,400);
+        if(matched===cards.length/2)endTimer=setTimeout(gameOver,400);
       },400);
     } else {
-      setTimeout(()=>{
+      pairTimer=setTimeout(()=>{
         cards[a].flipped=cards[b].flipped=false;
         cards[a].el.classList.remove('flipped');cards[b].el.classList.remove('flipped');
         flipped=[];canFlip=true;sfxMiss();

@@ -119,7 +119,7 @@
   <div class="ocard">
     <span class="oem" id="oem">🦍</span>
     <div class="otitle" id="otitle">Barrel Bash!</div>
-    <div class="osub">Climb ladders ⬆️ and run across platforms! Jump over barrels 🛢️ rolling at you! Reach the 👸 princess at the top!</div>
+    <div class="osub" id="osub">Climb ladders ⬆️ and run across platforms! Jump over barrels 🛢️ rolling at you! Reach the 👸 princess at the top!</div>
     <div class="oscr" id="oscr"></div>
     <div class="diff-row">
       <button class="diff-btn active" id="d1" onclick="setDiff(1)">🌱 Easy</button>
@@ -226,7 +226,7 @@ function makePlatforms(lvl) {
   const lad1 = r2open ? 0.78 - (l%3)*0.10 : 0.18 + (l%3)*0.10;
   const lad2 = r3open ? 0.80 - (l%4)*0.08 : 0.15 + (l%4)*0.08;
 
-  return [
+  const rows = [
     // Row 0: ground — full width so barrel always lands here
     { y:CH*0.90, x1:0, x2:CW, tilt:0, ladderX: CW*(0.15+(l%3)*0.12), dropSide:'right' },
     // Row 1: open on one side, ladder on the OTHER side (hero path)
@@ -240,6 +240,11 @@ function makePlatforms(lvl) {
     // Row 5: goal — narrow top
     { y:CH*0.10, x1:CW*0.3,  x2:CW*0.7,  tilt:0, ladderX:null, dropSide:'right' },
   ];
+  // ladder i joins row i to the row above it. Alternate sides, inside the part every row shares.
+  rows.forEach((p,i)=>{
+    if(p.ladderX) p.ladderX = CW*(i%2 ? 0.32+(l%3)*0.04 : 0.68-(l%3)*0.04);
+  });
+  return rows;
 }
 let platforms = [];
 
@@ -365,28 +370,38 @@ function update(dt, ts){
   if(movingLeft)  { hero.vx=-MOVE_SPD*sc; hero.facingRight=false; }
   if(movingRight) { hero.vx= MOVE_SPD*sc; hero.facingRight=true;  }
 
-  // Ladder detection
-  const onAnyLadder = platforms.find(p =>
-    p.ladderX && Math.abs(hero.x - p.ladderX) < CW*0.055 &&
-    hero.y + hero.h >= p.y - CW*0.18 && hero.y <= p.y + 4
-  );
+  // Ladder detection: ladder i runs from row i up to row i+1
+  const surf=(p,x)=>p.y+(x-p.x1)*p.tilt;
+  const feet=hero.y+hero.h;
+  const ladders=platforms.map((p,i)=>(p.ladderX&&platforms[i+1])?{x:p.ladderX,top:surf(platforms[i+1],p.ladderX),bottom:surf(p,p.ladderX)}:null)
+    .filter(l=>l&&Math.abs(hero.x-l.x)<CW*0.055&&feet>=l.top-6&&feet<=l.bottom+8);
+  const going=ladders.find(l=>(climbUp&&feet>l.top+1)||(climbDown&&feet<l.bottom-1));
+  const lad=going||ladders[0]||null;
 
-  if(onAnyLadder && (climbUp||climbDown)){
+  if(going){
     hero.onLadder=true;
-    hero.vy = climbUp ? -CLIMB_SPD*sc : CLIMB_SPD*sc;
-    hero.x  = onAnyLadder.ladderX;
+    hero.vy = climbUp ? -CLIMB_SPD : CLIMB_SPD;
+    hero.x  = going.x;
+  } else if(lad && hero.onLadder){
+    hero.vy=0;
   } else {
-    if(!onAnyLadder) hero.onLadder=false;
+    hero.onLadder=false;
   }
 
   if(!hero.onLadder) hero.vy += GRAV*sc;
 
   hero.x += hero.vx;
-  hero.y += hero.vy;
+  hero.y += hero.vy*sc;
+
+  // step off at either end of the ladder
+  if(hero.onLadder){
+    if(hero.vy<0 && hero.y+hero.h<=lad.top){ hero.y=lad.top-hero.h; hero.vy=0; hero.onLadder=false; }
+    if(hero.vy>0 && hero.y+hero.h>=lad.bottom){ hero.y=lad.bottom-hero.h; hero.vy=0; hero.onLadder=false; }
+  }
 
   // ── Platform collisions ──────────────────────────────────────
   hero.onGround=false;
-  platforms.forEach(p => {
+  if(!hero.onLadder) platforms.forEach(p => {
     const tiltY = (hero.x - p.x1) * p.tilt;
     const platY = p.y + tiltY;
     if(hero.x+hero.w*0.5>=p.x1 && hero.x-hero.w*0.5<=p.x2 &&
@@ -444,7 +459,8 @@ function update(dt, ts){
       if(b.x - b.r < 0)  { b.x = b.r;    b.vx =  Math.abs(b.vx) * 0.5; }
       if(b.x + b.r > CW) { b.x = CW-b.r; b.vx = -Math.abs(b.vx) * 0.5; }
     }
-    if(b.y > CH + 60){ barrels.splice(i,1); continue; }
+    // barrels leave the screen at the end of the ground floor
+    if(b.y > CH + 60 || (curPlat===platforms[0] && b.x+b.r >= CW-2)){ barrels.splice(i,1); continue; }
 
     // Barrel-hero collision
     if(hero.invincible<=0 && Math.hypot(b.x-hero.x,b.y-(hero.y+hero.h/2))<b.r+hero.w*0.4){
@@ -541,9 +557,9 @@ function draw(){
 
     // Ladder
     if(p.ladderX){
-      const nextP=platforms[i-1];
+      const nextP=platforms[i+1];
       if(nextP){
-        const lx=p.ladderX, ly=nextP.y, lh=p.y-nextP.y;
+        const lx=p.ladderX, ly=nextP.y+(lx-nextP.x1)*nextP.tilt, lh=p.y+(lx-p.x1)*p.tilt-ly;
         ctx.fillStyle='#8B5E3C'; ctx.fillRect(lx-4,ly,4,lh); ctx.fillRect(lx+4,ly,4,lh);
         ctx.fillStyle='#6B4A2A';
         for(let ry=ly+12;ry<ly+lh;ry+=20) ctx.fillRect(lx-4,ry,12,4);
@@ -617,6 +633,7 @@ Object.entries(DMAP).forEach(([id,key])=>{
   const btn=document.getElementById(id);
   btn.addEventListener('touchstart',e=>{e.preventDefault();keys[key]=true;try{if(actx&&actx.state==='suspended')actx.resume();}catch(e2){}},{passive:false});
   btn.addEventListener('touchend',e=>{e.preventDefault();keys[key]=false;},{passive:false});
+  btn.addEventListener('touchcancel',()=>keys[key]=false);
   btn.addEventListener('mousedown',()=>keys[key]=true);
   btn.addEventListener('mouseup',()=>keys[key]=false);
   btn.addEventListener('mouseleave',()=>keys[key]=false);
