@@ -1,154 +1,114 @@
 <!DOCTYPE html><html lang="en"><head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <title>🎹 Piano Stars!</title>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{background:linear-gradient(160deg,#0a0a1e,#1a0050);overflow:hidden;height:100dvh;width:100vw;user-select:none;font-family:'Fredoka One',cursive}
-#hud{position:fixed;top:0;left:0;right:0;height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:rgba(0,0,0,.4);backdrop-filter:blur(10px);z-index:10}
-.back-btn{background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.2);border-radius:50%;width:40px;height:40px;color:#fff;font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none}
-.hud-title{font-size:1rem;color:#fff}
-.hud-score{font-size:.9rem;color:#FFD700}
-#stage{position:fixed;top:52px;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:10px 8px}
-.song-title{font-size:1.1rem;color:#C77DFF;text-align:center}
-.staff{flex:1;width:100%;max-width:360px;background:rgba(255,255,255,.04);border-radius:16px;border:1.5px solid rgba(255,255,255,.1);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
-.staff-lines{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-evenly;padding:10px 0}
-.staff-line{width:100%;height:1px;background:rgba(255,255,255,.08)}
-.note-display{font-size:clamp(2.5rem,10vw,4rem);text-align:center;animation:notePop .3s ease-out}
-@keyframes notePop{from{transform:scale(.7)}to{transform:scale(1)}}
-.piano{width:100%;max-width:360px;background:rgba(0,0,0,.4);border-radius:16px;padding:10px;border:1.5px solid rgba(255,255,255,.1)}
-.keys{display:flex;gap:5px;justify-content:center}
-.key{flex:1;height:clamp(70px,18vw,90px);border-radius:10px;cursor:pointer;touch-action:manipulation;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;font-size:clamp(.65rem,2vw,.85rem);transition:filter .1s,transform .1s;border:2px solid rgba(255,255,255,.2);box-shadow:0 4px 12px rgba(0,0,0,.4);user-select:none}
-.key:active,.key.playing{filter:brightness(1.6);transform:scale(.93)}
-.msg{font-size:1rem;color:#69FF47;min-height:1.5rem;text-align:center}
-#overlay{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(5,0,20,.92);backdrop-filter:blur(14px)}
-.ov-ico{font-size:4.5rem;animation:pulse 1s ease-in-out infinite alternate}
-@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.1)}}
-.ov-title{font-size:2rem;color:#FFD700;text-align:center}
-.ov-sub{font-size:.9rem;color:rgba(255,255,255,.7);text-align:center;font-family:'Nunito',sans-serif;font-weight:700}
-.ov-score{font-size:1.1rem;color:#C77DFF}
-.play-btn{background:linear-gradient(135deg,#FFD700,#FF9500);border:none;border-radius:22px;padding:13px 34px;font-size:1.1rem;color:#fff;cursor:pointer;touch-action:manipulation;box-shadow:0 5px 18px rgba(255,215,0,.4)}
-.play-btn:active{transform:scale(.94)}
-.song-select{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.song-btn{background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.15);border-radius:12px;padding:8px 14px;color:#fff;cursor:pointer;font-family:'Fredoka One',cursive;font-size:.85rem;touch-action:manipulation}
-.song-btn:active{background:rgba(255,255,255,.2)}
-</style></head><body>
-<div id="hud">
-  <a href="index.html" class="back-btn">🏠</a>
-  <div class="hud-title">🎹 Piano Stars!</div>
-  <div class="hud-score">⭐ <span id="score">0</span></div>
+body{background:#1a0a2e;color:#fff;font-family:'Fredoka One',system-ui,sans-serif}
+.sh-hud .pill{background:rgba(255,255,255,.09);border:2px solid rgba(255,255,255,.17);text-align:center}
+.sh-hud .lbl{color:#d9ccff;text-transform:uppercase}.sh-hud .val{color:#ffd700}
+#overlay{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:rgba(10,5,30,.72)}
+#overlay.hidden{display:none}
+button{font-family:inherit;color:inherit;padding:0}
+.wrap{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;gap:8px}
+.song-title{font-size:18px;color:#d7a6ff;text-align:center;line-height:1.2}
+.bar{width:min(520px,96%);height:10px;border-radius:5px;background:rgba(255,255,255,.12);overflow:hidden;flex:none}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#FFD700,#FF9500);transition:width .2s}
+.staff{flex:1 1 0;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
+.note{font-size:min(15vh,22vw);animation:notePop .3s ease-out;line-height:1.1}
+@keyframes notePop{from{transform:scale(.6)}to{transform:scale(1)}}
+.msg{font-size:17px;color:#8dff75;min-height:22px;text-align:center}
+#keys{display:flex;gap:5px;width:100%;max-width:900px;height:46%;min-height:96px;flex:none}
+.key{flex:1;min-width:0;border-radius:10px 10px 18px 18px;cursor:pointer;touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;padding-bottom:12px;
+  font-size:clamp(18px,5vmin,34px);color:#241040!important;transition:filter .1s,transform .1s;border:3px solid rgba(255,255,255,.35);box-shadow:0 7px 0 rgba(0,0,0,.4)}
+.key span{font-size:.8em}
+.key.lit{filter:brightness(1.45);box-shadow:0 0 28px #fff,0 7px 0 rgba(0,0,0,.4);border-color:#fff;transform:translateY(-5px)}
+.key.down{transform:translateY(5px);box-shadow:0 2px 0 rgba(0,0,0,.4)}
+.songs{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+.songs button:last-child{grid-column:1/-1}
+body.shell .songs .sh-go{padding:10px 6px;font-size:16px}
+</style>
+<link rel="stylesheet" href="arcade-shell.css"></head><body class="shell full">
+<div class="sh">
+  <a href="index.html" class="sh-home" aria-label="Home">🏠</a>
+  <div class="sh-hud"><div class="pill"><div class="lbl">⭐ Notes</div><div class="val" id="score">0</div></div><div class="pill wide"><div class="lbl">🎼 Song</div><div class="val" id="prog">—</div></div></div>
+  <div class="sh-slot"></div>
+  <main class="sh-stage"><div class="wrap"><div class="song-title" id="songTitle">Pick a song to play!</div><div class="bar"><i id="barFill"></i></div><div class="staff"><div class="note" id="noteDisplay">🎵</div></div><div class="msg" id="msg">Choose a song!</div><div id="keys"></div></div></main>
 </div>
-<div id="stage">
-  <div class="song-title" id="songTitle">Pick a song to play!</div>
-  <div class="staff">
-    <div class="staff-lines" id="staffLines"></div>
-    <div class="note-display" id="noteDisplay">🎵</div>
-  </div>
-  <div class="piano">
-    <div class="keys" id="keys"></div>
-  </div>
-  <div class="msg" id="msg">Choose a song below!</div>
-</div>
-<div id="overlay">
-  <div class="ov-ico">🎹</div>
-  <div class="ov-title">Piano Stars!</div>
-  <div class="ov-sub">Watch the key light up — tap it to play!<br>Follow along to the melody!</div>
-  <div class="ov-score" id="finalScore"></div>
-  <div class="song-select">
-    <button class="song-btn" onclick="pickSong(0)">⭐ Twinkle</button>
-    <button class="song-btn" onclick="pickSong(1)">🎂 Happy B-Day</button>
-    <button class="song-btn" onclick="pickSong(2)">🐑 Baa Baa</button>
-    <button class="song-btn" onclick="pickSong(3)">🎅 Jingle</button>
-  </div>
-</div>
+<div id="overlay"><div class="sh-card sh-auto">
+  <div class="sh-em">🎹</div>
+  <div class="sh-ti" id="ovTitle">Piano Stars!</div>
+  <div class="sh-sub">Pick a song, then tap the glowing key!</div>
+  <div class="sh-scr" id="finalScore"></div>
+  <div class="songs"><button type="button" class="sh-go" onclick="pickSong(0)">⭐ Twinkle</button><button type="button" class="sh-go" onclick="pickSong(1)">🎂 Birthday</button><button type="button" class="sh-go" onclick="pickSong(2)">🐑 Baa Baa</button><button type="button" class="sh-go" onclick="pickSong(3)">🔔 Jingle</button><button type="button" class="sh-go" onclick="pickSong(4)">🎹 Free play</button></div>
+</div></div>
+<script src="arcade-shell.js"></script>
 <script>
-// Keys: C D E F G A B (7 white keys)
-const KEY_NOTES=['C','D','E','F','G','A','B'];
-const KEY_COLORS=['#FF6B9D','#FF9500','#FFD700','#69FF47','#00E5FF','#C77DFF','#FF6347'];
-const KEY_EMOJIS=['🎵','🎶','🎸','🎺','🎷','🥁','🎤'];
+'use strict';
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 
-// Songs: array of {note, emoji, duration}
+const NOTES=['C','D','E','F','G','A','B'];
+const COLORS=['#FF6B9D','#FF9500','#FFD700','#69FF47','#00E5FF','#C77DFF','#FF7A5C'];
+const ICONS=['🎵','🎶','🎸','🎺','🎷','🥁','🎤'];
 const SONGS=[
-  {name:'⭐ Twinkle Twinkle',notes:'CCGGAAG_FFEEDDC_GGFFEED_GGFFEED_CCGGAAG_FFEEDDC'},
-  {name:'🎂 Happy Birthday',notes:'CCDC_FE_CCDC_GF_CCCAF_EEDDG_F'},
-  {name:'🐑 Baa Baa Black Sheep',notes:'CCGG_AAGF_EEDD_CCG_FFEED_FFEED_CCGG_AAGF_EEDD_CC'},
-  {name:'🎅 Jingle Bells',notes:'EEEEEEGCDE_FFFFEEEEDDEDG_EEEEEEGCDE_FFFFEEEGGFDC'},
+  {name:'⭐ Twinkle Twinkle',short:'Twinkle',notes:'CCGGAAG_FFEEDDC_GGFFEED_GGFFEED_CCGGAAG_FFEEDDC'},
+  {name:'🎂 Happy Birthday',short:'Birthday',notes:'CCDC_FE_CCDC_GF_CCCAF_EEDDG_F'},
+  {name:'🐑 Baa Baa Black Sheep',short:'Baa Baa',notes:'CCGG_AAGF_EEDD_CCG_FFEED_FFEED_CCGG_AAGF_EEDD_CC'},
+  {name:'🔔 Jingle Bells',short:'Jingle',notes:'EEEEEEGCDE_FFFFEEEEDDEDG_EEEEEEGCDE_FFFFEEEGGFDC'},
+  {name:'🎹 Free play',short:'Free',notes:''},
 ];
-
 const FREQS={C:261.6,D:293.7,E:329.6,F:349.2,G:392,A:440,B:493.9};
-let audioCtx=null;
-
-function playNote(note){
-  if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();
-  const freq=FREQS[note];if(!freq)return;
-  const osc=audioCtx.createOscillator();const gain=audioCtx.createGain();
-  osc.connect(gain);gain.connect(audioCtx.destination);
-  osc.type='sine';osc.frequency.value=freq;
-  gain.gain.setValueAtTime(.4,audioCtx.currentTime);
-  gain.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+.4);
-  osc.start();osc.stop(audioCtx.currentTime+.4);
+let audioCtx=null,song=null,notes=[],idx=0,score=0,wrong=0,waiting=false,running=false,timer=null;
+function playNote(n){
+  try{if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();
+  const t=audioCtx.currentTime;[[1,.34],[2,.08]].forEach(([m,v])=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.connect(g);g.connect(audioCtx.destination);o.type=m>1?'sine':'triangle';o.frequency.value=FREQS[n]*m;
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.65);o.start(t);o.stop(t+.66);});}catch(e){}
 }
-
-let currentSong=null,noteIdx=0,score=0,waitingForTap=false,currentNote=null;
-
-function buildKeys(){
-  const row=document.getElementById('keys');row.innerHTML='';
-  // Staff lines
-  const sl=document.getElementById('staffLines');sl.innerHTML='';
-  for(let i=0;i<5;i++){const l=document.createElement('div');l.className='staff-line';sl.appendChild(l);}
-  KEY_NOTES.forEach((n,i)=>{
-    const k=document.createElement('div');k.className='key';k.id='key'+n;
-    k.style.background=`linear-gradient(180deg,${KEY_COLORS[i]},${KEY_COLORS[i]}88)`;
-    k.textContent=KEY_EMOJIS[i];
-    k.addEventListener('pointerdown',e=>{e.preventDefault();tapKey(n,k);});
-    row.appendChild(k);
-  });
+const keys=NOTES.map((n,i)=>{
+  const k=document.createElement('button');k.type='button';k.className='key';k.setAttribute('aria-label',n);
+  k.style.background=`linear-gradient(180deg,${COLORS[i]},${COLORS[i]}bb)`;k.innerHTML=`<span>${ICONS[i]}</span><b>${n}</b>`;
+  k.addEventListener('pointerdown',e=>{e.preventDefault();tapKey(i);});k.addEventListener('click',e=>{if(e.detail===0)tapKey(i);});
+  $('keys').appendChild(k);return k;
+});
+function pickSong(i){
+  $('overlay').classList.add('hidden');clearTimeout(timer);
+  song=SONGS[i];notes=song.notes.split('').filter(c=>NOTES.includes(c));idx=0;score=0;wrong=0;waiting=false;running=true;
+  $('songTitle').textContent=song.name;$('score').textContent=0;keys.forEach(k=>k.classList.remove('lit'));
+  if(!notes.length){$('msg').textContent='Play anything you like! 🌟';$('noteDisplay').textContent='🎶';$('prog').textContent='Free play';$('barFill').style.width='100%';return;}
+  $('msg').textContent='Watch for the glowing key!';progress();timer=setTimeout(showNext,500);
 }
-
-function pickSong(idx){
-  document.getElementById('overlay').style.display='none';
-  buildKeys();
-  currentSong=SONGS[idx];noteIdx=0;score=0;waitingForTap=false;
-  document.getElementById('songTitle').textContent=currentSong.name;
-  document.getElementById('score').textContent=0;
-  document.getElementById('msg').textContent='Watch for the glowing key!';
-  setTimeout(showNextNote,600);
-}
-
-function showNextNote(){
-  if(!currentSong)return;
-  const notes=currentSong.notes.replace(/_/g,'').split('').filter(c=>KEY_NOTES.includes(c));
-  if(noteIdx>=notes.length){
-    // Song complete!
-    document.getElementById('noteDisplay').textContent='🎉';
-    document.getElementById('msg').textContent='Song complete! Amazing! 🌟';
-    document.getElementById('overlay').style.display='flex';
-    document.getElementById('finalScore').textContent=`You scored ${score} / ${notes.length}!`;
-    return;
+function progress(){$('prog').textContent=`${song.short} ${idx}/${notes.length}`;$('barFill').style.width=(idx/notes.length*100)+'%';}
+function showNext(){
+  keys.forEach(k=>k.classList.remove('lit'));
+  if(idx>=notes.length){
+    running=false;$('noteDisplay').textContent='🎉';$('msg').textContent='Song complete! 🌟';
+    $('ovTitle').textContent=wrong<=2?'Superstar! 🌟':'Song complete! 🎉';$('finalScore').textContent=`${notes.length} notes · ${wrong} oops`;
+    $('overlay').classList.remove('hidden');return;
   }
-  currentNote=notes[noteIdx];
-  waitingForTap=true;
-  // Light up the key
-  document.querySelectorAll('.key').forEach(k=>k.classList.remove('playing'));
-  const keyEl=document.getElementById('key'+currentNote);
-  if(keyEl)keyEl.classList.add('playing');
-  document.getElementById('noteDisplay').textContent=KEY_EMOJIS[KEY_NOTES.indexOf(currentNote)];
-  document.getElementById('msg').textContent=`Tap the glowing key! (${currentNote})`;
+  const i=NOTES.indexOf(notes[idx]);waiting=true;keys[i].classList.add('lit');
+  const d=$('noteDisplay');d.textContent=ICONS[i];d.style.animation='none';void d.offsetWidth;d.style.animation='';
+  $('msg').textContent=`Tap the glowing key: ${notes[idx]}`;
 }
+function tapKey(i){
+  if(!running)return;const k=keys[i],n=NOTES[i];
+  playNote(n);k.classList.add('down');setTimeout(()=>k.classList.remove('down'),140);
+  if(!notes.length){score++;$('score').textContent=score;$('noteDisplay').textContent=ICONS[i];return;}
+  if(!waiting)return;
+  if(n===notes[idx]){
+    score++;$('score').textContent=score;$('msg').textContent='🎵 Perfect!';if(navigator.vibrate)navigator.vibrate(10);
+    waiting=false;idx++;progress();k.classList.remove('lit');timer=setTimeout(showNext,260);
+  }else{wrong++;$('msg').textContent=`Oops! Find the glowing ${notes[idx]} key`;}
+}
+// keys 1–7, or the A S D F G H J row
+document.addEventListener('keydown',e=>{let n='1234567'.indexOf(e.key);if(n<0)n='asdfghj'.indexOf(e.key.toLowerCase());if(n>=0&&e.key.length===1&&!e.repeat)tapKey(n);});
+const api=ArcadeShell.init({overlay:'#overlay',pausable:false,running:()=>running,targets:()=>keys,
+  pad:{b:()=>menu(),y:()=>menu()}});
+function menu(){clearTimeout(timer);running=false;$('ovTitle').textContent='Piano Stars!';$('finalScore').textContent='';$('overlay').classList.remove('hidden');}
+// a songs button in the top bar, so free play can be left
+const sb=document.createElement('button');sb.type='button';sb.className='sh-topbtn';sb.textContent='🎼';sb.id='songsBtn';sb.setAttribute('aria-label','Choose a song');sb.style.zIndex=2;
+sb.addEventListener('click',menu);document.querySelector('.sh-slot').appendChild(sb);
+new MutationObserver(()=>{sb.hidden=!running;}).observe($('overlay'),{attributes:true});sb.hidden=true;
+window.__g={get s(){return {running,idx,score,wrong,notes,waiting}},api};
 
-function tapKey(note,el){
-  if(!waitingForTap)return;
-  playNote(note);
-  if(note===currentNote){
-    score++;document.getElementById('score').textContent=score;
-    document.getElementById('msg').textContent='🎵 Perfect!';
-    if(navigator.vibrate)navigator.vibrate(10);
-    waitingForTap=false;noteIdx++;
-    setTimeout(showNextNote,500);
-  } else {
-    document.getElementById('msg').textContent='Oops! Try again! 🎹';
-    el.style.filter='brightness(.5)';setTimeout(()=>el.style.filter='',200);
-  }
-}
-buildKeys();
 </script></body></html>

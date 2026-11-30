@@ -1,166 +1,129 @@
 <!DOCTYPE html><html lang="en"><head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <title>🔡 Word Builder!</title>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{background:linear-gradient(160deg,#0a1a3e,#1a0a2e);overflow:hidden;height:100dvh;width:100vw;user-select:none;font-family:'Fredoka One',cursive;display:flex;flex-direction:column;align-items:center}
-#hud{width:100%;height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:rgba(0,0,0,.3);backdrop-filter:blur(10px);flex-shrink:0}
-.back-btn{background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.2);border-radius:50%;width:40px;height:40px;color:#fff;font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none}
-.hud-title{font-size:1rem;color:#fff}
-.hud-score{font-size:1rem;color:#FFD700}
-#stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px;width:100%}
-.word-pic{font-size:clamp(5rem,22vw,9rem);text-align:center;filter:drop-shadow(0 6px 16px rgba(0,0,0,.4));animation:picBob 2s ease-in-out infinite alternate}
-@keyframes picBob{from{transform:translateY(0)}to{transform:translateY(-8px)}}
-.word-hint{font-size:clamp(.9rem,3vw,1.2rem);color:rgba(255,255,255,.6);text-align:center}
+body{background:#1a0a2e;color:#fff;font-family:'Fredoka One',system-ui,sans-serif}
+.sh-hud .pill{background:rgba(255,255,255,.09);border:2px solid rgba(255,255,255,.17);text-align:center}
+.sh-hud .lbl{color:#d9ccff;text-transform:uppercase}.sh-hud .val{color:#ffd700}
+#overlay{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:rgba(10,5,30,.72)}
+#overlay.hidden{display:none}
+button{font-family:inherit;color:inherit;padding:0}
+.wrap{--u:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u) * .28)}
+.col{display:flex;flex-direction:column;align-items:center;gap:calc(var(--u) * .22)}
+.wrap.wide{flex-direction:row;gap:calc(var(--u) * .6)}
+.word-pic{font-size:calc(var(--u) * 2.2);line-height:1.15;text-align:center;animation:picBob 2s ease-in-out infinite alternate}
+@keyframes picBob{from{transform:translateY(0)}to{transform:translateY(-6px)}}
+.word-hint{font:700 calc(var(--u) * .27)/1.35 Nunito,system-ui,sans-serif;color:#cfc4ee;text-align:center;max-width:calc(var(--u) * 5)}
 .slots{display:flex;gap:8px;justify-content:center}
-.slot{width:clamp(48px,12vw,64px);height:clamp(56px,14vw,72px);border-radius:14px;
-  background:rgba(255,255,255,.08);border:2.5px solid rgba(255,255,255,.2);
-  display:flex;align-items:center;justify-content:center;
-  font-size:clamp(1.6rem,5vw,2.2rem);color:#fff;transition:all .2s;cursor:pointer;touch-action:manipulation}
-.slot.filled{background:rgba(99,102,241,.3);border-color:#818cf8}
-.slot.correct{background:rgba(105,255,71,.2);border-color:#69FF47;color:#69FF47}
-.slot.wrong{background:rgba(255,107,107,.2);border-color:#FF6B6B;animation:shake .3s}
-@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-.letters{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:320px}
-.letter-btn{width:clamp(52px,13vw,68px);height:clamp(52px,13vw,68px);border-radius:14px;
-  border:2.5px solid rgba(255,255,255,.25);cursor:pointer;touch-action:manipulation;
-  font-size:clamp(1.5rem,4.5vw,2rem);color:#fff;transition:all .12s;
-  display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.3)}
-.letter-btn:active{transform:scale(.88)}
-.letter-btn.used{opacity:.25;pointer-events:none}
-.msg{font-size:1rem;color:#C77DFF;text-align:center;min-height:1.4rem}
-#overlay{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(10,5,30,.9);backdrop-filter:blur(14px)}
-.ov-ico{font-size:4.5rem;animation:picBob 1.5s ease-in-out infinite alternate}
-.ov-title{font-size:2rem;color:#00E5FF;text-align:center}
-.ov-sub{font-size:.9rem;color:rgba(255,255,255,.7);text-align:center;font-family:'Nunito',sans-serif;font-weight:700}
-.play-btn{background:linear-gradient(135deg,#00E5FF,#0066cc);border:none;border-radius:22px;padding:13px 34px;font-size:1.1rem;color:#fff;cursor:pointer;touch-action:manipulation;box-shadow:0 5px 18px rgba(0,229,255,.4)}
-.play-btn:active{transform:scale(.94)}
-@media (orientation:landscape) and (max-height:600px){
-  #stage{gap:1.6vh;padding:1.6vh 12px;min-height:0}
-  .word-pic{font-size:19vh;line-height:1.1}
-  .word-hint{font-size:4.4vh}
-  .slot{width:13vh;height:14vh;font-size:8vh}
-  .letters{max-width:none}
-  .letter-btn{width:15vh;height:15vh;font-size:8vh}
-}
-</style></head><body>
-<div id="hud">
-  <a href="index.html" class="back-btn">🏠</a>
-  <div class="hud-title">🔡 Word Builder!</div>
-  <div class="hud-score">⭐ <span id="score">0</span> / <span id="total">?</span></div>
+.slot{width:calc(var(--u) * 1.05);height:calc(var(--u) * 1.15);border-radius:14px;background:rgba(255,255,255,.08);border:3px dashed rgba(255,255,255,.28);
+  font-size:calc(var(--u) * .62);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.slot.filled{background:rgba(99,102,241,.35);border:3px solid #818cf8}
+.slot.correct{background:rgba(105,255,71,.22);border:3px solid #69FF47;color:#69FF47}
+.slot.wrong{background:rgba(255,107,107,.22);border:3px solid #FF6B6B;animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.letters{display:grid;grid-template-columns:repeat(3,auto);gap:10px;justify-content:center}
+.letter-btn{width:calc(var(--u) * 1.15);height:calc(var(--u) * 1.05);border-radius:16px;border:3px solid;cursor:pointer;touch-action:none;
+  font-size:calc(var(--u) * .56);box-shadow:0 5px 0 rgba(0,0,0,.35)}
+.letter-btn:active{transform:scale(.9)}.letter-btn.used{opacity:.22}
+.letter-btn.hint{animation:hint .6s ease-in-out infinite alternate}@keyframes hint{to{box-shadow:0 0 18px #ffd60a;border-color:#ffd60a;transform:scale(1.08)}}
+.msg{font-size:calc(var(--u) * .3);color:#d7a6ff;text-align:center;min-height:1.4em}
+</style>
+<link rel="stylesheet" href="arcade-shell.css"></head><body class="shell full">
+<div class="sh">
+  <a href="index.html" class="sh-home" aria-label="Home">🏠</a>
+  <div class="sh-hud"><div class="pill"><div class="lbl">📖 Word</div><div class="val" id="word">0/10</div></div><div class="pill"><div class="lbl">⭐ Stars</div><div class="val" id="score">0</div></div></div>
+  <div class="sh-slot"></div>
+  <main class="sh-stage"><div class="wrap" id="wrap"><div class="col"><div class="word-pic" id="wordPic">🐱</div><div class="word-hint" id="wordHint">Spell the picture!</div></div><div class="col"><div class="slots" id="slots"></div><div class="letters" id="letters"></div><div class="msg" id="msg">Tap the letters to spell the word!</div></div></div></main>
 </div>
-<div id="stage">
-  <div class="word-pic" id="wordPic">🐱</div>
-  <div class="word-hint" id="wordHint">What animal is this?</div>
-  <div class="slots" id="slots"></div>
-  <div class="letters" id="letters"></div>
-  <div class="msg" id="msg">Tap the letters to spell the word!</div>
-</div>
-<div id="overlay">
-  <div class="ov-ico">🔡</div>
-  <div class="ov-title">Word Builder!</div>
-  <div class="ov-sub">Spell the word by tapping the letters!<br>Simple 3-letter words!</div>
-  <button class="play-btn" onclick="startGame()">Start Spelling! ✏️</button>
-</div>
+<div id="overlay"><div class="sh-card sh-auto">
+  <div class="sh-em" id="ovEm">🔡</div>
+  <div class="sh-ti" id="ovTitle">Word Builder!</div>
+  <div class="sh-sub" id="ovSub">Spell the picture by tapping the letters.<br>10 words a round. First try wins a star!</div>
+  <div class="sh-scr" id="finalScore"></div>
+  <button type="button" class="sh-go" id="goBtn" onclick="startGame()">Start Spelling! ✏️</button>
+</div></div>
+<script src="arcade-shell.js"></script>
 <script>
+'use strict';
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+
 const WORDS=[
-  {word:'CAT',emoji:'🐱',hint:'A fluffy pet that says meow!'},
-  {word:'DOG',emoji:'🐶',hint:'Man\'s best friend!'},
-  {word:'SUN',emoji:'☀️',hint:'Shines bright in the sky!'},
-  {word:'BEE',emoji:'🐝',hint:'Buzzes and makes honey!'},
-  {word:'HEN',emoji:'🐔',hint:'A farm bird that lays eggs!'},
-  {word:'PIG',emoji:'🐷',hint:'Pink and goes oink!'},
-  {word:'COW',emoji:'🐮',hint:'Says moo and gives milk!'},
-  {word:'OWL',emoji:'🦉',hint:'A wise night bird!'},
-  {word:'BUG',emoji:'🐛',hint:'A tiny crawling creature!'},
-  {word:'FLY',emoji:'🪰',hint:'A buzzing insect!'},
-  {word:'FOX',emoji:'🦊',hint:'A clever orange animal!'},
-  {word:'HAT',emoji:'🎩',hint:'You wear it on your head!'},
-  {word:'BAT',emoji:'🦇',hint:'Flies at night in caves!'},
-  {word:'RAT',emoji:'🐀',hint:'A small rodent!'},
-  {word:'CUP',emoji:'🥤',hint:'You drink from this!'},
-  {word:'JET',emoji:'✈️',hint:'A very fast airplane!'},
-  {word:'MAP',emoji:'🗺️',hint:'Shows you where to go!'},
-  {word:'NET',emoji:'🪤',hint:'Used to catch things!'},
-  {word:'POT',emoji:'🪴',hint:'Used for cooking or plants!'},
-  {word:'WIG',emoji:'💁',hint:'Fake hair you can wear!'},
+  ['CAT','🐱','A fluffy pet that says meow!'],['DOG','🐶','It wags its tail and says woof!'],['SUN','☀️','It shines bright in the sky!'],['BEE','🐝','It buzzes and makes honey!'],
+  ['HEN','🐔','A farm bird that lays eggs!'],['PIG','🐷','Pink and goes oink!'],['COW','🐮','Says moo and gives milk!'],['OWL','🦉','A wise night bird!'],
+  ['BUG','🐛','A tiny crawling creature!'],['ANT','🐜','Very small and very strong!'],['FOX','🦊','A clever orange animal!'],['HAT','🎩','You wear it on your head!'],
+  ['BAT','🦇','It flies at night!'],['RAT','🐀','Like a mouse, but bigger!'],['CUP','🥤','You drink from this!'],['JET','✈️','A very fast airplane!'],
+  ['MAP','🗺️','It shows you where to go!'],['NET','🥅','It catches the ball!'],['BUS','🚌','It takes you to school!'],['CAR','🚗','It drives on the road!'],
+  ['BED','🛏️','You sleep in it!'],['KEY','🔑','It opens a lock!'],['EGG','🥚','Crack it for breakfast!'],['BOX','📦','You can put things inside!'],
 ];
-const LETTER_COLORS=['#FF6B9D','#C77DFF','#00E5FF','#69FF47','#FFD700','#FF9500'];
-let wordList=[...WORDS],current=null,userAnswer=[],score=0,totalWords=WORDS.length;
-
-function startGame(){
-  document.getElementById('overlay').style.display='none';
-  wordList=[...WORDS].sort(()=>Math.random()-.5);
-  score=0;document.getElementById('score').textContent=0;
-  document.getElementById('total').textContent=totalWords;
-  nextWord();
-}
-
+const COLORS=['#FF6B9D','#C77DFF','#00E5FF','#69FF47','#FFD700','#FF9500'];
+const ROUND=10;
+let list=[],current=null,answer=[],stars=0,num=0,tries=0,running=false,locked=false,game=0;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;};
+function startGame(){$('overlay').classList.add('hidden');game++;list=shuffle(WORDS.slice()).slice(0,ROUND);stars=0;num=0;running=true;$('score').textContent=0;nextWord();}
 function nextWord(){
-  if(wordList.length===0){
-    // Finished all words!
-    document.getElementById('overlay').style.display='flex';
-    document.getElementById('overlay').querySelector('.ov-title').textContent='🌟 All Done!';
-    document.getElementById('overlay').querySelector('.ov-sub').textContent=`You scored ${score}/${totalWords}! Amazing!`;
-    return;
+  if(!list.length){
+    running=false;$('overlay').classList.remove('hidden');$('ovTitle').textContent='🌟 All done!';
+    $('finalScore').textContent=`${stars} of ${ROUND} on the first try!`;$('goBtn').textContent='More words ✏️';return;
   }
-  current=wordList.pop();
-  userAnswer=[];
-  buildSlots();buildLetters();
-  document.getElementById('wordPic').textContent=current.emoji;
-  document.getElementById('wordHint').textContent=current.hint;
-  document.getElementById('msg').textContent='Tap the letters to spell the word!';
+  const w=list.pop();current={word:w[0]};answer=[];tries=0;locked=false;num++;
+  $('word').textContent=num+'/'+ROUND;$('wordPic').textContent=w[1];$('wordHint').textContent=w[2];$('msg').textContent='Tap the letters to spell the word!';
+  buildSlots();buildLetters();api.fit();
 }
-
 function buildSlots(){
-  const row=document.getElementById('slots');row.innerHTML='';
-  for(let i=0;i<current.word.length;i++){
-    const s=document.createElement('div');s.className='slot';s.id='slot'+i;row.appendChild(s);
-  }
+  const row=$('slots');row.innerHTML='';
+  for(let i=0;i<current.word.length;i++){const s=document.createElement('button');s.type='button';s.className='slot';s.setAttribute('aria-label','letter '+(i+1));
+    s.addEventListener('click',()=>removeFrom(i));row.appendChild(s);}
 }
-
 function buildLetters(){
-  // Create shuffled letters including all correct ones plus some distractors
-  const correct=current.word.split('');
-  const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-  const extras=[];
-  while(extras.length<3){const l=alphabet[Math.floor(Math.random()*26)];if(!correct.includes(l))extras.push(l);}
-  const pool=[...correct,...extras].sort(()=>Math.random()-.5);
-  const row=document.getElementById('letters');row.innerHTML='';
-  pool.forEach((l,i)=>{
-    const btn=document.createElement('div');btn.className='letter-btn';
-    btn.style.background=`linear-gradient(135deg,${LETTER_COLORS[i%LETTER_COLORS.length]}88,${LETTER_COLORS[(i+1)%LETTER_COLORS.length]}55)`;
-    btn.style.borderColor=LETTER_COLORS[i%LETTER_COLORS.length]+'66';
-    btn.textContent=l;btn.dataset.idx=i;
-    btn.addEventListener('pointerdown',e=>{e.preventDefault();tapLetter(l,btn);});
-    row.appendChild(btn);
+  const need=current.word.split(''),abc='ABCDEFGHIJKLMNOPRSTUVWY',extra=[];
+  while(extra.length<6-need.length){const l=abc[Math.random()*abc.length|0];if(!need.includes(l)&&!extra.includes(l))extra.push(l);}
+  const row=$('letters');row.innerHTML='';
+  shuffle(need.concat(extra)).forEach((l,i)=>{
+    const b=document.createElement('button');b.type='button';b.className='letter-btn';b.textContent=l;
+    b.style.background=`linear-gradient(135deg,${COLORS[i]}99,${COLORS[(i+1)%6]}66)`;b.style.borderColor=COLORS[i]+'aa';
+    b.addEventListener('pointerdown',e=>{e.preventDefault();tapLetter(b);});b.addEventListener('click',e=>{if(e.detail===0)tapLetter(b);});row.appendChild(b);
   });
 }
-
-function tapLetter(letter,btn){
-  if(userAnswer.length>=current.word.length)return;
-  userAnswer.push({letter,btn});btn.classList.add('used');
-  const slot=document.getElementById('slot'+( userAnswer.length-1));
-  slot.textContent=letter;slot.classList.add('filled');
-  if(navigator.vibrate)navigator.vibrate(8);
-  if(userAnswer.length===current.word.length)checkWord();
+function paint(cls){[...$('slots').children].forEach((s,i)=>{const a=answer[i];s.textContent=a?a.textContent:'';s.className='slot'+(a?' '+(cls||'filled'):'');});}
+function removeFrom(i){if(locked||!running||i>=answer.length)return;answer.splice(i).forEach(b=>b.classList.remove('used'));paint();}
+function tapLetter(b){
+  if(locked||!running||b.classList.contains('used')||answer.length>=current.word.length)return;
+  answer.push(b);b.classList.add('used');b.classList.remove('hint');paint();speak(b.textContent.toLowerCase());if(navigator.vibrate)navigator.vibrate(8);
+  if(answer.length===current.word.length)check();else hint();
 }
-
-function checkWord(){
-  const typed=userAnswer.map(a=>a.letter).join('');
+// after two misses the next letter glows
+function hint(){
+  [...$('letters').children].forEach(b=>b.classList.remove('hint'));
+  if(tries<2)return;
+  if(answer.some((b,i)=>b.textContent!==current.word[i]))return;
+  const want=current.word[answer.length],b=[...$('letters').children].find(b=>!b.classList.contains('used')&&b.textContent===want);if(b)b.classList.add('hint');
+}
+function check(){
+  locked=true;const g=game,typed=answer.map(b=>b.textContent).join('');
   if(typed===current.word){
-    // Correct!
-    for(let i=0;i<current.word.length;i++)document.getElementById('slot'+i).className='slot correct';
-    score++;document.getElementById('score').textContent=score;
-    document.getElementById('msg').textContent='🎉 Correct! Well done!';
-    if(navigator.vibrate)navigator.vibrate([20,10,30]);
-    setTimeout(nextWord,1400);
-  } else {
-    // Wrong
-    for(let i=0;i<current.word.length;i++)document.getElementById('slot'+i).className='slot wrong';
-    document.getElementById('msg').textContent='Not quite! Try again! 💪';
-    setTimeout(()=>{userAnswer.forEach(a=>a.btn.classList.remove('used'));userAnswer=[];buildSlots();},900);
+    paint('correct');if(!tries){stars++;$('score').textContent=stars;}$('msg').textContent=tries?'🎉 You got it!':'🌟 First try!';
+    setTimeout(()=>speak(current.word.toLowerCase()),350);if(navigator.vibrate)navigator.vibrate([20,10,30]);
+    setTimeout(()=>{if(g===game)nextWord();},1600);
+  }else{
+    tries++;paint('wrong');$('msg').textContent='Not quite! Try again 💪';
+    setTimeout(()=>{if(g!==game)return;answer.forEach(b=>b.classList.remove('used'));answer=[];paint();locked=false;hint();},900);
   }
 }
+function speak(t){try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.85;u.lang='en-US';speechSynthesis.speak(u);}catch(e){}}
+$('wordPic').addEventListener('click',()=>{if(running)speak(current.word.toLowerCase());});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Backspace'){removeFrom(answer.length-1);return;}
+  if(e.key.length!==1||e.repeat)return;const b=[...$('letters').children].find(b=>!b.classList.contains('used')&&b.textContent===e.key.toUpperCase());if(b)tapLetter(b);
+});
+function onFit(w,h){
+  const wide=w>h*1.15,el=$('wrap');el.classList.toggle('wide',wide);
+  const u=wide?Math.min(w/10.2,h/4.7):Math.min(w/4.6,h/8.4);el.style.setProperty('--u',clamp(u,30,110)+'px');
+}
+const api=ArcadeShell.init({overlay:'#overlay',running:()=>running,onFit,
+  targets:()=>[...$('letters').children,...$('slots').children],pad:{b:()=>removeFrom(answer.length-1)}});
+window.__g={get s(){return {running,word:current&&current.word,num,stars,locked,answer:answer.map(b=>b.textContent)}},api};
+
 </script></body></html>
