@@ -1,146 +1,354 @@
 <!DOCTYPE html><html lang="en"><head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <title>🚀 Space Explorer!</title>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{background:radial-gradient(ellipse at center,#0a0a2e 0%,#000010 100%);overflow:hidden;height:100dvh;width:100vw;user-select:none;font-family:'Fredoka One',cursive}
-#hud{position:fixed;top:0;left:0;right:0;height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:rgba(0,0,0,.4);backdrop-filter:blur(10px);z-index:10}
-.back-btn{background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.2);border-radius:50%;width:40px;height:40px;color:#fff;font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none}
-.hud-title{font-size:1rem;color:#fff}
-.hud-score{font-size:.9rem;color:#FFD700}
-#stage{position:fixed;top:52px;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0}
-/* Map view */
-#mapView{width:100%;flex:1;position:relative;display:flex;align-items:center;justify-content:center}
-.planet{position:absolute;cursor:pointer;touch-action:manipulation;display:flex;flex-direction:column;align-items:center;gap:4px;animation:orbit var(--period,10s) linear infinite}
-@keyframes orbit{from{transform:rotate(var(--start,0deg)) translateX(var(--r,80px)) rotate(calc(-1*var(--start,0deg)))}to{transform:rotate(calc(var(--start,0deg) + 360deg)) translateX(var(--r,80px)) rotate(calc(-360deg - var(--start,0deg)))}}
-.planet-ico{font-size:clamp(1.3rem,6.5vmin,3rem);filter:drop-shadow(0 0 10px currentColor)}
-.planet-name{font-size:.6rem;color:rgba(255,255,255,.7);white-space:nowrap}
-/* Planet detail view */
-#detailView{position:fixed;inset:0;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:flex-start;overflow-y:auto;padding:60px 16px 16px;background:rgba(0,0,0,.92);backdrop-filter:blur(16px)}
-.detail-planet{font-size:clamp(4rem,18vw,7rem);text-align:center;filter:drop-shadow(0 0 20px #C77DFF);animation:glow 2s ease-in-out infinite alternate}
-@keyframes glow{from{filter:drop-shadow(0 0 10px #C77DFF)}to{filter:drop-shadow(0 0 30px #FF6B9D)}}
-.detail-name{font-size:1.5rem;color:#FFD700;text-align:center}
-.detail-fact{font-size:.9rem;color:rgba(255,255,255,.8);text-align:center;line-height:1.6;max-width:300px;font-family:'Nunito',sans-serif;font-weight:700;background:rgba(255,255,255,.06);border-radius:14px;padding:12px 16px;border:1px solid rgba(255,255,255,.1)}
-.mini-game-area{width:100%;max-width:320px;display:flex;flex-direction:column;gap:8px;align-items:center}
-.mini-title{font-size:.9rem;color:#C77DFF}
-.mini-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.mini-btn{background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.2);border-radius:12px;padding:10px 16px;color:#fff;cursor:pointer;touch-action:manipulation;font-family:'Fredoka One',cursive;font-size:.85rem}
-.mini-btn:active{background:rgba(255,255,255,.25)}
-.mini-result{font-size:.9rem;color:#69FF47;text-align:center;min-height:1.3rem}
-.back-planet{background:linear-gradient(135deg,#C77DFF,#FF6B9D);border:none;border-radius:18px;padding:10px 24px;color:#fff;cursor:pointer;touch-action:manipulation;font-family:'Fredoka One',cursive;font-size:.9rem;margin-top:8px}
-#overlay{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(0,0,10,.92);backdrop-filter:blur(14px)}
-.ov-ico{font-size:4.5rem;animation:spin 8s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.ov-title{font-size:2rem;color:#00E5FF;text-align:center}
-.ov-sub{font-size:.9rem;color:rgba(255,255,255,.7);text-align:center;font-family:'Nunito',sans-serif;font-weight:700;max-width:280px}
-.play-btn{background:linear-gradient(135deg,#00E5FF,#0066cc);border:none;border-radius:22px;padding:13px 34px;font-size:1.1rem;color:#fff;cursor:pointer;touch-action:manipulation;box-shadow:0 5px 18px rgba(0,229,255,.4)}
-.play-btn:active{transform:scale(.94)}
-</style></head><body>
-<div id="hud">
-  <a href="index.html" class="back-btn">🏠</a>
-  <div class="hud-title">🚀 Space Explorer!</div>
-  <div class="hud-score">🌍 Visited: <span id="visited">0</span>/8</div>
+body{background:#0a0826;color:#fff;font-family:'Fredoka One',system-ui,sans-serif}
+.sh-hud .pill{background:rgba(255,255,255,.09);border:2px solid rgba(255,255,255,.17);text-align:center}
+.sh-hud .lbl{color:#d9ccff;text-transform:uppercase}.sh-hud .val{color:#ffd700}
+#overlay{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:rgba(10,5,30,.72)}
+#overlay.hidden{display:none}
+
+canvas{display:block}
+#gc{border-radius:16px;touch-action:none}
+#mission{position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:5;width:max-content;max-width:calc(100% - 16px);
+  display:flex;align-items:center;gap:8px;border:2px solid rgba(255,214,10,.75);background:rgba(30,16,66,.92);color:#fff;border-radius:999px;
+  padding:7px 16px;font:400 15px/1.25 'Fredoka One',system-ui,sans-serif;cursor:pointer;text-align:left}
+#mission[hidden]{display:none}
+#info{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:6px;background:rgba(6,4,24,.8);border-radius:16px}
+#info[hidden]{display:none}
+.ic{width:min(440px,100%);max-height:100%;overflow:auto;display:grid;gap:10px;padding:14px;border-radius:24px;border:3px solid #7aa8ff;
+  background:linear-gradient(165deg,#25215c,#120f36);text-align:center;touch-action:pan-y}
+.ihead{display:flex;align-items:center;justify-content:center;gap:14px}
+#pic{width:92px;height:92px;flex:none}
+#iName{font-size:28px;color:#ffd700;line-height:1.1;text-align:left}
+#iTag{font:900 13px/1.3 Nunito,system-ui,sans-serif;color:#9fd0ff;text-align:left}
+#iFacts{list-style:none;font:700 15px/1.35 Nunito,system-ui,sans-serif;color:#e8e4ff;background:rgba(255,255,255,.07);border-radius:14px;padding:8px 12px}
+#iFacts li+li{margin-top:5px}
+#iQ{font-size:17px;color:#ff9ed8}
+#iAns{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.ib{min-width:0;min-height:44px;border:2px solid rgba(255,255,255,.24);background:rgba(255,255,255,.1);color:#fff;border-radius:14px;padding:6px 4px;
+  font:400 14px/1.2 'Fredoka One',system-ui,sans-serif;cursor:pointer}
+.ib.good{background:#2fae4e;border-color:#9dffb4}
+.ib.bad{opacity:.4;animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+#iRes{min-height:20px;font-size:15px;color:#7dff9a}
+.irow{display:flex;gap:8px}.irow .ib{flex:1}
+#iClose{background:linear-gradient(135deg,#00b4e6,#4a5cff);border-color:transparent}
+@media (max-height:560px){
+  .ic{width:min(700px,100%);grid-template-columns:1fr 1fr;grid-template-areas:"head q" "facts ans" "facts res" "facts row";gap:6px 12px;padding:10px 12px;align-content:center}
+  .ihead{grid-area:head}#iFacts{grid-area:facts;align-self:start;font-size:13px}#iQ{grid-area:q;align-self:end;font-size:15px}
+  #iAns{grid-area:ans}#iRes{grid-area:res;font-size:13px}.irow{grid-area:row;align-self:end}
+  #pic{width:56px;height:56px}#iName{font-size:21px}.ib{min-height:38px;font-size:13px}
+}
+@media (max-height:400px){#iFacts{font-size:12px;padding:6px 8px}#iFacts li+li{margin-top:3px}#pic{width:44px;height:44px}.ib{min-height:34px}}
+#resetBtn[hidden]{display:none}
+
+</style>
+<link rel="stylesheet" href="arcade-shell.css"></head><body class="shell full">
+<div class="sh">
+  <a href="index.html" class="sh-home" aria-label="Home">🏠</a>
+  <div class="sh-hud"><div class="pill"><div class="lbl">🏅 Badges</div><div class="val" id="badges">0/10</div></div><div class="pill"><div class="lbl">⭐ Stars</div><div class="val" id="stars">0</div></div></div>
+  <div class="sh-slot"></div>
+  <main class="sh-stage"><canvas id="gc" aria-label="Solar system map"></canvas>
+    <button type="button" id="mission" hidden></button>
+    <div id="info" hidden><div class="ic">
+      <div class="ihead"><canvas id="pic" width="276" height="276"></canvas><div><div id="iName"></div><div id="iTag"></div></div></div>
+      <ul id="iFacts"></ul>
+      <div id="iQ"></div>
+      <div id="iAns"></div>
+      <div id="iRes" aria-live="polite"></div>
+      <div class="irow"><button type="button" class="ib" id="iRead">🔊 Read to me</button><button type="button" class="ib" id="iClose">🚀 Fly on</button></div>
+    </div></div></main>
 </div>
-<div id="stage">
-  <div id="mapView"></div>
-</div>
-<div id="detailView">
-  <div class="detail-planet" id="detailPlanet">🌍</div>
-  <div class="detail-name" id="detailName">Earth</div>
-  <div class="detail-fact" id="detailFact">Fact loading...</div>
-  <div class="mini-game-area">
-    <div class="mini-title" id="miniTitle"></div>
-    <div class="mini-btns" id="miniBtns"></div>
-    <div class="mini-result" id="miniResult"></div>
-  </div>
-  <button class="back-planet" onclick="closeDetail()">🚀 Fly Back</button>
-</div>
-<div id="overlay">
-  <div class="ov-ico">🚀</div>
-  <div class="ov-title">Space Explorer!</div>
-  <div class="ov-sub">Tap planets to visit them!<br>Learn cool facts and play mini-games!<br>Visit the Sun, Moon and planets!</div>
-  <button class="play-btn" onclick="startGame()">Blast Off! 🌟</button>
-</div>
+<div id="overlay"><div class="sh-card sh-auto">
+  <div class="sh-em" id="ovEm">🚀</div>
+  <div class="sh-ti" id="ovTitle">Space Explorer!</div>
+  <div class="sh-sub" id="ovSub">Fly your rocket to the Sun, Moon and planets. Learn about them, answer a question, and collect all 10 badges!<span class="pad-hint">🎮 Stick flies · LB / RB pick a planet · A goes there</span></div>
+  <div class="sh-scr" id="finalScore"></div>
+  <button type="button" class="sh-opt" id="resetBtn" onclick="resetBadges()" hidden>↺ Start badges over</button>
+  <button type="button" class="sh-go" id="goBtn" onclick="startGame()">Blast Off! 🌟</button>
+</div></div>
+<script src="arcade-shell.js"></script>
 <script>
-const PLANETS=[
-  {emoji:'☀️',name:'The Sun',color:'#FFD700',fact:'The Sun is SO big — 1 million Earths could fit inside it! It\'s like a giant ball of fire 93 million miles away! 🌟',quiz:{q:'What color is the Sun?',a:'Yellow',wrong:['Blue','Green','Purple']}},
-  {emoji:'🌍',name:'Earth',color:'#00E5FF',fact:'Earth is the only planet we know that has life on it! It has oceans, mountains, and even YOU on it! 🌊',quiz:{q:'What is Earth mostly covered in?',a:'Water',wrong:['Fire','Ice','Sand']}},
-  {emoji:'🌙',name:'The Moon',color:'#C8C8C8',fact:'The Moon is Earth\'s best friend! It goes around Earth and makes the ocean tides. Astronauts walked on it! 👨‍🚀',quiz:{q:'Does the Moon have air?',a:'No',wrong:['Yes','Maybe','Lots']}},
-  {emoji:'🔴',name:'Mars',color:'#FF6347',fact:'Mars is called the Red Planet because its soil is rusty red! Scientists are planning to send people there someday! 🚀',quiz:{q:'What color is Mars?',a:'Red',wrong:['Blue','Yellow','Green']}},
-  {emoji:'🪐',name:'Saturn',color:'#FFD700',fact:'Saturn has beautiful rings made of ice and rock! It\'s so light it could float in a giant bathtub! 💍',quiz:{q:'What does Saturn have around it?',a:'Rings',wrong:['Moons','Clouds','Stars']}},
-  {emoji:'🌀',name:'Jupiter',color:'#FF9500',fact:'Jupiter is the BIGGEST planet — so big that all other planets could fit inside it! It has a giant storm bigger than Earth! 🌪️',quiz:{q:'Is Jupiter bigger than Earth?',a:'Yes',wrong:['No','Same size','Smaller']}},
-  {emoji:'❄️',name:'Uranus',color:'#00E5FF',fact:'Uranus is an ice giant — super cold! It spins on its side like a rolling ball. It has 27 moons! 🌨️',quiz:{q:'Is Uranus hot or cold?',a:'Cold',wrong:['Hot','Warm','On fire']}},
-  {emoji:'🔵',name:'Neptune',color:'#0066FF',fact:'Neptune has the strongest winds in the solar system — faster than any storm on Earth! It\'s the farthest planet! 💨',quiz:{q:'Where is Neptune in the solar system?',a:'Farthest',wrong:['Closest','Middle','Second']}},
+'use strict';
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+
+const BODIES=[
+ {n:'The Sun',tag:'Our star',r:1.3,c:['#fff6b0','#ffb300'],clue:'Fly to the star in our sky!',
+  facts:['The Sun is a star, the closest one to us.','About a million Earths could fit inside it.','Its light takes about 8 minutes to reach us.'],
+  q:[['What is the Sun?','A star','A planet','A moon'],['How many Earths could fit inside the Sun?','About a million','About ten','Only one'],['What does the Sun give us?','Light and heat','Snow','Moon rocks']]},
+ {n:'Mercury',tag:'1st planet from the Sun',r:.55,c:['#d8d2c8','#7d756c'],clue:'Find the planet closest to the Sun.',
+  facts:['Mercury is the smallest planet.','It is the closest planet to the Sun.','A year there is only 88 Earth days.'],
+  q:[['Which planet is the smallest?','Mercury','Jupiter','Saturn'],['Is Mercury close to the Sun?','Very close','Very far','In the middle'],['How big is Mercury?','The smallest planet','The biggest planet','As big as the Sun']]},
+ {n:'Venus',tag:'2nd planet from the Sun',r:.74,c:['#ffe9b8','#d89a45'],clue:'Find the hottest planet.',
+  facts:['Venus is the hottest planet.','Thick clouds trap heat like a blanket.','It spins the opposite way to Earth.'],
+  q:[['Which planet is the hottest?','Venus','Neptune','Mars'],['What traps the heat on Venus?','Thick clouds','A big hat','Cold ice'],['Is Venus hot or cold?','Very hot','Very cold','Snowy']]},
+ {n:'Earth',tag:'3rd planet · our home',r:.78,c:['#7fd4ff','#1c6fd1'],clue:'Fly home to the planet we live on.',
+  facts:['Earth is our home.','Water covers most of it.','It is the only planet we know has life.'],
+  q:[['What covers most of Earth?','Water','Sand','Lava'],['Who lives on Earth?','We do!','Nobody','Only robots'],['Which planet is our home?','Earth','Mars','Venus']]},
+ {n:'The Moon',tag:'Goes around Earth',r:.52,c:['#f1f1f5','#9a9aa8'],clue:'Visit the place where astronauts have walked.',
+  facts:['The Moon goes around the Earth.','Astronauts have walked on it.','It has no air to breathe.'],
+  q:[['Does the Moon have air to breathe?','No','Yes','Lots'],['What does the Moon go around?','Earth','Neptune','Nothing'],['Who has walked on the Moon?','Astronauts','Dinosaurs','No one']]},
+ {n:'Mars',tag:'4th planet from the Sun',r:.66,c:['#ff9a6a','#b8391c'],clue:'Find the Red Planet.',
+  facts:['Mars is called the Red Planet.','Rusty dust makes it look red.','It has a volcano much taller than any on Earth.'],
+  q:[['What colour does Mars look?','Red','Blue','Green'],['What makes Mars red?','Rusty dust','Red paint','Strawberries'],['What tall thing is on Mars?','A volcano','A skyscraper','A tree']]},
+ {n:'Jupiter',tag:'5th planet from the Sun',r:1.2,c:['#f6dcb4','#b07a48'],clue:'Find the biggest planet.',
+  facts:['Jupiter is the biggest planet.','Its Great Red Spot is a giant storm.','It is made mostly of gas.'],
+  q:[['Which planet is the biggest?','Jupiter','Mercury','Earth'],['What is the Great Red Spot?','A giant storm','A big lake','A city'],['What is Jupiter mostly made of?','Gas','Cheese','Wood']]},
+ {n:'Saturn',tag:'6th planet from the Sun',r:.95,c:['#ffeab0','#c9a24e'],clue:'Find the planet with big bright rings.',
+  facts:['Saturn has big, bright rings.','The rings are made of ice and rock.','It is so light for its size it could float in water.'],
+  q:[['What goes around Saturn?','Rings','A fence','A train'],['What are the rings made of?','Ice and rock','Gold','Rope'],['Which planet is famous for rings?','Saturn','Earth','Mercury']]},
+ {n:'Uranus',tag:'7th planet from the Sun',r:.86,c:['#d4fbfb','#4fb9c4'],clue:'Find the planet that spins on its side.',
+  facts:['Uranus spins tipped over on its side.','It is an icy giant and very cold.','It looks blue-green.'],
+  q:[['How does Uranus spin?','On its side','Upside up','It never spins'],['Is Uranus hot or cold?','Very cold','Very hot','Warm'],['What colour does Uranus look?','Blue-green','Bright red','Black']]},
+ {n:'Neptune',tag:'8th planet from the Sun',r:.84,c:['#8fb6ff','#2438b8'],clue:'Find the planet farthest from the Sun.',
+  facts:['Neptune is the farthest planet from the Sun.','It has the fastest winds of any planet.','One year there is about 165 Earth years.'],
+  q:[['Which planet is farthest from the Sun?','Neptune','Venus','Earth'],['What is very fast on Neptune?','The wind','The cars','The trains'],['What colour does Neptune look?','Blue','Orange','Pink']]}
 ];
-let visited=new Set();
+const N=BODIES.length, cv=$('gc'), ctx=cv.getContext('2d');
+const read=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}};
+const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let got=new Set([].concat(read('space_visited',[])).filter(n=>BODIES.some(b=>b.n===n))), stars=+read('space_stars',0)||0;
+let state='menu', open=null, mission=null, W=400, Ht=600, dpr=1, tickN=0, idle=0, dragging=false, pick=3, wasAll=false;
+let pos=[], pickups=[], trail=[], bits=[];
+const rocket={x:0,y:0,vx:0,vy:0,a:-Math.PI/2,target:null,park:null};
 
+/* ── layout: ten stops on a snake path that fits any screen ── */
+function layout(w,h){
+  const old={W,Ht};
+  W=Math.floor(w);Ht=Math.floor(h);dpr=Math.min(window.devicePixelRatio||1,2.5);
+  cv.style.width=W+'px';cv.style.height=Ht+'px';cv.width=Math.round(W*dpr);cv.height=Math.round(Ht*dpr);
+  const top=Math.min(62,Ht*.17), wide=W>Ht*1.05, cols=wide?5:2, rows=wide?2:5, cw=W/cols, ch=(Ht-top-4)/rows;
+  const base=Math.min(cw*.27,ch*.3,70);
+  pos=BODIES.map((b,i)=>{
+    let c,r;
+    if(wide){c=Math.floor(i/2);r=(c%2===0)?i%2:1-i%2}
+    else{const k=Math.floor(i/2);r=4-k;c=(k%2===0)?i%2:1-i%2}
+    const jig=(i%2?1:-1)*(wide?ch*.04:ch*.07);
+    return {x:cw*(c+.5),y:top+ch*(r+.5)-8+(wide?0:jig),r:Math.max(10,base*b.r)};
+  });
+  const sx=W/(old.W||W),sy=Ht/(old.Ht||Ht);
+  const move=o=>{o.x*=sx;o.y*=sy};
+  pickups.forEach(move);move(rocket);trail=[];bits=[];
+  if(rocket.park!==null){const p=pos[rocket.park];rocket.x=p.x;rocket.y=p.y}
+  if(rocket.target&&rocket.target.i!==undefined){rocket.target={i:rocket.target.i}}else rocket.target=null;
+}
+function placeStar(s){
+  for(let t=0;t<40;t++){const x=18+Math.random()*(W-36),y=70+Math.random()*Math.max(20,Ht-90);
+    if(pos.every(p=>Math.hypot(p.x-x,p.y-y)>p.r+22)&&Math.hypot(rocket.x-x,rocket.y-y)>60){s.x=x;s.y=y;s.wait=0;return}}
+  s.wait=60;
+}
+
+/* ── sound and speech ── */
+let actx=null;
+function beep(f,d,v,when){try{if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();
+  const t=actx.currentTime+(when||0),o=actx.createOscillator(),g=actx.createGain();o.connect(g);g.connect(actx.destination);o.type='sine';o.frequency.value=f;
+  g.gain.setValueAtTime(v||.1,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d)}catch(e){}}
+const chime=()=>[523,659,784,1046].forEach((f,i)=>beep(f,.16,.12,i*.09));
+const canSpeak='speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined';
+function say(text){if(!canSpeak)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.rate=.92;u.pitch=1.1;speechSynthesis.speak(u)}catch(e){}}
+function hush(){if(canSpeak)try{speechSynthesis.cancel()}catch(e){}}
+
+/* ── missions and cards ── */
+function newMission(skip){
+  let choices=BODIES.map((b,i)=>i).filter(i=>!got.has(BODIES[i].n)&&i!==skip);
+  if(!choices.length)choices=BODIES.map((b,i)=>i).filter(i=>i!==skip);
+  mission=choices[Math.floor(Math.random()*choices.length)];
+  const m=$('mission');m.textContent='🎯 '+BODIES[mission].clue;m.hidden=false;
+}
+let askText='';
+function openCard(i){
+  const b=BODIES[i];open=i;rocket.park=i;rocket.target=null;rocket.vx=rocket.vy=0;dragging=false;clearHeld();
+  const found=i===mission;
+  if(found){stars+=3;write('space_stars',stars);chime()}else beep(620,.15,.1);
+  $('iName').textContent=b.n;$('iTag').textContent=(found?'🎯 Mission found! +3 ⭐ · ':'')+b.tag;
+  const ul=$('iFacts');ul.textContent='';b.facts.forEach(f=>{const li=document.createElement('li');li.textContent=f;ul.appendChild(li)});
+  const q=b.q[Math.floor(Math.random()*b.q.length)];
+  $('iQ').textContent='❓ '+q[0];
+  const opts=q.slice(1).map(t=>({t,r:Math.random()})).sort((a,z)=>a.r-z.r).map(o=>o.t);
+  askText=b.n+'. '+b.facts.join(' ')+' '+q[0]+' '+opts.join(', or ')+'?';
+  const box=$('iAns');box.textContent='';
+  opts.forEach(t=>{const btn=document.createElement('button');btn.type='button';btn.className='ib ans';btn.textContent=t;if(t===q[1])btn.dataset.ok='1';
+    btn.onclick=()=>answer(btn);box.appendChild(btn)});
+  $('iRes').textContent=got.has(b.n)?'🏅 You already have this badge':'Answer to win the '+b.n+' badge';
+  $('iRead').hidden=!canSpeak;
+  $('info').hidden=false;$('mission').hidden=true;
+  drawBody(picCtx(),i,138,138,i===7?68:i===0?96:100,tickN);
+  if(found)mission=null;
+  if(cfg)cfg.targets=()=>[...document.querySelectorAll('#iAns .ib:not(:disabled), #iClose, #iRead')].sort((a,z)=>0);
+  hud();
+}
+function picCtx(){const g=$('pic').getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,276,276);return g}
+function answer(btn){
+  if(open===null)return;
+  const b=BODIES[open];
+  if(btn.dataset.ok){
+    document.querySelectorAll('#iAns .ib').forEach(e=>e.disabled=true);btn.classList.add('good');
+    const fresh=!got.has(b.n);got.add(b.n);write('space_visited',[...got]);
+    stars+=1;write('space_stars',stars);
+    $('iRes').textContent=fresh?'🏅 Correct! '+b.n+' badge earned!':'🌟 Correct!';
+    chime();say(fresh?'Correct! You earned the '+b.n+' badge.':'Correct!');if(navigator.vibrate)navigator.vibrate([20,10,30]);
+  }else{
+    btn.disabled=true;btn.classList.add('bad');$('iRes').textContent='Not quite. Try another one!';beep(200,.2,.12);
+  }
+  hud();
+}
+function closeCard(){
+  if(open===null)return;
+  const last=open;open=null;hush();$('info').hidden=true;if(cfg)delete cfg.targets;
+  idle=-1e9;                                   // stay parked until the player moves
+  if(mission===null)newMission(last);else $('mission').hidden=false;
+  if(got.size===N&&!wasAll){wasAll=true;celebrate()}
+}
+function celebrate(){
+  state='menu';chime();$('mission').hidden=true;
+  $('ovEm').textContent='🏆';$('ovTitle').textContent='Space Captain!';$('ovSub').textContent='You collected all 10 badges!';
+  $('finalScore').textContent='⭐ '+stars+' stars';$('goBtn').textContent='Keep exploring 🚀';$('resetBtn').hidden=false;
+  $('overlay').classList.remove('hidden');
+}
+function resetBadges(){got.clear();wasAll=false;write('space_visited',[]);$('resetBtn').hidden=true;$('finalScore').textContent='';hud()}
 function startGame(){
-  document.getElementById('overlay').style.display='none';
-  buildMap();
-  visited=new Set(JSON.parse(localStorage.getItem('space_visited')||'[]'));
-  document.getElementById('visited').textContent=visited.size;
+  $('overlay').classList.add('hidden');if(api&&api.unpause)api.unpause();
+  state='play';wasAll=got.size===N;open=null;$('info').hidden=true;if(cfg)delete cfg.targets;
+  rocket.park=3;rocket.target=null;rocket.vx=rocket.vy=0;rocket.x=pos[3].x;rocket.y=pos[3].y;rocket.a=-Math.PI/2;idle=-1e9;pick=3;trail=[];
+  pickups=Array.from({length:5},()=>({x:0,y:0,wait:0}));pickups.forEach(placeStar);
+  newMission(3);hud();
 }
+function hud(){$('badges').textContent=got.size+'/'+N;$('stars').textContent=stars}
 
-function buildMap(){
-  const map=document.getElementById('mapView');map.innerHTML='';
-  // Sun in center
-  const sun=document.createElement('div');sun.style.cssText='position:absolute;font-size:clamp(2.2rem,11vmin,5rem);filter:drop-shadow(0 0 20px #FFD700);animation:glow2 2s ease-in-out infinite alternate;cursor:default';
-  sun.textContent='☀️';
-  sun.addEventListener('pointerdown',()=>openPlanet(PLANETS[0]));
-  map.appendChild(sun);
-  // Planets in orbits
-  const orbitPlanets=PLANETS.slice(1);
-  orbitPlanets.forEach((p,i)=>{
-    const reach=Math.max(110,Math.min(map.offsetWidth,map.offsetHeight)/2-34);
-    const radius=reach*(0.4+0.6*i/Math.max(1,orbitPlanets.length-1));
-    const el=document.createElement('div');el.className='planet';
-    el.style.setProperty('--r',radius+'px');
-    el.style.setProperty('--period',(8+i*3)+'s');
-    el.style.setProperty('--start',(i*45)+'deg');
-    el.innerHTML=`<div class="planet-ico">${p.emoji}</div><div class="planet-name">${p.name}</div>`;
-    el.addEventListener('pointerdown',e=>{e.preventDefault();openPlanet(p);});
-    map.appendChild(el);
-    // Orbit ring
-    const ring=document.createElement('div');
-    ring.style.cssText=`position:absolute;border-radius:50%;border:1px solid rgba(255,255,255,.08);width:${radius*2}px;height:${radius*2}px;pointer-events:none`;
-    map.insertBefore(ring,map.firstChild);
+/* ── input ── */
+const held={};
+function clearHeld(){for(const k in held)delete held[k]}
+const KEYS={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1],a:[-1,0],d:[1,0],w:[0,-1],s:[0,1]};
+document.addEventListener('keydown',e=>{
+  if(state!=='play'||open!==null)return;
+  if(KEYS[e.key]){held[e.key]=true;e.preventDefault()}
+  else if(e.key==='Enter'||e.code==='Space'){e.preventDefault();if(!e.repeat)goPick()}
+});
+document.addEventListener('keyup',e=>{delete held[e.key]});
+function planetAt(x,y){let best=null,bd=1e9;pos.forEach((p,i)=>{const d=Math.hypot(p.x-x,p.y-y);if(d<Math.max(p.r+10,30)&&d<bd){bd=d;best=i}});return best}
+function aim(e){
+  const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,i=planetAt(x,y);
+  rocket.target=i===null?{x,y}:{i};rocket.park=null;idle=0;if(i!==null)pick=i;
+}
+cv.addEventListener('pointerdown',e=>{if(state!=='play'||open!==null||(api&&api.paused))return;e.preventDefault();dragging=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}aim(e)});
+cv.addEventListener('pointermove',e=>{if(dragging&&state==='play'&&open===null)aim(e)});
+['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,()=>{dragging=false}));
+function goPick(){if(state!=='play'||open!==null)return;if(rocket.park===pick){openCard(pick);return}rocket.target={i:pick};rocket.park=null;idle=0}
+function cycle(d){if(state!=='play'||open!==null)return;pick=(pick+d+N)%N;beep(500+pick*30,.06,.07)}
+function stick(x,y){if(state!=='play'||open!==null)return;rocket.vx+=x*.34;rocket.vy+=y*.34;rocket.target=null;rocket.park=null;if(idle<0||x||y)idle=0}
+$('iClose').onclick=closeCard;
+$('iRead').onclick=()=>say(askText);
+$('mission').onclick=()=>{if(mission!==null)say(BODIES[mission].clue)};
+
+/* ── update ── */
+function tick(){
+  if(state==='menu'){tickN++;return}
+  if(open!==null)return;
+  tickN++;
+  let kx=0,ky=0;for(const k in held)if(KEYS[k]){kx+=KEYS[k][0];ky+=KEYS[k][1]}
+  if(kx||ky)stick(clamp(kx,-1,1),clamp(ky,-1,1));
+  const t=rocket.target, top=Math.max(4,Math.min(Ht,W)*.012);
+  if(t){
+    const p=t.i!==undefined?pos[t.i]:t, dx=p.x-rocket.x, dy=p.y-rocket.y, d=Math.hypot(dx,dy);
+    const sp=Math.min(Math.max(4,top*1.35),d*.09+.8);
+    if(d>1.5){rocket.vx+=(dx/d*sp-rocket.vx)*.2;rocket.vy+=(dy/d*sp-rocket.vy)*.2}
+    if(t.i!==undefined&&d<Math.max(6,p.r*.5)){openCard(t.i);return}
+    if(t.i===undefined&&d<3&&!dragging){rocket.target=null;idle=0}
+  }
+  rocket.vx*=.94;rocket.vy*=.94;
+  const v=Math.hypot(rocket.vx,rocket.vy), max=Math.max(5,top*1.5);
+  if(v>max){rocket.vx*=max/v;rocket.vy*=max/v}
+  rocket.x=clamp(rocket.x+rocket.vx,10,W-10);rocket.y=clamp(rocket.y+rocket.vy,10,Ht-10);
+  if(v>.35){const want=Math.atan2(rocket.vy,rocket.vx);let da=want-rocket.a;da=Math.atan2(Math.sin(da),Math.cos(da));rocket.a+=da*.25;
+    if(tickN%2===0)trail.push({x:rocket.x-Math.cos(rocket.a)*16,y:rocket.y-Math.sin(rocket.a)*16,t:0})}
+  for(let i=trail.length-1;i>=0;i--)if(++trail[i].t>26)trail.splice(i,1);
+  // parked on a planet by free flight: stop there to land
+  if(!t&&rocket.park===null){
+    const i=planetAt(rocket.x,rocket.y);
+    if(i!==null&&Math.hypot(pos[i].x-rocket.x,pos[i].y-rocket.y)<pos[i].r*.8&&v<.6){if(++idle>30){openCard(i);return}}else idle=0;
+  }
+  pickups.forEach(s=>{
+    if(s.wait>0){if(--s.wait<=0)placeStar(s);return}
+    if(Math.hypot(s.x-rocket.x,s.y-rocket.y)<22){stars++;write('space_stars',stars);beep(880,.1,.1);beep(1175,.12,.08,.07);
+      for(let i=0;i<8;i++)bits.push({x:s.x,y:s.y,vx:Math.cos(i*.785)*2.4,vy:Math.sin(i*.785)*2.4,t:0});s.wait=150;hud()}
   });
+  for(let i=bits.length-1;i>=0;i--){const b=bits[i];b.x+=b.vx;b.y+=b.vy;if(++b.t>24)bits.splice(i,1)}
 }
 
-let openedAt=0;
-function openPlanet(p){
-  openedAt=Date.now();
-  document.getElementById('detailView').scrollTop=0;
-  document.getElementById('detailView').style.display='flex';
-  document.getElementById('detailPlanet').textContent=p.emoji;
-  document.getElementById('detailName').textContent=p.name;
-  document.getElementById('detailFact').textContent=p.fact;
-  document.getElementById('miniResult').textContent='';
-  // Quiz
-  const q=p.quiz;
-  document.getElementById('miniTitle').textContent='❓ '+q.q;
-  const answers=[q.a,...q.wrong].sort(()=>Math.random()-.5);
-  const btns=document.getElementById('miniBtns');btns.innerHTML='';
-  answers.forEach(ans=>{
-    const btn=document.createElement('button');btn.className='mini-btn';btn.textContent=ans;
-    btn.addEventListener('pointerdown',()=>{
-      if(ans===q.a){
-        document.getElementById('miniResult').textContent='🌟 Correct! You\'re a space genius!';
-        btn.style.background='rgba(105,255,71,.3)';
-        visited.add(p.name);
-        localStorage.setItem('space_visited',JSON.stringify([...visited]));
-        document.getElementById('visited').textContent=visited.size;
-        if(navigator.vibrate)navigator.vibrate([20,10,30]);
-      }else{
-        document.getElementById('miniResult').textContent='Not quite! Try again! 🚀';
-        btn.style.background='rgba(255,107,107,.2)';
-      }
-    });
-    btns.appendChild(btn);
+/* ── drawing ── */
+function ball(g,x,y,r,c){const gr=g.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r);gr.addColorStop(0,c[0]);gr.addColorStop(1,c[1]);g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+function drawBody(g,i,x,y,r,t){
+  const b=BODIES[i];g.save();
+  if(i===0){const gl=g.createRadialGradient(x,y,r*.7,x,y,r*1.4);gl.addColorStop(0,'rgba(255,200,40,.75)');gl.addColorStop(1,'rgba(255,160,0,0)');g.fillStyle=gl;g.beginPath();g.arc(x,y,r*(1.38+Math.sin(t*.05)*.04),0,7);g.fill()}
+  const ring=(back)=>{g.lineWidth=r*.2;g.strokeStyle='rgba(240,214,150,.95)';g.beginPath();g.ellipse(x,y,r*1.7,r*.46,-.32,back?Math.PI:0,back?Math.PI*2:Math.PI);g.stroke();
+    g.lineWidth=r*.07;g.strokeStyle='rgba(180,150,100,.9)';g.beginPath();g.ellipse(x,y,r*1.42,r*.37,-.32,back?Math.PI:0,back?Math.PI*2:Math.PI);g.stroke()};
+  if(i===7)ring(true);
+  ball(g,x,y,r,b.c);
+  g.save();g.beginPath();g.arc(x,y,r,0,7);g.clip();
+  const spot=(dx,dy,rx,ry,col)=>{g.fillStyle=col;g.beginPath();g.ellipse(x+dx*r,y+dy*r,rx*r,ry*r,0,0,7);g.fill()};
+  if(i===0){spot(-.3,.25,.14,.1,'rgba(255,140,0,.45)');spot(.4,-.2,.1,.08,'rgba(255,140,0,.45)');spot(.15,.5,.08,.06,'rgba(255,140,0,.4)')}
+  if(i===1||i===4){[[-.35,-.2,.22],[.32,.28,.18],[.18,-.45,.12],[-.15,.45,.13],[.55,-.1,.09]].forEach(([a,c,s])=>spot(a,c,s,s,'rgba(70,64,70,.3)'))}
+  if(i===2){[-.5,-.1,.35].forEach((o,k)=>spot(k*.2-.2,o,1.1,.12,'rgba(255,250,225,.5)'))}
+  if(i===3){spot(-.35,-.25,.38,.28,'#53b94e');spot(-.15,.2,.2,.32,'#53b94e');spot(.48,.1,.3,.24,'#53b94e');spot(.1,-.92,.5,.16,'#fff');spot(.15,-.05,.5,.07,'rgba(255,255,255,.65)');spot(-.3,.62,.45,.06,'rgba(255,255,255,.6)')}
+  if(i===5){spot(0,-.93,.42,.2,'#fff');spot(-.25,.05,.34,.2,'rgba(120,30,10,.35)');spot(.35,.35,.22,.14,'rgba(120,30,10,.3)')}
+  if(i===6){[[-.55,.13,'#a5683c'],[-.2,.09,'#fff0d4'],[.12,.14,'#b8794a'],[.55,.1,'#e8c294']].forEach(([o,h,c])=>spot(0,o,1.2,h,c));spot(.3,.34,.26,.15,'#c4432b')}
+  if(i===7){spot(0,-.35,1.2,.12,'rgba(160,120,60,.35)');spot(0,.2,1.2,.1,'rgba(160,120,60,.28)')}
+  if(i===9){spot(-.2,.15,.26,.15,'rgba(10,20,90,.55)');spot(.15,-.35,.5,.06,'rgba(255,255,255,.55)')}
+  g.fillStyle='rgba(0,0,30,.16)';g.beginPath();g.arc(x+r*.55,y+r*.45,r,0,7);g.arc(x,y,r*1.5,0,7,true);g.fill();
+  g.restore();
+  if(i===7)ring(false);
+  if(i===8){g.strokeStyle='rgba(220,255,255,.6)';g.lineWidth=Math.max(1.5,r*.05);g.beginPath();g.ellipse(x,y,r*.34,r*1.45,.12,0,7);g.stroke()}
+  g.restore();
+}
+function draw(){
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const bg=ctx.createLinearGradient(0,0,W,Ht);bg.addColorStop(0,'#0b0a2c');bg.addColorStop(.6,'#15104a');bg.addColorStop(1,'#050418');ctx.fillStyle=bg;ctx.fillRect(0,0,W,Ht);
+  ctx.fillStyle='#fff';for(let i=0;i<110;i++){ctx.globalAlpha=.2+.55*Math.abs(Math.sin(tickN*.015+i*1.7));const s=i%11?1.4:2.6;ctx.fillRect((i*137.5)%W,(i*89.3+i*i*7)%Ht,s,s)}ctx.globalAlpha=1;
+  if(!pos.length)return;
+  ctx.setLineDash([3,9]);ctx.lineWidth=2.5;ctx.strokeStyle='rgba(150,180,255,.35)';ctx.beginPath();pos.forEach((p,i)=>ctx[i?'lineTo':'moveTo'](p.x,p.y));ctx.stroke();ctx.setLineDash([]);
+  pos.forEach((p,i)=>{
+    const b=BODIES[i];drawBody(ctx,i,p.x,p.y,p.r,tickN);
+    if(state==='play'&&i===pick&&document.body.classList.contains('pad-mode')){ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.setLineDash([8,6]);ctx.lineDashOffset=-tickN*.6;ctx.beginPath();ctx.arc(p.x,p.y,p.r+11,0,7);ctx.stroke();ctx.setLineDash([])}
+    const fs=clamp(Math.min(W,Ht)*.032,11,17);ctx.font=fs+"px 'Fredoka One',system-ui,sans-serif";ctx.textAlign='center';ctx.textBaseline='top';
+    const name=(got.has(b.n)?'🏅 ':'')+b.n, ly=Math.min(Ht-fs-4,p.y+p.r*(i===8?1.45:1.05)+4);
+    ctx.lineWidth=4;ctx.lineJoin='round';ctx.strokeStyle='rgba(5,4,24,.85)';ctx.strokeText(name,p.x,ly);ctx.fillStyle=got.has(b.n)?'#ffd700':'#e4deff';ctx.fillText(name,p.x,ly);
   });
+  if(state!=='play')return;
+  pickups.forEach((s,k)=>{if(s.wait>0)return;ctx.save();ctx.translate(s.x,s.y);ctx.rotate(Math.sin(tickN*.04+k)*.4);const R=9+Math.sin(tickN*.1+k)*1.2;ctx.fillStyle='#ffd700';ctx.beginPath();
+    for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,q=i%2?R*.45:R;ctx.lineTo(Math.cos(a)*q,Math.sin(a)*q)}ctx.closePath();ctx.fill();ctx.restore()});
+  trail.forEach(p=>{ctx.globalAlpha=Math.max(0,1-p.t/26)*.8;ctx.fillStyle=p.t<8?'#ffd23f':'#ff7a45';ctx.beginPath();ctx.arc(p.x,p.y,Math.max(1,6-p.t*.18),0,7);ctx.fill()});ctx.globalAlpha=1;
+  bits.forEach(b=>{ctx.globalAlpha=1-b.t/24;ctx.fillStyle='#fff3a0';ctx.fillRect(b.x-2,b.y-2,4,4)});ctx.globalAlpha=1;
+  drawRocket();
+}
+function drawRocket(){
+  const s=clamp(Math.min(W,Ht)/420,.85,1.5), parked=rocket.park!==null;
+  ctx.save();ctx.translate(rocket.x,rocket.y+(parked?Math.sin(tickN*.07)*2:0));ctx.rotate(rocket.a);ctx.scale(s,s);
+  if(Math.hypot(rocket.vx,rocket.vy)>.35){ctx.fillStyle='#ffb02e';ctx.beginPath();ctx.moveTo(-13,-6);ctx.lineTo(-25-Math.random()*8,0);ctx.lineTo(-13,6);ctx.fill()}
+  ctx.fillStyle='#ff4d78';ctx.beginPath();ctx.moveTo(-4,-8);ctx.lineTo(-16,-16);ctx.lineTo(-13,-3);ctx.fill();ctx.beginPath();ctx.moveTo(-4,8);ctx.lineTo(-16,16);ctx.lineTo(-13,3);ctx.fill();
+  ctx.fillStyle='#f4f6ff';ctx.strokeStyle='#30307a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(22,0);ctx.quadraticCurveTo(10,-14,-14,-8);ctx.lineTo(-14,8);ctx.quadraticCurveTo(10,14,22,0);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#38d6ff';ctx.beginPath();ctx.arc(4,0,5,0,7);ctx.fill();ctx.stroke();
+  ctx.restore();
 }
 
-function closeDetail(){if(Date.now()-openedAt<450)return;document.getElementById('detailView').style.display='none';}
-window.addEventListener('resize',()=>{if(document.querySelector('.planet'))buildMap();});
+/* ── start ── */
+let api=null;
+const cfg={
+  overlay:'#overlay', running:()=>state==='play',
+  pausable:true, onPause:on=>{if(on){clearHeld();dragging=false;hush()}},
+  onFit:layout, draw:()=>{if(api)draw()},
+  stick:false, analog:(x,y,f)=>stick(clamp(x*f,-1.5,1.5),clamp(y*f,-1.5,1.5)),
+  pad:{up:'ArrowUp',down:'ArrowDown',left:'ArrowLeft',right:'ArrowRight',a:goPick,lb:()=>cycle(-1),rb:()=>cycle(1),
+       y:()=>{if(open!==null)say(askText);else $('mission').click()},b:()=>{if(open!==null)closeCard()}}
+};
+api=ArcadeShell.init(cfg);
+hud();$('resetBtn').hidden=!got.size;
+api.loop(tick,draw);
+window.addEventListener('pagehide',hush);
+window.__g={api,rocket,BODIES,startGame,openCard,closeCard,goPick,cycle,
+  get s(){return {state,open,mission,pick,stars,badges:got.size,W,H:Ht,paused:api.paused}},get pos(){return pos},get pickups(){return pickups}};
+
 </script></body></html>

@@ -1,7 +1,7 @@
 # arcade
 Arcade for Cathy's Neighborhood — a kids' game library that installs as an app and works offline.
 
-**Version:** v18 · LAZLAB Creations · lazlab.io@gmail.com
+**Version:** v19 · LAZLAB Creations · lazlab.io@gmail.com
 
 ## Game controllers
 Pair a Bluetooth or USB controller, open a game and press any button.
@@ -10,7 +10,8 @@ Supported so far: Kart Racer, Slither Munch, Hoppy Dash, Star Smasher, Memory Ma
 Unicorn Run, Scoop Rush, Balloon Pop,
 Fruit Catch, Shark Dodge, Flutter Fly, Paddle Battle, Candy Match, Color Sort, Pop It Frenzy, Echo Echo,
 Whack-a-Mole, Piano Stars, Word Builder, Bakery Boss, Paint by Number, Connect the Stars, Castle Builder,
-Fish Tank, Beat Tap, Maze Runner, Chomp Chase, Block Bash, Star Blaster, Claw Master, Chick Fling, Sling Birds, Barrel Bash.
+Fish Tank, Beat Tap, Maze Runner, Chomp Chase, Block Bash, Star Blaster, Claw Master, Chick Fling, Sling Birds, Barrel Bash,
+Space Explorer.
 
 | Control | What it does |
 |---|---|
@@ -28,6 +29,7 @@ Fish Tank, Beat Tap, Maze Runner, Chomp Chase, Block Bash, Star Blaster, Claw Ma
 | Star Blaster | Stick or D-pad flies, hold A to fire |
 | Maze Runner | D-pad walks, Y picks a new maze |
 | Barrel Bash | D-pad or stick walks and climbs, A jumps |
+| Space Explorer | Stick flies, LB / RB pick a planet, A goes there, B closes a card, Y reads aloud |
 | Chick Fling / Sling Birds | Stick or D-pad aims, A flings (A again in the air for special birds), Y opens levels |
 
 Touching the screen brings the on-screen buttons back.
@@ -51,6 +53,11 @@ move to the next, with taller orders. Keyboard: number keys pick tubs, P pauses.
 Climb the treehouse and rescue the kitten while a raccoon rolls barrels down. Jump a barrel for a bonus;
 the boxing glove lets you bash them for a few seconds. Easy has two ladders per floor and barrels stay on
 the floors; Medium and Hard barrels sometimes roll down ladders. Keyboard: arrows or WASD, Space jumps.
+
+## Space Explorer (`spaceexplorer.html`, v2.0)
+Fly a rocket around the Sun, the eight planets and the Moon (tap a planet, drag, or use a controller).
+Each stop has three facts, one question and a badge; missions give clues such as "Find the Red Planet".
+"Read to me" speaks the card where the device has a voice. Badges are saved on the device.
 
 ## Releasing
 Bump `VERSION` in `sw.js` and the footer number in `index.html`; add any new shared file to `CORE`.
