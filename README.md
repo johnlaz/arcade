@@ -1,7 +1,7 @@
 # arcade
 Arcade for Cathy's Neighborhood — a kids' game library that installs as an app and works offline.
 
-**Version:** v14 · LAZLAB Creations · lazlab.io@gmail.com
+**Version:** v15 · LAZLAB Creations · lazlab.io@gmail.com
 
 ## Game controllers
 Pair a Bluetooth or USB controller, open a game and press any button.
@@ -9,7 +9,8 @@ Pair a Bluetooth or USB controller, open a game and press any button.
 Supported so far: Kart Racer, Slither Munch, Hoppy Dash, Star Smasher, Memory Magic, Dino Jump,
 Unicorn Run, Scoop Rush, Balloon Pop,
 Fruit Catch, Shark Dodge, Flutter Fly, Paddle Battle, Candy Match, Color Sort, Pop It Frenzy, Echo Echo,
-Whack-a-Mole, Piano Stars, Word Builder, Bakery Boss.
+Whack-a-Mole, Piano Stars, Word Builder, Bakery Boss, Paint by Number, Connect the Stars, Castle Builder,
+Fish Tank, Beat Tap.
 
 | Control | What it does |
 |---|---|
@@ -19,6 +20,10 @@ Whack-a-Mole, Piano Stars, Word Builder, Bakery Boss.
 | Dino Jump / Unicorn Run | Left / right changes path, A or up jumps |
 | Scoop Rush | D-pad picks a tub, A adds it to the cone |
 | Memory Magic only | Y new deal, LB / RB change level |
+| Paint by Number | D-pad moves, hold A to paint, LB / RB change colour, Y picks a picture |
+| Connect the Stars | D-pad picks a star, A connects, LB / RB change sky |
+| Fish Tank | D-pad picks, A buys, Y feeds |
+| Beat Tap | Lanes left to right: ◀ ▲ Y A |
 
 Touching the screen brings the on-screen buttons back.
 

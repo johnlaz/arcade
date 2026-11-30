@@ -1,126 +1,111 @@
 <!DOCTYPE html><html lang="en"><head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <title>🏰 Castle Builder!</title>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{background:linear-gradient(180deg,#1a0050 0%,#2d0080 50%,#1a0030 100%);overflow:hidden;height:100dvh;width:100vw;user-select:none;font-family:'Fredoka One',cursive}
-#hud{position:fixed;top:0;left:0;right:0;height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:rgba(0,0,0,.35);backdrop-filter:blur(10px);z-index:10}
-.back-btn{background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.2);border-radius:50%;width:40px;height:40px;color:#fff;font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none}
-.hud-title{font-size:1rem;color:#fff}
-.hud-info{font-size:.9rem;color:#FFD700}
-#canvas{position:fixed;top:52px;left:0;width:100%;height:calc(100dvh - 52px);display:block;cursor:pointer}
-#overlay{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(10,0,30,.9);backdrop-filter:blur(14px)}
-.ov-ico{font-size:4.5rem;animation:bob 1.5s ease-in-out infinite alternate}
-@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-10px)}}
-.ov-title{font-size:2rem;color:#FFD700;text-align:center}
-.ov-sub{font-size:.9rem;color:rgba(255,255,255,.7);text-align:center;font-family:'Nunito',sans-serif;font-weight:700;max-width:280px}
-.ov-score{font-size:1.2rem;color:#C77DFF}
-.play-btn{background:linear-gradient(135deg,#FFD700,#FF9500);border:none;border-radius:22px;padding:13px 34px;font-size:1.1rem;color:#fff;cursor:pointer;touch-action:manipulation;box-shadow:0 5px 18px rgba(255,215,0,.4)}
-.play-btn:active{transform:scale(.94)}
-</style></head><body>
-<div id="hud">
-  <a href="index.html" class="back-btn">🏠</a>
-  <div class="hud-title">🏰 Castle Builder!</div>
-  <div class="hud-info">Floor <span id="floor">0</span> | Best <span id="best">0</span></div>
+body{background:linear-gradient(180deg,#14003c,#2d0070) fixed;color:#fff;font-family:'Fredoka One',system-ui,sans-serif}
+.sh-hud .pill{background:rgba(255,255,255,.09);border:2px solid rgba(255,255,255,.17);text-align:center}
+.sh-hud .lbl{color:#d9ccff;text-transform:uppercase}.sh-hud .val{color:#ffd700}
+#overlay{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:rgba(10,5,30,.72)}
+#overlay.hidden{display:none}
+button{font-family:inherit;color:inherit;padding:0}
+#canvas{border-radius:18px;display:block;box-shadow:0 8px 30px rgba(0,0,0,.45);cursor:pointer}
+</style>
+<link rel="stylesheet" href="arcade-shell.css"></head><body class="shell full">
+<div class="sh">
+  <a href="index.html" class="sh-home" aria-label="Home">🏠</a>
+  <div class="sh-hud"><div class="pill"><div class="lbl">🧱 Floor</div><div class="val" id="floor">0</div></div><div class="pill"><div class="lbl">🏆 Best</div><div class="val" id="best">0</div></div></div>
+  <div class="sh-slot"></div>
+  <main class="sh-stage"><canvas id="canvas" aria-label="Castle"></canvas></main>
 </div>
-<canvas id="canvas"></canvas>
-<div id="overlay">
-  <div class="ov-ico">🏰</div>
-  <div class="ov-title">Castle Builder!</div>
-  <div class="ov-sub">Tap to drop the block!<br>Stack them as high as you can!<br>Missing cuts the block smaller!</div>
-  <div class="ov-score" id="finalScore"></div>
-  <button class="play-btn" onclick="startGame()">Build! 🧱</button>
-</div>
+<div id="overlay"><div class="sh-card sh-auto">
+  <div class="sh-em" id="ovEm">🏰</div>
+  <div class="sh-ti" id="ovTitle">Castle Builder!</div>
+  <div class="sh-sub" id="ovSub">Tap to drop each block. Line it up well — the overhang gets chopped off!<br>A perfect drop makes your block grow back.<br><span class="pad-hint">🎮 A drops · Start pauses</span></div>
+  <div class="sh-scr" id="finalScore"></div>
+  <button type="button" class="sh-go" id="goBtn" onclick="startGame()">🧱 Build!</button>
+</div></div>
+<script src="arcade-shell.js"></script>
 <script>
-const canvas=document.getElementById('canvas');
-const ctx=canvas.getContext('2d');
-let W,H,blocks=[],moving={x:0,w:0,dir:1,speed:3},floor=0,best=+localStorage.getItem('castle_best')||0,raf,running=false,gameOver=false;
-const BLOCK_H=40;
-const EMOJIS=['🧱','🪨','💎','🌟','👑','🏰'];
-const COLORS=['#C2A060','#8B7355','#4FC3F7','#FFD700','#C77DFF','#FF6B9D'];
+'use strict';
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 
-function resize(){W=canvas.width=canvas.offsetWidth;H=canvas.height=canvas.offsetHeight;}
-window.addEventListener('resize',resize);
+let AC=null;
+function beep(f,d,type,vol){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+  const o=AC.createOscillator(),g=AC.createGain();o.type=type||'triangle';o.frequency.value=f;g.gain.setValueAtTime(vol||.14,AC.currentTime);
+  g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d);}catch(e){}}
+function buzz(n){try{if(navigator.vibrate)navigator.vibrate(n)}catch(e){}}
+function crisp(c,w,h){const d=Math.min(window.devicePixelRatio||1,3);c.style.width=w+'px';c.style.height=h+'px';
+  c.width=Math.round(w*d);c.height=Math.round(h*d);const x=c.getContext('2d');x.setTransform(c.width/w,0,0,c.height/h,0,0);return x;}
+function load(k,def){try{const v=JSON.parse(localStorage.getItem(k));return v===null?def:v}catch(e){return def}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 
+const BH=40,LANE=200,BASE=200;
+const COLORS=['#C2A060','#9B8365','#4FC3F7','#FFD700','#C77DFF','#FF6B9D'];
+const ICONS=['🧱','🪨','💎','🌟','👑','🏰'];
+let lw=440,lh=700,blocks=[],m=null,floor=0,running=false,cam=0,bits=[],says=null,best=0,stars=[];
+try{best=+localStorage.getItem('castle_best')||0}catch(e){}
+const cv=$('canvas'),g=cv.getContext('2d');
+for(let i=0;i<60;i++)stars.push({x:Math.random(),y:Math.random(),r:.6+Math.random()*1.4});
+const yOf=i=>lh-16-(i+1)*BH+cam;
 function startGame(){
-  document.getElementById('overlay').style.display='none';resize();
-  blocks=[];floor=0;gameOver=false;
-  // Base block
-  const baseW=Math.min(W*.5,200);
-  blocks.push({x:(W-baseW)/2,y:H-BLOCK_H,w:baseW,color:COLORS[0],emoji:EMOJIS[0]});
-  newMoving();running=true;document.getElementById('floor').textContent=0;loop();
+  $('overlay').classList.add('hidden');blocks=[{x:-BASE/2,w:BASE,c:0}];floor=0;cam=0;bits=[];says=null;running=true;next();hud();
 }
-
-function newMoving(){
-  moving.reached=false;
-  const lastW=blocks[blocks.length-1].w;
-  moving.w=lastW;moving.dir=Math.random()>.5?1:-1;moving.x=moving.dir>0?-lastW:W;
-  moving.speed=Math.min(3+floor*.15,8);
-  moving.color=COLORS[floor%COLORS.length];moving.emoji=EMOJIS[floor%EMOJIS.length];
+function next(){
+  const w=blocks[blocks.length-1].w,dir=Math.random()<.5?1:-1;
+  m={mc:-dir*LANE,w,dir,speed:Math.min(2.8+floor*.15,8),c:(floor+1)%COLORS.length,reached:false};
 }
-
+function overlap(){const l=blocks[blocks.length-1],x=m.mc-m.w/2,a=Math.max(x,l.x),b=Math.min(x+m.w,l.x+l.w);return{a,w:b-a,l,x}}
 function drop(){
-  if(!running||gameOver)return;
-  const last=blocks[blocks.length-1];
-  const overlap={x:Math.max(moving.x,last.x),r:Math.min(moving.x+moving.w,last.x+last.w)};
-  const ow=overlap.r-overlap.x;
-  if(!moving.reached){ if(ow>0) moving.reached=true; else if((moving.dir>0)===(moving.x<last.x)) return; }
-  if(ow<=0){endGame();return;}
-  // Place block
-  const newY=last.y-BLOCK_H;
-  blocks.push({x:overlap.x,y:newY,w:ow,color:moving.color,emoji:moving.emoji});
-  floor++;document.getElementById('floor').textContent=floor;
-  if(navigator.vibrate)navigator.vibrate(12);
-  // Scroll camera if getting high
-  if(newY<H*.4)blocks.forEach(b=>b.y+=H*.25);
-  newMoving();
+  if(!running||api.paused||!m)return;
+  const o=overlap();
+  if(o.w<=2){if(!m.reached)return;bits.push({x:o.x,w:m.w,y:yOf(blocks.length),vy:0,c:m.c});m=null;beep(120,.4,'sawtooth',.15);buzz(60);end();return;}
+  let x=o.a,w=o.w;
+  if(Math.abs(o.x-o.l.x)<=6){w=Math.min(BASE,o.l.w+8);x=o.l.x-(w-o.l.w)/2;says={t:50,text:'Perfect! ✨'};beep(880,.12);setTimeout(()=>beep(1320,.18),90);}
+  else{const cutX=o.x<o.l.x?o.x:o.a+o.w;bits.push({x:cutX,w:m.w-o.w,y:yOf(blocks.length),vy:0,c:m.c});beep(300+floor*14,.12,'square',.08);}
+  blocks.push({x,w,c:m.c});floor++;buzz(12);hud();next();
 }
-
-function loop(){
-  if(!running)return;
-  raf=requestAnimationFrame(loop);
-  ctx.clearRect(0,0,W,H);
-  // Sky gradient
-  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1a0050');g.addColorStop(1,'#2d0080');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-  // Stars
-  if(!loop.stars){loop.stars=[];for(let i=0;i<50;i++)loop.stars.push({x:Math.random()*W,y:Math.random()*H*.7,r:Math.random()*1.5});}
-  loop.stars.forEach(s=>{ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fillStyle='rgba(255,255,255,.6)';ctx.fill();});
-  // Ground
-  ctx.fillStyle='#3a2000';ctx.fillRect(0,H-6,W,6);
-  // Placed blocks
-  blocks.forEach((b,i)=>{
-    const g2=ctx.createLinearGradient(b.x,b.y,b.x+b.w,b.y+BLOCK_H);
-    g2.addColorStop(0,b.color+'cc');g2.addColorStop(1,b.color+'88');
-    ctx.fillStyle=g2;ctx.fillRect(b.x,b.y,b.w,BLOCK_H);
-    ctx.strokeStyle='rgba(255,255,255,.2)';ctx.lineWidth=1.5;ctx.strokeRect(b.x,b.y,b.w,BLOCK_H);
-    if(b.w>30){ctx.font=`${Math.min(BLOCK_H*.7,b.w*.4)}px serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(b.emoji,b.x+b.w/2,b.y+BLOCK_H/2);}
-  });
-  // Moving block
-  if(!gameOver){
-    moving.x+=moving.dir*moving.speed;
-    if(moving.x>W)moving.dir=-1;if(moving.x+moving.w<0)moving.dir=1;
-    const my=blocks[blocks.length-1].y-BLOCK_H;
-    const g3=ctx.createLinearGradient(moving.x,my,moving.x+moving.w,my+BLOCK_H);
-    g3.addColorStop(0,moving.color+'dd');g3.addColorStop(1,moving.color+'99');
-    ctx.fillStyle=g3;ctx.fillRect(moving.x,my,moving.w,BLOCK_H);
-    ctx.strokeStyle='rgba(255,255,255,.4)';ctx.lineWidth=2;ctx.strokeRect(moving.x,my,moving.w,BLOCK_H);
-    if(moving.w>30){ctx.font=`${Math.min(BLOCK_H*.7,moving.w*.4)}px serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(moving.emoji,moving.x+moving.w/2,my+BLOCK_H/2);}
-  }
-  // Floor counter
-  ctx.fillStyle='rgba(255,255,255,.7)';ctx.font='18px Fredoka One';ctx.textAlign='center';
-  ctx.fillText(`Floor ${floor}`,W/2,60);
+function end(){
+  running=false;const record=floor>best;
+  if(record){best=floor;try{localStorage.setItem('castle_best',best)}catch(e){}}hud();
+  setTimeout(()=>{if(running)return;$('ovEm').textContent=floor>=15?'👑':'🏰';
+    $('ovTitle').textContent=floor>=15?'Castle Master!':floor>=8?'Great Builder!':'Keep Building!';
+    $('finalScore').textContent='Floor '+floor+(record&&floor?' — new best! 🎉':' · Best '+best);$('goBtn').textContent='🧱 Build again';
+    $('overlay').classList.remove('hidden');},850);
 }
-
-function endGame(){
-  gameOver=true;running=false;cancelAnimationFrame(raf);
-  if(floor>best){best=floor;localStorage.setItem('castle_best',floor);document.getElementById('best').textContent=floor;}
-  const ov=document.getElementById('overlay');ov.style.display='flex';
-  ov.querySelector('.ov-title').textContent=floor>=15?'Castle Master! 👑':floor>=8?'Great Builder! 🏰':'Keep Building! 🧱';
-  document.getElementById('finalScore').textContent=`Reached Floor ${floor}! Best: ${best}`;
+function hud(){$('floor').textContent=floor;$('best').textContent=best;}
+function tick(){
+  bits.forEach(b=>{b.vy+=.5;b.y+=b.vy;});bits=bits.filter(b=>b.y<lh+60);
+  if(says&&--says.t<=0)says=null;
+  const want=Math.max(0,(blocks.length+1)*BH-lh*.55);cam+=(want-cam)*.08;
+  if(!running||!m)return;
+  m.mc+=m.dir*m.speed;
+  if(m.mc>=LANE){m.mc=LANE;m.dir=-1;}if(m.mc<=-LANE){m.mc=-LANE;m.dir=1;}
+  if(overlap().w>2)m.reached=true;
 }
+function block(x,y,w,c,icon,hi){
+  const X=lw/2+x;g.fillStyle=COLORS[c];g.fillRect(X,y,w,BH-1);
+  g.fillStyle='rgba(255,255,255,.28)';g.fillRect(X,y,w,6);g.fillStyle='rgba(0,0,0,.22)';g.fillRect(X,y+BH-8,w,7);
+  g.strokeStyle=hi?'#fff':'rgba(0,0,0,.35)';g.lineWidth=hi?2.5:1.5;g.strokeRect(X,y,w,BH-1);
+  if(icon&&w>30){g.font='22px serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';g.fillText(ICONS[c],X+w/2,y+BH/2);}
+}
+function draw(){
+  const sky=g.createLinearGradient(0,0,0,lh);sky.addColorStop(0,'#140040');sky.addColorStop(1,'#4a1a9a');g.fillStyle=sky;g.fillRect(0,0,lw,lh);
+  stars.forEach(s=>{g.beginPath();g.arc(s.x*lw,(s.y*lh+cam*.2)%lh,s.r,0,7);g.fillStyle='rgba(255,255,255,.6)';g.fill();});
+  const gy=lh-16+cam;if(gy<lh){g.fillStyle='#2f8f46';g.fillRect(0,gy,lw,lh-gy);g.fillStyle='#46b862';g.fillRect(0,gy,lw,5);}
+  blocks.forEach((b,i)=>{const y=yOf(i);if(y<lh)block(b.x,y,b.w,b.c,true);});
+  if(m&&running)block(m.mc-m.w/2,yOf(blocks.length),m.w,m.c,true,true);
+  bits.forEach(b=>block(b.x,b.y,b.w,b.c,false));
+  if(says){g.font="30px 'Fredoka One',system-ui,sans-serif";g.fillStyle='#ffd700';g.textAlign='center';g.textBaseline='middle';g.fillText(says.text,lw/2,Math.max(50,yOf(blocks.length)-40));}
+}
+cv.addEventListener('pointerdown',e=>{e.preventDefault();drop();});
+document.addEventListener('keydown',e=>{if(!running)return;if(e.key===' '||e.key==='Enter'||e.key==='ArrowDown'){e.preventDefault();if(!e.repeat)drop();}});
+const api=ArcadeShell.init({overlay:'#overlay',running:()=>running,pausable:true,canvas:cv,
+  size:(w,h)=>{const a=w/h;return a>1?[clamp(Math.round(520*a),520,960),520]:[440,clamp(Math.round(440/a),520,960)]},
+  onSize:(w,h)=>{lw=w;lh=h;},draw:()=>draw(),pad:{a:drop,down:drop}});
+hud();api.loop(tick,draw);
+window.__g={get s(){return{running,floor,best,lw,lh,cam,mc:m&&m.mc,w:m&&m.w,last:blocks.length?blocks[blocks.length-1]:null,reached:m&&m.reached}},drop,align(off){if(m){const l=blocks[blocks.length-1];m.mc=l.x+l.w/2+(off||0);m.reached=true;}}};
 
-canvas.addEventListener('pointerdown',e=>{e.preventDefault();if(running&&!gameOver)drop();else if(!running)startGame();});
-document.getElementById('best').textContent=best;
-resize();
 </script></body></html>

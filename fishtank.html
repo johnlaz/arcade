@@ -1,156 +1,151 @@
 <!DOCTYPE html><html lang="en"><head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <title>🐠 Fish Tank!</title>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{background:linear-gradient(180deg,#001a3e 0%,#003366 40%,#006699 100%);overflow:hidden;height:100dvh;width:100vw;user-select:none;font-family:'Fredoka One',cursive}
-#hud{position:fixed;top:0;left:0;right:0;height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:rgba(0,0,0,.35);backdrop-filter:blur(10px);z-index:10}
-.back-btn{background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.2);border-radius:50%;width:40px;height:40px;color:#fff;font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none}
-.hud-title{font-size:1rem;color:#fff}
-.hud-coins{font-size:.9rem;color:#FFD700}
-#canvas{position:fixed;top:52px;left:0;width:100%;height:calc(100dvh - 52px - 80px);display:block}
-#shop{position:fixed;bottom:0;left:0;right:0;height:80px;background:rgba(0,0,0,.5);backdrop-filter:blur(12px);display:flex;align-items:center;gap:8px;padding:8px 12px;overflow-x:auto;border-top:1px solid rgba(255,255,255,.1)}
-.shop-btn{flex-shrink:0;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.15);border-radius:14px;padding:6px 10px;cursor:pointer;touch-action:manipulation;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:60px}
-.shop-btn:active{background:rgba(255,255,255,.2)}
-.shop-ico{font-size:1.3rem}
-.shop-name{font-size:.52rem;color:rgba(255,255,255,.7)}
-.shop-cost{font-size:.6rem;color:#FFD700}
-#overlay{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(0,20,50,.9);backdrop-filter:blur(14px)}
-.ov-ico{font-size:4.5rem;animation:swim 2s ease-in-out infinite alternate}
-@keyframes swim{from{transform:translateX(-15px)}to{transform:translateX(15px)}}
-.ov-title{font-size:2rem;color:#00E5FF;text-align:center}
-.ov-sub{font-size:.9rem;color:rgba(255,255,255,.7);text-align:center;font-family:'Nunito',sans-serif;font-weight:700;max-width:280px}
-.play-btn{background:linear-gradient(135deg,#00E5FF,#0066cc);border:none;border-radius:22px;padding:13px 34px;font-size:1.1rem;color:#fff;cursor:pointer;touch-action:manipulation;box-shadow:0 5px 18px rgba(0,229,255,.4)}
-.play-btn:active{transform:scale(.94)}
-</style></head><body>
-<div id="hud">
-  <a href="index.html" class="back-btn">🏠</a>
-  <div class="hud-title">🐠 Fish Tank!</div>
-  <div class="hud-coins">🪙 <span id="coins">20</span></div>
+body{background:linear-gradient(180deg,#001a3e,#003a66) fixed;color:#fff;font-family:'Fredoka One',system-ui,sans-serif}
+.sh-hud .pill{background:rgba(255,255,255,.09);border:2px solid rgba(255,255,255,.17);text-align:center}
+.sh-hud .lbl{color:#d9ccff;text-transform:uppercase}.sh-hud .val{color:#ffd700}
+#overlay{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:rgba(10,5,30,.72)}
+#overlay.hidden{display:none}
+button{font-family:inherit;color:inherit;padding:0}
+#ft{position:absolute;inset:0;display:flex;flex-direction:column;gap:6px}
+#ft.land{flex-direction:row}
+#tank{flex:1;min-height:0;min-width:0;position:relative;border-radius:18px;overflow:hidden;border:2px solid rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center}
+#canvas{display:block}
+#msg{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.65);padding:5px 14px;border-radius:12px;font-size:14px;white-space:nowrap;pointer-events:none;max-width:96%;overflow:hidden}
+#msg:empty{display:none}
+#shop{flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;width:100%;max-width:640px;align-self:center}
+.land #shop{grid-template-columns:repeat(2,var(--bw,70px));grid-auto-rows:minmax(0,1fr);width:auto;align-self:stretch;max-height:420px;margin:auto 0}
+.shop-btn{background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.18);border-radius:14px;padding:3px 0;cursor:pointer;touch-action:manipulation;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:0;overflow:hidden;position:relative;min-width:0}
+.shop-btn:active{background:rgba(255,255,255,.25)}
+.shop-btn .ico{font-size:22px;line-height:1.1}
+.shop-btn .nm{font:700 10px/1.1 Nunito,system-ui,sans-serif;color:#cfe8ff;white-space:nowrap}
+.shop-btn .cost{font-size:12px;line-height:1.1;color:#ffd700}
+.shop-btn.poor{opacity:.5}
+#feedBtn{background:rgba(105,255,71,.18);border-color:rgba(105,255,71,.5)}
+#feedBtn i{position:absolute;left:0;bottom:0;height:4px;width:0;background:#69ff47}
+@media (max-height:520px){.land .shop-btn .nm{display:none}.land .shop-btn .ico{font-size:19px}}
+</style>
+<link rel="stylesheet" href="arcade-shell.css"></head><body class="shell full">
+<div class="sh">
+  <a href="index.html" class="sh-home" aria-label="Home">🏠</a>
+  <div class="sh-hud"><div class="pill"><div class="lbl">🪙 Coins</div><div class="val" id="coins">20</div></div><div class="pill"><div class="lbl">🐠 Fish</div><div class="val" id="count">0/12</div></div></div>
+  <div class="sh-slot"></div>
+  <main class="sh-stage"><div id="ft"><div id="tank"><canvas id="canvas" aria-label="Aquarium"></canvas><div id="msg" aria-live="polite"></div></div><div id="shop"></div></div></main>
 </div>
-<canvas id="canvas"></canvas>
-<div id="shop">
-  <div class="shop-btn" onclick="feed()"><div class="shop-ico">🦐</div><div class="shop-name">Feed</div><div class="shop-cost">Free</div></div>
-  <div class="shop-btn" onclick="buyFish('🐠',5)"><div class="shop-ico">🐠</div><div class="shop-name">Clownfish</div><div class="shop-cost">🪙5</div></div>
-  <div class="shop-btn" onclick="buyFish('🐡',8)"><div class="shop-ico">🐡</div><div class="shop-name">Pufferfish</div><div class="shop-cost">🪙8</div></div>
-  <div class="shop-btn" onclick="buyFish('🐟',4)"><div class="shop-ico">🐟</div><div class="shop-name">Blue Fish</div><div class="shop-cost">🪙4</div></div>
-  <div class="shop-btn" onclick="buyFish('🦈',15)"><div class="shop-ico">🦈</div><div class="shop-name">Shark</div><div class="shop-cost">🪙15</div></div>
-  <div class="shop-btn" onclick="buyFish('🐙',12)"><div class="shop-ico">🐙</div><div class="shop-name">Octopus</div><div class="shop-cost">🪙12</div></div>
-  <div class="shop-btn" onclick="buyFish('🦑',10)"><div class="shop-ico">🦑</div><div class="shop-name">Squid</div><div class="shop-cost">🪙10</div></div>
-  <div class="shop-btn" onclick="buyDecor('🪸',6)"><div class="shop-ico">🪸</div><div class="shop-name">Coral</div><div class="shop-cost">🪙6</div></div>
-  <div class="shop-btn" onclick="buyDecor('🌿',3)"><div class="shop-ico">🌿</div><div class="shop-name">Seaweed</div><div class="shop-cost">🪙3</div></div>
-  <div class="shop-btn" onclick="buyDecor('⭐',5)"><div class="shop-ico">⭐</div><div class="shop-name">Starfish</div><div class="shop-cost">🪙5</div></div>
-</div>
-<div id="overlay">
-  <div class="ov-ico">🐠</div>
-  <div class="ov-title">Fish Tank!</div>
-  <div class="ov-sub">Build your own aquarium!<br>Buy fish & decorations, feed your fish to earn coins!</div>
-  <button class="play-btn" onclick="startGame()">Open Tank! 🌊</button>
-</div>
+<div id="overlay"><div class="sh-card sh-auto">
+  <div class="sh-em" id="ovEm">🐠</div>
+  <div class="sh-ti" id="ovTitle">Fish Tank!</div>
+  <div class="sh-sub" id="ovSub">Build your own aquarium. Feed your fish to earn coins, then buy new friends and decorations. Your tank is saved.<br><span class="pad-hint">🎮 D-pad picks · A buys · Y feeds</span></div>
+  <div class="sh-scr" id="finalScore"></div>
+  <button type="button" class="sh-go" id="goBtn" onclick="startGame()">🌊 Open Tank!</button>
+</div></div>
+<script src="arcade-shell.js"></script>
 <script>
-const canvas=document.getElementById('canvas');
-const ctx=canvas.getContext('2d');
-let W,H,fish=[],decor=[],bubbles=[],coins=20,feedCooldown=0,raf,frame=0;
-let state=JSON.parse(localStorage.getItem('fishtank')||'null');
+'use strict';
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 
-function resize(){W=canvas.width=canvas.offsetWidth;H=canvas.height=canvas.offsetHeight;}
-window.addEventListener('resize',resize);
+let AC=null;
+function beep(f,d,type,vol){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+  const o=AC.createOscillator(),g=AC.createGain();o.type=type||'triangle';o.frequency.value=f;g.gain.setValueAtTime(vol||.14,AC.currentTime);
+  g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d);}catch(e){}}
+function buzz(n){try{if(navigator.vibrate)navigator.vibrate(n)}catch(e){}}
+function crisp(c,w,h){const d=Math.min(window.devicePixelRatio||1,3);c.style.width=w+'px';c.style.height=h+'px';
+  c.width=Math.round(w*d);c.height=Math.round(h*d);const x=c.getContext('2d');x.setTransform(c.width/w,0,0,c.height/h,0,0);return x;}
+function load(k,def){try{const v=JSON.parse(localStorage.getItem(k));return v===null?def:v}catch(e){return def}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 
-function Fish(emoji){
-  this.emoji=emoji;this.x=W*.1+Math.random()*W*.8;this.y=H*.2+Math.random()*H*.6;
-  this.vx=(Math.random()-.5)*1.5;this.vy=(Math.random()-.5)*.8;
-  this.hunger=100;this.size=H*.045;this.angle=0;this.wobble=Math.random()*Math.PI*2;
+const SHOP=[['fish','🐟','Blue Fish',4],['fish','🐠','Clownfish',5],['fish','🐡','Puffer',8],['fish','🦑','Squid',10],['fish','🐙','Octopus',12],['fish','🦈','Shark',15],
+            ['decor','🌿','Seaweed',3],['decor','⭐','Starfish',5],['decor','🪸','Coral',6]];
+const MAXF=12,MAXD=20,COOL=180;
+let fish=[],decor=[],coins=20,cool=0,running=false,W=300,H=300,ctx=null,bubbles=[],food=[],clock=0,msgT=0;
+const cv=$('canvas');
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function mk(emoji,o){return Object.assign({emoji,x:rnd(.1,.9),y:rnd(.15,.7),vx:rnd(.35,.8)*(Math.random()<.5?-1:1),vy:rnd(-.35,.35),hunger:100,wob:rnd(0,6)},o||{});}
+(function restore(){
+  const s=load('fishtank',null);
+  if(!s||!Array.isArray(s.fish)){fish=[mk('🐠'),mk('🐟')];return;}
+  coins=Math.max(0,+s.coins||0);
+  const norm=s.v===2;
+  fish=s.fish.slice(0,MAXF).map(f=>mk(f.emoji,{hunger:clamp(+f.hunger||0,0,100),...(norm?{x:clamp(+f.x||.5,.05,.95),y:clamp(+f.y||.5,.05,.85)}:{})}));
+  /* older saves stored screen pixels: spread them across whatever screen this is now */
+  const old=s.decor||[],mx=Math.max(innerWidth,...old.map(d=>+d.x||0));
+  decor=old.slice(-MAXD).map(d=>norm?{emoji:d.emoji,x:d.x,y:d.y}:{emoji:d.emoji,x:clamp((+d.x||0)/mx,.07,.93),y:rnd(.82,.94)});
+})();
+function persist(){save('fishtank',{v:2,coins,fish:fish.map(f=>({emoji:f.emoji,x:+f.x.toFixed(3),y:+f.y.toFixed(3),hunger:Math.round(f.hunger*10)/10})),decor});}
+function say(t){$('msg').textContent=t;msgT=130;}
+function hud(){$('coins').textContent=coins;$('count').textContent=fish.length+'/'+MAXF;
+  document.querySelectorAll('.shop-btn[data-cost]').forEach(b=>b.classList.toggle('poor',coins<+b.dataset.cost));}
+function shop(){
+  const el=$('shop');
+  const add=(id,ico,nm,cost,fn,n)=>{const b=document.createElement('button');b.type='button';b.className='shop-btn';if(id)b.id=id;if(n)b.dataset.cost=n;
+    b.innerHTML=`<span class="ico">${ico}</span><span class="nm">${nm}</span><span class="cost">${cost}</span>`+(id==='feedBtn'?'<i></i>':'');
+    b.setAttribute('aria-label',nm+' '+cost);b.onclick=()=>{b.blur();fn();};el.appendChild(b);};
+  add('feedBtn','🦐','Feed','Free',feed);
+  SHOP.forEach(([k,e,n,c])=>add('',e,n,'🪙'+c,()=>buy(k,e,c),c));
 }
-Fish.prototype.update=function(){
-  this.wobble+=.04;this.x+=this.vx;this.y+=this.vy+(Math.sin(this.wobble)*.3);
-  if(this.x<this.size){this.x=this.size;this.vx=Math.abs(this.vx);}
-  if(this.x>W-this.size){this.x=W-this.size;this.vx=-Math.abs(this.vx);}
-  if(this.y<this.size){this.y=this.size;this.vy=Math.abs(this.vy);}
-  if(this.y>H-this.size*1.5){this.y=H-this.size*1.5;this.vy=-Math.abs(this.vy);}
-  if(Math.random()<.005){this.vx=(Math.random()-.5)*1.5;this.vy=(Math.random()-.5)*.8;}
-  this.hunger=Math.max(0,this.hunger-.002);
-};
-Fish.prototype.draw=function(){
-  ctx.save();if(this.vx<0)ctx.scale(-1,1);
-  ctx.font=`${this.size*2}px serif`;ctx.textAlign='center';ctx.textBaseline='middle';
-  const alpha=0.5+this.hunger/200;ctx.globalAlpha=alpha;
-  ctx.fillText(this.emoji,this.vx<0?-this.x:this.x,this.y);
-  ctx.restore();
-  // Hunger bar
-  if(this.hunger<60){
-    ctx.fillStyle='rgba(0,0,0,.4)';ctx.fillRect(this.x-18,this.y-this.size-8,36,5);
-    ctx.fillStyle=this.hunger<30?'#FF6B6B':'#FFD700';
-    ctx.fillRect(this.x-18,this.y-this.size-8,36*this.hunger/100,5);
-  }
-};
-
-function startGame(){
-  document.getElementById('overlay').style.display='none';
-  resize();
-  if(state){coins=state.coins;fish=state.fish.map(f=>Object.assign(new Fish(f.emoji),f));decor=state.decor||[];}
-  else{fish=[new Fish('🐠'),new Fish('🐟')];}
-  document.getElementById('coins').textContent=coins;
-  loop();
-  // Auto-earn coins every 30s for healthy fish
-  setInterval(earnCoins,30000);
-}
-
-function earnCoins(){
-  const healthy=fish.filter(f=>f.hunger>50).length;
-  if(healthy>0){coins+=healthy;document.getElementById('coins').textContent=coins;showMsg(`+${healthy} 🪙 from happy fish!`);}
-  save();
-}
-
-function loop(){
-  raf=requestAnimationFrame(loop);frame++;
-  ctx.clearRect(0,0,W,H);
-  // Water gradient
-  const g=ctx.createLinearGradient(0,0,0,H);
-  g.addColorStop(0,'rgba(0,100,180,.15)');g.addColorStop(1,'rgba(0,40,80,.3)');
-  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-  // Caustic shimmer
-  if(frame%120===0)bubbles.push({x:Math.random()*W,y:H,r:3+Math.random()*5,vy:-(1+Math.random()),opacity:1});
-  for(let i=bubbles.length-1;i>=0;i--){const b=bubbles[i];b.y+=b.vy;b.opacity-=.008;ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,Math.PI*2);ctx.strokeStyle=`rgba(255,255,255,${b.opacity})`;ctx.lineWidth=1.2;ctx.stroke();if(b.opacity<=0||b.y<-10)bubbles.splice(i,1);}
-  // Decor
-  decor.forEach(d=>{ctx.font=`${H*.06}px serif`;ctx.textAlign='center';ctx.fillText(d.emoji,d.x,d.y);});
-  // Fish
-  fish.forEach(f=>{f.update();f.draw();});
-  // Feed cooldown
-  if(feedCooldown>0)feedCooldown--;
-}
-
 function feed(){
-  if(feedCooldown>0){showMsg('Wait a moment! ⏳');return;}
-  fish.forEach(f=>{f.hunger=Math.min(100,f.hunger+30);});
-  feedCooldown=180;coins+=fish.length;document.getElementById('coins').textContent=coins;
-  showMsg(`Fed ${fish.length} fish! +${fish.length} 🪙`);
-  if(navigator.vibrate)navigator.vibrate(10);save();
+  if(!running)return;if(cool>0){say('Still munching… ⏳');return;}
+  fish.forEach(f=>{f.hunger=Math.min(100,f.hunger+30);});cool=COOL;coins+=fish.length;
+  for(let i=0;i<18;i++)food.push({x:rnd(.08,.92),y:rnd(-.08,0),v:rnd(.0018,.0035)});
+  say('Yum! +'+fish.length+' 🪙');beep(660,.1);setTimeout(()=>beep(880,.12),90);buzz(10);hud();persist();
 }
+function buy(kind,e,cost){
+  if(!running)return;
+  if(coins<cost){say('Need '+(cost-coins)+' more 🪙 — feed your fish!');beep(150,.15,'sawtooth',.08);return;}
+  if(kind==='fish'&&fish.length>=MAXF){say('The tank is full! 🐠');return;}
+  if(kind==='decor'&&decor.length>=MAXD){say('No room for more decorations');return;}
+  coins-=cost;if(kind==='fish')fish.push(mk(e,{y:.05,vy:.6}));else decor.push({emoji:e,x:+rnd(.07,.93).toFixed(3),y:+rnd(.82,.94).toFixed(3)});
+  say(e+' joined your tank!');beep(520,.1);setTimeout(()=>beep(780,.16),100);buzz(10);hud();persist();
+}
+const size=()=>clamp(Math.min(W,H)*.075,18,36);
+function tick(){
+  if(!running)return;clock++;
+  if(cool>0)cool--;const bar=document.querySelector('#feedBtn i');if(bar)bar.style.width=cool/COOL*100+'%';
+  if(msgT>0&&--msgT===0)$('msg').textContent='';
+  if(clock%1800===0){const happy=fish.filter(f=>f.hunger>50).length;if(happy){coins+=happy;say('+'+happy+' 🪙 from happy fish!');hud();}else say('Your fish are hungry 🦐');persist();}
+  if(clock%300===0)persist();
+  if(clock%50===0)bubbles.push({x:rnd(.05,.95),y:1,r:rnd(2,7),v:rnd(.002,.0045)});
+  bubbles.forEach(b=>b.y-=b.v);bubbles=bubbles.filter(b=>b.y>-.05);
+  food.forEach(p=>p.y+=p.v);food=food.filter(p=>p.y<.9);
+  const S=size(),mx=S/W,my=S/H;
+  fish.forEach(f=>{
+    f.wob+=.04;f.hunger=Math.max(0,f.hunger-.002);
+    let near=null,d=.22;food.forEach(p=>{const q=Math.hypot(p.x-f.x,p.y-f.y);if(q<d){d=q;near=p;}});
+    if(near){f.vx+=Math.sign(near.x-f.x)*.04;f.vy+=Math.sign(near.y-f.y)*.03;f.vx=clamp(f.vx,-1.4,1.4);f.vy=clamp(f.vy,-.9,.9);if(d<mx*1.1)food.splice(food.indexOf(near),1);}
+    else if(Math.random()<.006){f.vx=rnd(.35,.8)*(Math.random()<.5?-1:1);f.vy=rnd(-.35,.35);}
+    f.x+=f.vx/W;f.y+=(f.vy+Math.sin(f.wob)*.3)/H;
+    if(f.x<mx){f.x=mx;f.vx=Math.abs(f.vx);}if(f.x>1-mx){f.x=1-mx;f.vx=-Math.abs(f.vx);}
+    if(f.y<my){f.y=my;f.vy=Math.abs(f.vy);}if(f.y>.86){f.y=.86;f.vy=-Math.abs(f.vy);}
+  });
+}
+function draw(){
+  if(!ctx)return;const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0a86c8');g.addColorStop(1,'#042a52');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='rgba(255,255,255,.05)';for(let i=0;i<4;i++){const x=W*(.1+i*.25)+Math.sin(clock/180+i)*20;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x+30,0);ctx.lineTo(x-20,H);ctx.lineTo(x-80,H);ctx.fill();}
+  ctx.fillStyle='#d9b877';ctx.beginPath();ctx.moveTo(0,H*.9);for(let x=0;x<=W+40;x+=40)ctx.quadraticCurveTo(x+20,H*.87+(x/40%2)*H*.03,x+40,H*.9);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.font=`${size()*1.5}px serif`;ctx.fillStyle='#fff';decor.forEach(d=>ctx.fillText(d.emoji,d.x*W,d.y*H));
+  ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=1.2;bubbles.forEach(b=>{ctx.beginPath();ctx.arc(b.x*W,b.y*H,b.r,0,7);ctx.stroke();});
+  ctx.fillStyle='#ffb347';food.forEach(p=>{ctx.beginPath();ctx.arc(p.x*W,p.y*H,3,0,7);ctx.fill();});
+  const S=size();
+  fish.forEach(f=>{const x=f.x*W,y=f.y*H;
+    ctx.save();ctx.translate(x,y);if(f.vx>0)ctx.scale(-1,1);ctx.globalAlpha=.55+f.hunger/220;ctx.font=`${S*1.7}px serif`;ctx.fillStyle='#fff';ctx.fillText(f.emoji,0,0);ctx.restore();
+    if(f.hunger<60){ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(x-18,y-S-8,36,5);ctx.fillStyle=f.hunger<30?'#FF6B6B':'#FFD700';ctx.fillRect(x-18,y-S-8,36*f.hunger/100,5);}});
+}
+function layout(w,h){
+  const el=$('ft'),land=w>h*1.05;el.classList.toggle('land',land);el.style.setProperty('--bw',clamp(Math.round(w*.09),58,96)+'px');
+  const t=$('tank');W=Math.max(100,t.clientWidth);H=Math.max(100,t.clientHeight);ctx=crisp(cv,W,H);draw();
+}
+function startGame(){$('overlay').classList.add('hidden');running=true;api.fit();hud();say('Feed your fish to earn coins 🦐');}
+shop();hud();
+document.addEventListener('keydown',e=>{if(running&&e.key==='f')feed();});
+addEventListener('pagehide',()=>{if(running)persist();});document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)persist();});
+const api=ArcadeShell.init({overlay:'#overlay',running:()=>running,onFit:layout,targets:()=>[...document.querySelectorAll('.shop-btn')],pad:{y:feed}});
+api.loop(tick,draw);
+window.__g={get s(){return{running,coins,fish,decor,cool,W,H,food:food.length}},feed,buy,give(n){coins+=n;hud();}};
 
-function buyFish(emoji,cost){
-  if(coins<cost){showMsg('Not enough coins! 🪙');return;}
-  if(fish.length>=12){showMsg('Tank is full! 🐠');return;}
-  coins-=cost;document.getElementById('coins').textContent=coins;
-  fish.push(new Fish(emoji));if(navigator.vibrate)navigator.vibrate(10);
-  showMsg(`${emoji} joined your tank!`);save();
-}
-
-function buyDecor(emoji,cost){
-  if(coins<cost){showMsg('Not enough coins! 🪙');return;}
-  coins-=cost;document.getElementById('coins').textContent=coins;
-  decor.push({emoji,x:W*(.1+Math.random()*.8),y:H*(.6+Math.random()*.3)});
-  showMsg(`${emoji} added!`);save();
-}
-
-function showMsg(txt){
-  const el=document.createElement('div');
-  el.style.cssText=`position:fixed;top:60px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.7);color:#fff;font-family:'Fredoka One',cursive;font-size:.9rem;padding:6px 16px;border-radius:12px;z-index:50;pointer-events:none`;
-  el.textContent=txt;document.body.appendChild(el);setTimeout(()=>el.remove(),2000);
-}
-
-function save(){
-  localStorage.setItem('fishtank',JSON.stringify({coins,fish:fish.map(f=>({emoji:f.emoji,x:f.x,y:f.y,hunger:f.hunger})),decor}));
-}
-resize();
 </script></body></html>

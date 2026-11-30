@@ -1,202 +1,170 @@
 <!DOCTYPE html><html lang="en"><head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <title>🎨 Paint by Number!</title>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{background:linear-gradient(160deg,#1a0a2e,#0a1a2e);overflow:hidden;height:100dvh;width:100vw;user-select:none;font-family:'Fredoka One',cursive}
-#hud{position:fixed;top:0;left:0;right:0;height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:rgba(0,0,0,.3);backdrop-filter:blur(10px);z-index:10}
-.back-btn{background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.2);border-radius:50%;width:40px;height:40px;color:#fff;font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none}
-.hud-title{font-size:1rem;color:#fff}
-.hud-right{display:flex;gap:8px;align-items:center}
-.prog{font-size:.8rem;color:#69FF47}
-#stage{position:fixed;top:52px;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:8px;gap:6px}
-#canvas{border-radius:16px;border:2px solid rgba(255,255,255,.15);box-shadow:0 6px 24px rgba(0,0,0,.4);display:block;background:#fff;flex-shrink:0}
-.palette{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;background:rgba(0,0,0,.25);border-radius:14px;padding:8px 10px;flex-shrink:0}
-.swatch{width:clamp(36px,9vw,48px);height:clamp(36px,9vw,48px);border-radius:50%;cursor:pointer;touch-action:manipulation;border:3px solid rgba(255,255,255,.2);transition:transform .12s,box-shadow .12s;display:flex;align-items:center;justify-content:center;font-size:.7rem;color:#fff;font-weight:900}
-.swatch:active{transform:scale(.85)}
-.swatch.active{border-color:#fff;transform:scale(1.2);box-shadow:0 0 14px currentColor}
-.hint{font-size:.75rem;color:rgba(255,255,255,.5);text-align:center}
-#overlay{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(10,5,30,.9);backdrop-filter:blur(14px)}
-.ov-ico{font-size:4.5rem;animation:bob 1.5s ease-in-out infinite alternate}
-@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-10px)}}
-.ov-title{font-size:2rem;color:#FFD700;text-align:center}
-.ov-sub{font-size:.9rem;color:rgba(255,255,255,.7);text-align:center;font-family:'Nunito',sans-serif;font-weight:700}
-.play-btn{background:linear-gradient(135deg,#FFD700,#FF9500);border:none;border-radius:22px;padding:13px 34px;font-size:1.1rem;color:#fff;cursor:pointer;touch-action:manipulation;box-shadow:0 5px 18px rgba(255,215,0,.4)}
-.play-btn:active{transform:scale(.94)}
-</style></head><body>
-<div id="hud">
-  <a href="index.html" class="back-btn">🏠</a>
-  <div class="hud-title">🎨 Paint by Number!</div>
-  <div class="hud-right"><div class="prog"><span id="filled">0</span>/<span id="total">0</span> filled</div></div>
+body{background:linear-gradient(160deg,#1a0a2e,#0a1a2e) fixed;color:#fff;font-family:'Fredoka One',system-ui,sans-serif}
+.sh-hud .pill{background:rgba(255,255,255,.09);border:2px solid rgba(255,255,255,.17);text-align:center}
+.sh-hud .lbl{color:#d9ccff;text-transform:uppercase}.sh-hud .val{color:#ffd700}
+#overlay{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:rgba(10,5,30,.72)}
+#overlay.hidden{display:none}
+button{font-family:inherit;color:inherit;padding:0}
+#pb{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+#pb.land{flex-direction:row;gap:14px}
+#canvas{border-radius:14px;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.4);touch-action:none;cursor:pointer}
+#pal{display:grid;gap:8px;justify-content:center;grid-template-columns:repeat(var(--cols,6),var(--sw,48px))}
+.swatch,#picsBtn{width:var(--sw,48px);height:var(--sw,48px);border-radius:50%;cursor:pointer;border:3px solid rgba(255,255,255,.3);
+  display:flex;align-items:center;justify-content:center;font-size:calc(var(--sw,48px) * .42);touch-action:manipulation}
+.swatch.active{border-color:#fff;box-shadow:0 0 0 4px #ffd700;transform:scale(1.08)}
+.swatch.done{opacity:.45}
+#picsBtn{background:rgba(255,255,255,.12);border-radius:14px}
+#prev{width:112px;height:112px;border-radius:12px;background:#fff}
+#prev[hidden]{display:none}
+@media (max-height:520px){#prev{width:70px;height:70px}}
+#picRow .sh-opt{font-size:22px;min-width:48px}
+</style>
+<link rel="stylesheet" href="arcade-shell.css"></head><body class="shell full">
+<div class="sh">
+  <a href="index.html" class="sh-home" aria-label="Home">🏠</a>
+  <div class="sh-hud"><div class="pill"><div class="lbl">🖌️ Filled</div><div class="val" id="filled">0/0</div></div><div class="pill wide"><div class="lbl">🖼️ Picture</div><div class="val" id="pname">—</div></div></div>
+  <div class="sh-slot"></div>
+  <main class="sh-stage"><div id="pb"><canvas id="canvas" aria-label="Painting board"></canvas><div id="pal"></div></div></main>
 </div>
-<div id="stage">
-  <canvas id="canvas"></canvas>
-  <div class="palette" id="palette"></div>
-  <div class="hint">Tap a number to pick its color, then tap the region!</div>
-</div>
-<div id="overlay">
-  <div class="ov-ico">🎨</div>
-  <div class="ov-title">Paint by Number!</div>
-  <div class="ov-sub">Pick the right color for each number<br>then tap to paint!</div>
-  <button class="play-btn" onclick="startGame()">Start Painting! 🖌️</button>
-</div>
+<div id="overlay"><div class="sh-card sh-auto">
+  <div class="sh-em" id="ovEm">🎨</div>
+  <div class="sh-ti" id="ovTitle">Paint by Number!</div>
+  <div class="sh-sub" id="ovSub">Pick a color, then paint every square with that number. Drag to paint lots!<br><span class="pad-hint">🎮 D-pad moves · hold A to paint · LB / RB change color · Y pictures</span></div>
+  <div class="sh-scr" id="finalScore"></div>
+  <canvas id="prev" width="200" height="200" hidden></canvas>
+  <div class="sh-row" id="picRow"></div>
+  <button type="button" class="sh-go" id="goBtn" onclick="startGame()">🖌️ Start Painting!</button>
+</div></div>
+<script src="arcade-shell.js"></script>
 <script>
-const PICTURES=[
-  {name:'🌸 Flower',regions:[
-    {id:1,color:'#FF6B9D',paths:[[.5,.15,.15,.5,.5,.45,.85,.5,.5,.15]]},
-    {id:2,color:'#FFD700',paths:[[.5,.25,.38,.5,.5,.6,.62,.5,.5,.25]]},
-    {id:3,color:'#4CAF50',paths:[[.5,.6,.45,.85,.55,.85,.5,.6]]},
-    {id:4,color:'#FF6B9D',paths:[[.2,.3,.3,.5,.1,.5,.2,.3],[.8,.3,.9,.5,.7,.5,.8,.3]]},
-  ]},
+'use strict';
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+
+let AC=null;
+function beep(f,d,type,vol){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+  const o=AC.createOscillator(),g=AC.createGain();o.type=type||'triangle';o.frequency.value=f;g.gain.setValueAtTime(vol||.14,AC.currentTime);
+  g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d);}catch(e){}}
+function buzz(n){try{if(navigator.vibrate)navigator.vibrate(n)}catch(e){}}
+function crisp(c,w,h){const d=Math.min(window.devicePixelRatio||1,3);c.style.width=w+'px';c.style.height=h+'px';
+  c.width=Math.round(w*d);c.height=Math.round(h*d);const x=c.getContext('2d');x.setTransform(c.width/w,0,0,c.height/h,0,0);return x;}
+function load(k,def){try{const v=JSON.parse(localStorage.getItem(k));return v===null?def:v}catch(e){return def}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+
+const N=10;
+const rows=s=>s.trim().split(/\s+/).map(r=>[...r].map(Number));
+const PICS=[
+ {name:'Rainbow Sun',em:'☀️',grid:rows('0002222000 0021111200 0213333120 2133553312 2135555312 2133553312 0213333120 0021111200 0002222000 0000440000'),
+  colors:{1:'#FF6B9D',2:'#FFD700',3:'#FF9500',4:'#4CAF50',5:'#00E5FF'}},
+ {name:'Love Heart',em:'❤️',grid:rows('0220000220 2112002112 2131221112 2131111112 2111111112 0211111120 0021111200 0002112000 0000220000 0000000000'),
+  colors:{1:'#FF4D6D',2:'#B5179E',3:'#FFC2D1'}},
+ {name:'Magic Star',em:'⭐',grid:rows('0000110000 0000110000 0222112220 0021111200 1111331111 1111331111 0021111200 0222112220 0000110000 0000110000'),
+  colors:{1:'#FFD700',2:'#FF9500',3:'#FF6B9D'}},
+ {name:'Rocket',em:'🚀',grid:rows('0000110000 0001111000 0002222000 0002332000 0002332000 0002222000 0012222100 0112222110 0104444010 0000440000'),
+  colors:{1:'#FF4D6D',2:'#B8C4DA',3:'#00B4FF',4:'#FF9500'}},
+ {name:'Silly Fish',em:'🐠',grid:rows('0000000000 0002220000 0021112002 0211111222 2131211122 2111211122 0211111222 0021112002 0002220000 0000000000'),
+  colors:{1:'#FF9500',2:'#FF6B9D',3:'#264653'}},
+ {name:'Baby Elephant',em:'🐘',grid:rows('0033333300 0311111130 3112112113 3111111113 3111441113 0311111130 0313003130 0330000330 0300000030 0330000330'),
+  colors:{1:'#B0BEC5',2:'#455A64',3:'#78909C',4:'#FF6B9D'}},
 ];
-
-const PALETTE_COLORS=['#FF6B9D','#FFD700','#4CAF50','#00E5FF','#C77DFF','#FF9500','#FF6347','#1E90FF'];
-let canvas,ctx,W,H,regions=[],selectedColor=null,filled=0;
-
-// Simple grid-based paint by number
-const GRIDS=[
-  {
-    name:'Rainbow Sun ☀️',
-    grid:[ // each cell: colorIndex (1-6), 0=white outline
-      [0,0,0,2,2,2,2,0,0,0],
-      [0,0,2,1,1,1,1,2,0,0],
-      [0,2,1,3,3,3,3,1,2,0],
-      [2,1,3,3,5,5,3,3,1,2],
-      [2,1,3,5,5,5,5,3,1,2],
-      [2,1,3,3,5,5,3,3,1,2],
-      [0,2,1,3,3,3,3,1,2,0],
-      [0,0,2,1,1,1,1,2,0,0],
-      [0,0,0,2,2,2,2,0,0,0],
-      [0,0,0,0,4,4,0,0,0,0],
-    ],
-    colors:{1:'#FF6B9D',2:'#FFD700',3:'#FF9500',4:'#4CAF50',5:'#00E5FF'},
-  },
-  {
-    name:'Magic Star ⭐',
-    grid:[
-      [0,0,0,0,1,1,0,0,0,0],
-      [0,0,0,0,1,1,0,0,0,0],
-      [0,2,2,2,1,1,2,2,2,0],
-      [0,0,2,1,1,1,1,2,0,0],
-      [1,1,1,1,3,3,1,1,1,1],
-      [1,1,1,1,3,3,1,1,1,1],
-      [0,0,2,1,1,1,1,2,0,0],
-      [0,2,2,2,1,1,2,2,2,0],
-      [0,0,0,0,1,1,0,0,0,0],
-      [0,0,0,0,1,1,0,0,0,0],
-    ],
-    colors:{1:'#FFD700',2:'#FF9500',3:'#FF6B9D'},
-  },
-  {
-    name:'Baby Elephant 🐘',
-    grid:[
-      [0,0,3,3,3,3,3,3,0,0],
-      [0,3,1,1,1,1,1,1,3,0],
-      [3,1,1,2,1,1,2,1,1,3],
-      [3,1,1,1,1,1,1,1,1,3],
-      [3,1,1,1,4,4,1,1,1,3],
-      [0,3,1,1,1,1,1,1,3,0],
-      [0,3,1,3,0,0,3,1,3,0],
-      [0,3,3,0,0,0,0,3,3,0],
-      [0,3,0,0,0,0,0,0,3,0],
-      [0,3,3,0,0,0,0,3,3,0],
-    ],
-    colors:{1:'#B0BEC5',2:'#546E7A',3:'#78909C',4:'#FF6B9D'},
-  },
-];
-
-let currentPic,cellStates,COLS_G=10,ROWS_G=10;
-
+let pic=null,pi=0,cells=[],sel=1,filled=0,total=0,running=false,side=300,ctx=null,cur={x:4,y:4},showCur=false,flash=null,drag=null;
+let done=load('pbn_done',[]);
+const cv=$('canvas');
+const light=h=>{const n=parseInt(h.slice(1),16);return ((n>>16)*299+((n>>8)&255)*587+(n&255)*114)/1000>140};
+function picRow(){
+  const row=$('picRow');row.innerHTML='';
+  PICS.forEach((p,i)=>{const b=document.createElement('button');b.type='button';b.className='sh-opt'+(i===pi?' active':'');
+    b.textContent=p.em+(done.includes(p.name)?'✓':'');b.setAttribute('aria-label',p.name);b.onclick=()=>{pi=i;picRow();};row.appendChild(b);});
+}
 function startGame(){
-  document.getElementById('overlay').style.display='none';
-  currentPic=GRIDS[Math.floor(Math.random()*GRIDS.length)];
-  selectedColor=null;
-  cellStates=Array(ROWS_G).fill(null).map(()=>Array(COLS_G).fill(null));
-  filled=0;
-  setupCanvas();buildPalette();updateProgress();
-  render();
+  pic=PICS[pi];cells=Array.from({length:N},()=>Array(N).fill(false));filled=0;total=pic.grid.flat().filter(v=>v).length;
+  sel=+Object.keys(pic.colors)[0];cur={x:4,y:4};showCur=false;running=true;
+  $('overlay').classList.add('hidden');$('pname').textContent=pic.em+' '+pic.name;palette();hud();api.fit();
 }
+function palette(){
+  const p=$('pal');p.innerHTML='';
+  Object.entries(pic.colors).forEach(([n,c])=>{const b=document.createElement('button');b.type='button';b.className='swatch';b.dataset.n=n;
+    b.style.background=c;b.style.color=light(c)?'#222':'#fff';b.setAttribute('aria-label','color '+n);
+    b.addEventListener('pointerdown',e=>{e.preventDefault();pick(+n);});b.addEventListener('click',e=>{if(e.detail===0)pick(+n);});p.appendChild(b);});
+  const m=document.createElement('button');m.type='button';m.id='picsBtn';m.textContent='🖼️';m.setAttribute('aria-label','Choose a picture');m.onclick=menu;p.appendChild(m);
+  swatches();
+}
+const left=n=>pic.grid.reduce((s,r,y)=>s+r.filter((v,x)=>v===n&&!cells[y][x]).length,0);
+function swatches(){document.querySelectorAll('.swatch').forEach(b=>{const n=+b.dataset.n,l=left(n);b.classList.toggle('active',n===sel);b.classList.toggle('done',!l);b.textContent=l?n:'✓';});}
+function pick(n){sel=n;buzz(8);beep(330+n*70,.08);swatches();draw();}
+function cycle(d){const k=Object.keys(pic.colors).map(Number);let i=k.indexOf(sel);
+  for(let s=0;s<k.length;s++){i=(i+d+k.length)%k.length;if(left(k[i]))break;}pick(k[i]);}
+function hud(){$('filled').textContent=filled+'/'+total;}
+function paint(x,y,loud){
+  if(!running||x<0||y<0||x>=N||y>=N)return;const v=pic.grid[y][x];if(!v||cells[y][x])return;
+  if(v!==sel){if(loud){flash={x,y};beep(150,.15,'sawtooth',.08);buzz(30);draw();setTimeout(()=>{flash=null;draw();},300);}return;}
+  cells[y][x]=true;filled++;beep(520+filled*4,.07);buzz(8);hud();
+  if(!left(sel)&&filled<total){beep(880,.18);cycle(1);}else swatches();
+  draw();
+  if(filled>=total)finish();
+}
+function finish(){
+  running=false;drag=null;if(!done.includes(pic.name)){done.push(pic.name);save('pbn_done',done);}
+  [523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.2),i*110));
+  const painted=pic;
+  setTimeout(()=>{if(running||pic!==painted)return;
+    const n=PICS.findIndex((p,i)=>i!==pi&&!done.includes(p.name));pi=n>=0?n:(pi+1)%PICS.length;picRow();
+    const pv=$('prev'),g=pv.getContext('2d');pv.hidden=false;g.clearRect(0,0,200,200);
+    painted.grid.forEach((r,y)=>r.forEach((v,x)=>{if(v){g.fillStyle=painted.colors[v];g.fillRect(x*20,y*20,20.5,20.5);}}));
+    $('ovEm').textContent='🎉';$('ovTitle').textContent='Beautiful!';$('ovSub').textContent='You painted the '+painted.name+'. Pick the next one:';
+    $('goBtn').textContent='🖌️ Paint next';$('overlay').classList.remove('hidden');},900);
+}
+function menu(){
+  running=false;drag=null;picRow();$('prev').hidden=true;$('ovEm').textContent='🎨';$('ovTitle').textContent='Pick a picture';
+  $('ovSub').textContent='Your painting starts fresh.';$('goBtn').textContent='🖌️ Start Painting!';$('overlay').classList.remove('hidden');
+}
+function draw(){
+  if(!ctx||!pic)return;const s=side/N;ctx.fillStyle='#fff';ctx.fillRect(0,0,side,side);
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=`${s*.52}px 'Fredoka One',system-ui,sans-serif`;
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const v=pic.grid[y][x],X=x*s,Y=y*s;
+    if(!v){ctx.fillStyle='#e9ecf5';ctx.fillRect(X,Y,s,s);}
+    else if(cells[y][x]){ctx.fillStyle=pic.colors[v];ctx.fillRect(X,Y,s+.5,s+.5);}
+    else{if(v===sel){ctx.fillStyle=pic.colors[v]+'38';ctx.fillRect(X,Y,s,s);}
+      ctx.fillStyle=v===sel?'#111':'#8a8f9e';ctx.fillText(v,X+s/2,Y+s*.54);}
+    ctx.strokeStyle='rgba(0,0,0,.14)';ctx.lineWidth=1;ctx.strokeRect(X,Y,s,s);}
+  if(flash){ctx.fillStyle='rgba(255,0,0,.4)';ctx.fillRect(flash.x*s,flash.y*s,s,s);}
+  if(showCur&&running){ctx.lineWidth=5;ctx.strokeStyle='#111';ctx.strokeRect(cur.x*s+2.5,cur.y*s+2.5,s-5,s-5);ctx.lineWidth=2.5;ctx.strokeStyle='#ffd700';ctx.strokeRect(cur.x*s+2.5,cur.y*s+2.5,s-5,s-5);}
+}
+function layout(w,h){
+  const land=w>h*1.05,el=$('pb');el.classList.toggle('land',land);
+  const sw=Math.round(clamp(Math.min(w,h)/7.5,40,58)),count=pic?Object.keys(pic.colors).length+1:6;
+  let cols;
+  if(land){cols=count*(sw+8)>h?2:1;side=Math.min(h-8,w-cols*(sw+8)-24);}
+  else{cols=Math.min(count,Math.floor((w+8)/(sw+8)));side=Math.min(w-8,h-Math.ceil(count/cols)*(sw+8)-18);}
+  side=Math.max(100,Math.floor(Math.min(side,640)));
+  el.style.setProperty('--sw',sw+'px');el.style.setProperty('--cols',cols);ctx=crisp(cv,side,side);draw();
+}
+/* touch and mouse: tap, or drag to paint */
+const cell=e=>{const r=cv.getBoundingClientRect();return{x:Math.floor((e.clientX-r.left)/r.width*N),y:Math.floor((e.clientY-r.top)/r.height*N)}};
+cv.addEventListener('pointerdown',e=>{e.preventDefault();showCur=false;const c=cell(e);drag=e.pointerId;try{cv.setPointerCapture(e.pointerId)}catch(_){}paint(c.x,c.y,true);draw();});
+cv.addEventListener('pointermove',e=>{if(drag!==e.pointerId)return;const c=cell(e);paint(c.x,c.y,false);});
+['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,()=>{drag=null;}));
+/* keys and controller: hold a direction to glide, hold A to paint as you go */
+const DIR={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+let held=null,brush=false,rt=null;
+function move(){if(!held||!running)return;const d=DIR[held];cur.x=clamp(cur.x+d[0],0,N-1);cur.y=clamp(cur.y+d[1],0,N-1);if(brush)paint(cur.x,cur.y,false);draw();}
+function stopRepeat(){clearTimeout(rt);clearInterval(rt);held=null;}
+document.addEventListener('keydown',e=>{
+  if(!running)return;
+  if(DIR[e.key]){e.preventDefault();if(e.repeat)return;stopRepeat();showCur=true;held=e.key;move();rt=setTimeout(()=>{rt=setInterval(move,110);},300);}
+  else if(e.key===' '||e.key==='Enter'){e.preventDefault();if(e.repeat)return;showCur=true;brush=true;paint(cur.x,cur.y,true);draw();}
+  else if(e.key==='q')cycle(-1);else if(e.key==='e')cycle(1);else if(e.key==='m')menu();
+  else if(/^[1-5]$/.test(e.key)&&pic.colors[e.key])pick(+e.key);
+});
+document.addEventListener('keyup',e=>{if(e.key===held)stopRepeat();if(e.key===' '||e.key==='Enter')brush=false;});
+picRow();
+const api=ArcadeShell.init({overlay:'#overlay',running:()=>running,onFit:layout,
+  pad:{up:'ArrowUp',down:'ArrowDown',left:'ArrowLeft',right:'ArrowRight',a:' ',lb:'q',rb:'e',y:'m'}});
+window.__g={get s(){return{running,filled,total,sel,cur,pi,pic:pic&&pic.name,side,done}},grid:()=>pic.grid,cells:()=>cells,pick,paint};
 
-function setupCanvas(){
-  canvas=document.getElementById('canvas');
-  const stage=document.getElementById('stage');
-  const sw=stage.offsetWidth-16;
-  const sh=stage.offsetHeight-120;
-  const sz=Math.min(sw,sh,380);
-  canvas.width=canvas.height=sz;
-  canvas.style.width=canvas.style.height=sz+'px';
-  ctx=canvas.getContext('2d');
-  W=H=sz;
-  canvas.onpointerdown=e=>{
-    e.preventDefault();
-    const r=canvas.getBoundingClientRect();
-    const x=e.clientX-r.left,y=e.clientY-r.top;
-    tapCanvas(x,y);
-  };
-}
-
-function buildPalette(){
-  const pal=document.getElementById('palette');pal.innerHTML='';
-  const colors=currentPic.colors;
-  Object.entries(colors).forEach(([num,color])=>{
-    const sw=document.createElement('div');sw.className='swatch';
-    sw.style.background=color;sw.textContent=num;
-    sw.style.color=isLight(color)?'#333':'#fff';
-    sw.addEventListener('pointerdown',e=>{e.preventDefault();selectColor(num,color,sw);});
-    pal.appendChild(sw);
-  });
-}
-function isLight(hex){const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);return (r*299+g*587+b*114)/1000>128;}
-
-function selectColor(num,color,sw){
-  selectedColor={num:parseInt(num),color};
-  document.querySelectorAll('.swatch').forEach(s=>s.classList.remove('active'));
-  sw.classList.add('active');
-  if(navigator.vibrate)navigator.vibrate(8);
-}
-
-function tapCanvas(px,py){
-  if(!selectedColor)return;
-  const cellW=W/COLS_G,cellH=H/ROWS_G;
-  const col=Math.floor(px/cellW),row=Math.floor(py/cellH);
-  if(row<0||row>=ROWS_G||col<0||col>=COLS_G)return;
-  const correct=currentPic.grid[row][col];
-  if(correct===0)return; // outline
-  if(correct===selectedColor.num){
-    if(!cellStates[row][col]){cellStates[row][col]=selectedColor.color;filled++;updateProgress();if(navigator.vibrate)navigator.vibrate(10);}
-    render();
-    // Check complete
-    const total=currentPic.grid.flat().filter(v=>v>0).length;
-    if(filled>=total)setTimeout(()=>{alert('🎉 Picture complete! Amazing!');startGame();},500);
-  } else {
-    // Wrong color - flash red
-    ctx.fillStyle='rgba(255,0,0,.3)';
-    ctx.fillRect(col*cellW,row*cellH,cellW,cellH);
-    setTimeout(render,300);
-  }
-}
-
-function render(){
-  if(!ctx)return;
-  const cellW=W/COLS_G,cellH=H/ROWS_G;
-  ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
-  for(let r=0;r<ROWS_G;r++)for(let c=0;c<COLS_G;c++){
-    const val=currentPic.grid[r][c];
-    const x=c*cellW,y=r*cellH;
-    if(val===0){ctx.fillStyle='rgba(0,0,0,.06)';ctx.fillRect(x,y,cellW,cellH);}
-    else if(cellStates[r][c]){ctx.fillStyle=cellStates[r][c];ctx.fillRect(x,y,cellW,cellH);}
-    else{ctx.fillStyle='#f8f8f8';ctx.fillRect(x,y,cellW,cellH);
-      ctx.fillStyle='rgba(0,0,0,.4)';ctx.font=`${Math.min(cellW,cellH)*.5}px Fredoka One`;
-      ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(val,x+cellW/2,y+cellH/2);}
-    ctx.strokeStyle='rgba(0,0,0,.12)';ctx.lineWidth=.5;ctx.strokeRect(x,y,cellW,cellH);
-  }
-}
-
-function updateProgress(){
-  const total=currentPic?.grid.flat().filter(v=>v>0).length||0;
-  document.getElementById('filled').textContent=filled;
-  document.getElementById('total').textContent=total;
-}
-window.addEventListener('resize',()=>{if(currentPic)setupCanvas(),render();});
 </script></body></html>

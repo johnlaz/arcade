@@ -1,75 +1,62 @@
 <!DOCTYPE html><html lang="en"><head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <title>🎵 Beat Tap!</title>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{background:linear-gradient(160deg,#0a0a1e,#1a0a2e);overflow:hidden;height:100dvh;width:100vw;user-select:none;font-family:'Fredoka One',cursive}
-#hud{position:fixed;top:0;left:0;right:0;height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:rgba(0,0,0,.4);backdrop-filter:blur(10px);z-index:10}
-.back-btn{background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.2);border-radius:50%;width:40px;height:40px;color:#fff;font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none}
-.hud-title{font-size:1rem;color:#fff}
-.hud-score{font-size:.9rem;color:#FFD700}
-
-#stage{position:fixed;top:52px;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:6px 0 8px}
-
-/* Song name banner */
-#song-banner{font-size:.95rem;color:#C77DFF;text-align:center;min-height:1.4rem;padding:0 8px;letter-spacing:.02em}
-
-.combo-bar{font-size:1.1rem;color:#FFD700;min-height:1.6rem;text-align:center}
-
-#lanes{flex:1;display:flex;gap:0;width:100%;max-width:380px;position:relative;overflow:hidden}
-.lane{flex:1;border-right:1px solid rgba(255,255,255,.08);position:relative;display:flex;flex-direction:column;align-items:center}
-.lane:last-child{border-right:none}
-.lane-bg{position:absolute;inset:0;background:linear-gradient(180deg,transparent 60%,rgba(255,255,255,.03))}
-.hit-zone{position:absolute;bottom:0;left:3px;right:3px;height:80px;border-radius:16px 16px 0 0;opacity:.3}
-/* Larger tap buttons — easier for kids */
-.tap-btn{position:absolute;bottom:0;left:3px;right:3px;height:80px;border-radius:16px 16px 0 0;cursor:pointer;touch-action:manipulation;display:flex;align-items:center;justify-content:center;font-size:2rem;border:3px solid rgba(255,255,255,.25);z-index:5;transition:background .1s}
-.tap-btn:active,.tap-btn.pressed{filter:brightness(1.6);transform:scaleY(.94)}
-.note{position:absolute;width:calc(100% - 8px);left:4px;border-radius:12px;height:48px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;box-shadow:0 4px 14px rgba(0,0,0,.4);transition:none}
-.hit-fx{position:absolute;bottom:50px;left:0;right:0;text-align:center;font-size:1.3rem;animation:hitFly .5s ease-out forwards;pointer-events:none}
-@keyframes hitFly{0%{transform:translateY(0) scale(1);opacity:1}100%{transform:translateY(-55px) scale(1.4);opacity:0}}
-.hud-life{font-size:.9rem}
-
-/* Speed slider bar */
-#speed-bar{display:flex;align-items:center;gap:8px;width:100%;max-width:340px;padding:0 8px}
-#speed-bar label{font-size:.75rem;color:rgba(199,184,255,.7);white-space:nowrap}
-#speedSlider{flex:1;-webkit-appearance:none;appearance:none;height:6px;border-radius:6px;background:rgba(199,125,255,.3);outline:none;cursor:pointer}
-#speedSlider::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#C77DFF,#FF6B9D);cursor:pointer;box-shadow:0 2px 8px rgba(199,125,255,.5)}
-#speedSlider::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#C77DFF,#FF6B9D);cursor:pointer;border:none}
-#speed-val{font-size:.75rem;color:#C77DFF;min-width:28px;text-align:right}
-
-#overlay{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(5,0,20,.92);backdrop-filter:blur(14px)}
-.ov-ico{font-size:4rem;animation:pulse 1s ease-in-out infinite alternate}
-@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.1)}}
-.ov-title{font-size:1.9rem;color:#C77DFF;text-align:center}
-.ov-sub{font-size:.85rem;color:rgba(255,255,255,.7);text-align:center;font-family:'Nunito',sans-serif;font-weight:700;max-width:300px;line-height:1.5}
-.ov-score{font-size:1.1rem;color:#FFD700}
-.play-btn{background:linear-gradient(135deg,#C77DFF,#FF6B9D);border:none;border-radius:22px;padding:13px 34px;font-size:1.1rem;color:#fff;cursor:pointer;touch-action:manipulation;box-shadow:0 5px 18px rgba(199,125,255,.4)}
-.play-btn:active{transform:scale(.94)}
-</style></head><body>
-<div id="hud">
-  <a href="index.html" class="back-btn">🏠</a>
-  <div class="hud-title">🎵 Beat Tap!</div>
-  <div class="hud-score">⭐<span id="score">0</span> <span class="hud-life">❤️<span id="lives">5</span></span></div>
+body{background:linear-gradient(160deg,#0a0a1e,#1a0a2e) fixed;color:#fff;font-family:'Fredoka One',system-ui,sans-serif}
+.sh-hud .pill{background:rgba(255,255,255,.09);border:2px solid rgba(255,255,255,.17);text-align:center}
+.sh-hud .lbl{color:#d9ccff;text-transform:uppercase}.sh-hud .val{color:#ffd700}
+#overlay{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:rgba(10,5,30,.72)}
+#overlay.hidden{display:none}
+button{font-family:inherit;color:inherit;padding:0}
+#bt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;gap:4px}
+#song{flex:none;font-size:14px;line-height:20px;color:#C77DFF;white-space:nowrap}
+#lanes{flex:1;min-height:0;display:flex;width:100%;max-width:520px;position:relative;overflow:hidden;--bh:clamp(60px,16vh,96px)}
+.lane{flex:1;position:relative;border-right:1px solid rgba(255,255,255,.1)}
+.lane:last-of-type{border-right:0}
+.lane::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,var(--c));opacity:.18}
+.tap-btn{position:absolute;bottom:0;left:3px;right:3px;height:var(--bh);border-radius:18px;cursor:pointer;touch-action:none;z-index:5;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:30px;line-height:1.1;border:3px solid var(--c);background:rgba(255,255,255,.08)}
+.tap-btn.pressed{background:var(--c);transform:scaleY(.94)}
+.tap-btn small{display:none;font-size:14px;color:#fff;text-shadow:0 1px 3px #000}
+body.pad-mode .tap-btn small{display:block}
+.note{position:absolute;left:5px;right:5px;top:0;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;
+  box-shadow:0 4px 14px rgba(0,0,0,.4);z-index:6;pointer-events:none;opacity:.95}
+.hit-fx{position:absolute;bottom:calc(var(--bh) + 20px);left:50%;width:120px;margin-left:-60px;text-align:center;font-size:16px;z-index:8;animation:fly .55s ease-out forwards;pointer-events:none;text-shadow:0 2px 4px #000}
+@keyframes fly{to{transform:translateY(-55px) scale(1.25);opacity:0}}
+#speedRow input{width:180px;accent-color:#c77dff}#speedVal{font-size:15px;min-width:30px}
+</style>
+<link rel="stylesheet" href="arcade-shell.css"></head><body class="shell full">
+<div class="sh">
+  <a href="index.html" class="sh-home" aria-label="Home">🏠</a>
+  <div class="sh-hud"><div class="pill"><div class="lbl">⭐ Score</div><div class="val" id="score">0</div></div><div class="pill"><div class="lbl">🔥 Combo</div><div class="val" id="combo">0</div></div><div class="pill"><div class="lbl">❤️ Lives</div><div class="val" id="lives">5</div></div><div class="pill"><div class="lbl">🏆 Best</div><div class="val" id="best">0</div></div></div>
+  <div class="sh-slot"></div>
+  <main class="sh-stage"><div id="bt"><div id="song">🎵</div><div id="lanes"></div></div></main>
 </div>
-<div id="stage">
-  <div id="song-banner">🎵 —</div>
-  <div class="combo-bar" id="comboBar"></div>
-  <div id="lanes"></div>
-  <div id="speed-bar">
-    <label>🐢 Speed</label>
-    <input type="range" id="speedSlider" min="1" max="5" step="0.5" value="2.5">
-    <span id="speed-val">2.5</span>
-  </div>
-</div>
-<div id="overlay">
-  <div class="ov-ico">🎵</div>
-  <div class="ov-title">Beat Tap!</div>
-  <div class="ov-sub">Tap the lane when the note reaches the glowing zone at the bottom!<br>Miss 5 notes and it's over!<br><br>Use the slider to set your speed 🐢→🐇</div>
-  <div class="ov-score" id="finalScore"></div>
-  <button class="play-btn" onclick="startGame()">Let's Tap! 🎶</button>
-</div>
+<div id="overlay"><div class="sh-card sh-auto">
+  <div class="sh-em" id="ovEm">🎵</div>
+  <div class="sh-ti" id="ovTitle">Beat Tap!</div>
+  <div class="sh-sub" id="ovSub">Tap a lane when its note reaches the big button. Miss 5 and the song ends.<br><span class="pad-hint">🎮 Lanes left to right: ◀ ▲ Y A</span></div>
+  <div class="sh-scr" id="finalScore"></div>
+  <div class="sh-row" id="speedRow"><span>🐢</span><input type="range" id="speed" min="1" max="5" step="0.5" value="2.5" aria-label="Speed"><span>🐇</span><span id="speedVal">2.5</span></div>
+  <button type="button" class="sh-go" id="goBtn" onclick="startGame()">🎶 Let's Tap!</button>
+</div></div>
+<script src="arcade-shell.js"></script>
 <script>
+'use strict';
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+
+let AC=null;
+function chirp(f,d,type,vol){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+  const o=AC.createOscillator(),g=AC.createGain();o.type=type||'triangle';o.frequency.value=f;g.gain.setValueAtTime(vol||.14,AC.currentTime);
+  g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d);}catch(e){}}
+function buzz(n){try{if(navigator.vibrate)navigator.vibrate(n)}catch(e){}}
+function crisp(c,w,h){const d=Math.min(window.devicePixelRatio||1,3);c.style.width=w+'px';c.style.height=h+'px';
+  c.width=Math.round(w*d);c.height=Math.round(h*d);const x=c.getContext('2d');x.setTransform(c.width/w,0,0,c.height/h,0,0);return x;}
+function load(k,def){try{const v=JSON.parse(localStorage.getItem(k));return v===null?def:v}catch(e){return def}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 // ── AUDIO ENGINE ─────────────────────────────────────────────
 let actx = null;
 function getCtx() {
@@ -130,7 +117,7 @@ function startBeat(bpm=100) {
   beatPhase = 0;
   const iv = (60 / bpm) * 500; // eighth-note ms
   beatInterval = setInterval(() => {
-    if (!running) return;
+    if (!running || api.paused) return;
     const ctx = getCtx();
     // Kick beat 1&3
     if (beatPhase % 4 === 0 || beatPhase % 4 === 2) {
@@ -234,150 +221,76 @@ const SONGS = [
              [3],[2],[3],[2],[3],[2],[0],[1],[2],[2],[1],[0]] },
 ];
 
-// ── GAME VARS ─────────────────────────────────────────────────
+
 const LANE_COLORS=['#FF6B9D','#C77DFF','#00E5FF','#69FF47'];
-const LANE_EMOJIS=['🎵','🎶','🎸','🥁'];
-const NOTE_EMOJIS=['⭐','💜','💙','💚'];
-let lanes=[],notes=[],score=0,combo=0,lives=5,raf,running=false,frame=0;
-let laneH=0,hitY=0;
-let currentSong=0, songPatternIdx=0, nextBeat=60;
-let baseSpeed=2.5; // set by slider
-
-// Slider wiring
-const slider = document.getElementById('speedSlider');
-const speedVal = document.getElementById('speed-val');
-slider.addEventListener('input', () => {
-  baseSpeed = parseFloat(slider.value);
-  speedVal.textContent = baseSpeed.toFixed(1);
-});
-
-function buildLanes(){
-  const el=document.getElementById('lanes'); el.innerHTML='';
-  const stageH=el.offsetHeight; laneH=stageH; hitY=stageH-80;
-  lanes=[];
-  for(let i=0;i<4;i++){
-    const l=document.createElement('div'); l.className='lane';
-    const bg=document.createElement('div'); bg.className='lane-bg'; l.appendChild(bg);
-    const hz=document.createElement('div'); hz.className='hit-zone';
-    hz.style.background=LANE_COLORS[i]+'44'; l.appendChild(hz);
-    const btn=document.createElement('div'); btn.className='tap-btn';
-    btn.style.background=LANE_COLORS[i]+'33'; btn.textContent=LANE_EMOJIS[i];
-    btn.addEventListener('pointerdown',e=>{e.preventDefault();tapLane(i);});
-    l.appendChild(btn);
-    el.appendChild(l); lanes.push({el:l});
-  }
+const LANE_EMOJIS=['🎵','🎶','🎸','🥁'],NOTE_EMOJIS=['⭐','💜','💙','💚'],PADKEY=['◀','▲','Y','A'];
+/* note positions are measured on a 520-unit track, so timing is the same on every screen */
+const TRACK=520,HIT_WINDOW=65,MISS=80;
+let notes=[],score=0,combo=0,lives=5,running=false,clock=0,song=0,step=0,nextBeat=60,speed=2.5,best=load('beat_best',0);
+const lanesEl=$('lanes');
+for(let i=0;i<4;i++){
+  const l=document.createElement('div');l.className='lane';l.style.setProperty('--c',LANE_COLORS[i]);
+  const b=document.createElement('button');b.type='button';b.className='tap-btn';b.innerHTML=`<span>${LANE_EMOJIS[i]}</span><small>${PADKEY[i]}</small>`;b.setAttribute('aria-label','lane '+(i+1));
+  b.addEventListener('pointerdown',e=>{e.preventDefault();tapLane(i);});b.addEventListener('click',e=>{if(e.detail===0)tapLane(i);});
+  l.appendChild(b);lanesEl.appendChild(l);
 }
-
-function showSongName(){
-  document.getElementById('song-banner').textContent = SONGS[currentSong].name;
+const lane=i=>lanesEl.children[i];
+const slider=$('speed');
+speed=clamp(+load('beat_speed',2.5)||2.5,1,5);slider.value=speed;$('speedVal').textContent=speed.toFixed(1);
+slider.addEventListener('input',()=>{speed=+slider.value;$('speedVal').textContent=speed.toFixed(1);save('beat_speed',speed);});
+function hud(){$('score').textContent=score;$('combo').textContent=combo;$('lives').textContent=lives;$('best').textContent=best;}
+function showSong(){$('song').textContent=SONGS[song].name;}
+function spawn(i){
+  const el=document.createElement('div');el.className='note';el.textContent=NOTE_EMOJIS[i];
+  el.style.background=`linear-gradient(135deg,${LANE_COLORS[i]},${LANE_COLORS[(i+1)%4]})`;lane(i).appendChild(el);notes.push({el,lane:i,d:-TRACK});
 }
-
-function spawnNote(lane){
-  const el=document.createElement('div'); el.className='note';
-  el.style.background=`linear-gradient(135deg,${LANE_COLORS[lane]},${LANE_COLORS[(lane+1)%4]})`;
-  el.style.top='-48px'; el.textContent=NOTE_EMOJIS[lane];
-  lanes[lane].el.appendChild(el);
-  // Speed = baseSpeed + small score bonus, but slider is master
-  const spd = baseSpeed + score * 0.004;
-  notes.push({el, lane, y:-48, speed: spd});
+function render(){
+  const h=lanesEl.clientHeight,hit=h-lane(0).querySelector('.tap-btn').offsetHeight;
+  notes.forEach(n=>{n.el.style.transform=`translateY(${hit+n.d/TRACK*(hit+44)}px)`;});
 }
-
 function tapLane(i){
-  if(!running) return;
-  getCtx();
-  const winPx=65; // slightly larger hit window for kids
-  let best=null, bestDist=Infinity;
-  notes.forEach(n=>{
-    if(n.lane===i){
-      const dist=Math.abs(n.y-hitY);
-      if(dist<winPx&&dist<bestDist){best=n;bestDist=dist;}
-    }
-  });
-
-  // Visual press feedback
-  const btn=lanes[i].el.querySelector('.tap-btn');
-  btn.classList.add('pressed');
-  setTimeout(()=>btn.classList.remove('pressed'),120);
-
-  if(best){
-    const quality=bestDist<18?'PERFECT! 🌟':bestDist<35?'GREAT! ✨':'GOOD! 👍';
-    const pts=bestDist<18?3:bestDist<35?2:1;
-    score+=pts*(1+Math.floor(combo/5)); combo++;
-    playHitSound(i, quality);
-    playComboSound(combo);
-    document.getElementById('score').textContent=score;
-    document.getElementById('comboBar').textContent=combo>=5?`${combo}x COMBO! 🔥`:'';
-    best.el.remove(); notes.splice(notes.indexOf(best),1);
-    const fx=document.createElement('div'); fx.className='hit-fx'; fx.textContent=quality;
-    lanes[i].el.appendChild(fx); setTimeout(()=>fx.remove(),500);
-    if(navigator.vibrate) navigator.vibrate(12);
-  } else {
-    // Idle tap — play a soft note anyway so it's musical
-    playNote(LANE_FREQS[i], 0.15, 0.14, 'triangle');
-    btn.style.background=LANE_COLORS[i]+'77';
-    setTimeout(()=>btn.style.background=LANE_COLORS[i]+'33',150);
-  }
+  if(!running||api.paused)return;
+  try{getCtx()}catch(e){}
+  const b=lane(i).querySelector('.tap-btn');b.classList.add('pressed');setTimeout(()=>b.classList.remove('pressed'),120);
+  let hit=null,dist=HIT_WINDOW;notes.forEach(n=>{if(n.lane===i&&Math.abs(n.d)<dist){hit=n;dist=Math.abs(n.d);}});
+  if(!hit){try{playNote(LANE_FREQS[i],.15,.14,'triangle')}catch(e){}return;}
+  const quality=dist<18?'PERFECT! 🌟':dist<35?'GREAT! ✨':'GOOD! 👍';
+  score+=(dist<18?3:dist<35?2:1)*(1+Math.floor(combo/5));combo++;
+  try{playHitSound(i,quality);playComboSound(combo)}catch(e){}
+  hit.el.remove();notes.splice(notes.indexOf(hit),1);
+  const fx=document.createElement('div');fx.className='hit-fx';fx.textContent=quality;lane(i).appendChild(fx);setTimeout(()=>fx.remove(),550);
+  buzz(12);hud();
 }
-
 function startGame(){
-  document.getElementById('overlay').style.display='none';
-  baseSpeed = parseFloat(slider.value);
-  buildLanes();
-  notes=[];score=0;combo=0;lives=5;frame=0;
-  songPatternIdx=0;
-  currentSong=Math.floor(Math.random()*SONGS.length);
-  nextBeat=60;
-  document.getElementById('score').textContent=0;
-  document.getElementById('lives').textContent=5;
-  document.getElementById('comboBar').textContent='';
-  showSongName();
-  running=true;
-  startBeat();
-  loop();
+  $('overlay').classList.add('hidden');notes.forEach(n=>n.el.remove());
+  notes=[];score=0;combo=0;lives=5;clock=0;step=0;nextBeat=40;song=Math.floor(Math.random()*SONGS.length);
+  running=true;hud();showSong();try{startBeat()}catch(e){}
 }
-
-function loop(){
-  if(!running) return;
-  raf=requestAnimationFrame(loop); frame++;
-
-  // Spawn from current song pattern
-  if(frame>=nextBeat){
-    const song=SONGS[currentSong];
-    const beat=song.pattern[songPatternIdx % song.pattern.length];
-    beat.forEach(l=>spawnNote(l));
-    songPatternIdx++;
-    // Loop song then advance to next
-    if(songPatternIdx > 0 && songPatternIdx % song.pattern.length === 0){
-      currentSong=(currentSong+1)%SONGS.length;
-      songPatternIdx=0;
-      showSongName();
-    }
-    // Gap between notes: shrinks gently with score but never below 26 frames
-    nextBeat=frame+Math.max(26, 46-Math.floor(score/20));
+function tick(){
+  if(!running)return;clock++;
+  if(clock>=nextBeat){
+    const s=SONGS[song];s.pattern[step%s.pattern.length].forEach(spawn);step++;
+    if(step>=s.pattern.length){song=(song+1)%SONGS.length;step=0;showSong();}
+    /* slower speeds leave a little more room between notes */
+    nextBeat=clock+Math.max(26,46-Math.floor(score/20))+Math.round(Math.max(0,2.5-speed)*14);
   }
-
-  // Move notes
+  const v=speed+Math.min(2,score*.004);
   for(let i=notes.length-1;i>=0;i--){
-    const n=notes[i];
-    n.y += baseSpeed + score * 0.004;
-    n.el.style.top=n.y+'px';
-    if(n.y>laneH){
-      n.el.remove(); notes.splice(i,1);
-      lives--; combo=0;
-      document.getElementById('lives').textContent=lives;
-      document.getElementById('comboBar').textContent='';
-      playMissSound();
-      if(navigator.vibrate) navigator.vibrate([30,20,30]);
-      if(lives<=0){endGame();return;}
-    }
+    const n=notes[i];n.d+=v;
+    if(n.d>MISS){n.el.remove();notes.splice(i,1);lives--;combo=0;hud();try{playMissSound()}catch(e){}buzz([30,20,30]);if(lives<=0){end();return;}}
   }
 }
-
-function endGame(){
-  running=false; stopBeat(); cancelAnimationFrame(raf);
-  const ov=document.getElementById('overlay'); ov.style.display='flex';
-  ov.querySelector('.ov-title').textContent=
-    score>=150?'Rhythm Star! 🌟':score>=60?'Nice Beat! 🎵':'Keep Practicing! 💪';
-  document.getElementById('finalScore').textContent=`Score: ${score}`;
+function end(){
+  running=false;stopBeat();const record=score>best;if(record){best=score;save('beat_best',best);}hud();
+  $('ovTitle').textContent=score>=150?'Rhythm Star! 🌟':score>=60?'Nice Beat! 🎵':'Keep Practicing! 💪';
+  $('finalScore').textContent='Score '+score+(record&&score?' — new best! 🎉':'');$('goBtn').textContent='🎶 Play again';$('overlay').classList.remove('hidden');
 }
+const KEYS={d:0,f:1,j:2,k:3,'1':0,'2':1,'3':2,'4':3,ArrowLeft:0,ArrowDown:1,ArrowUp:2,ArrowRight:3};
+document.addEventListener('keydown',e=>{if(!running||e.repeat)return;const i=KEYS[e.key];if(i!==undefined){e.preventDefault();tapLane(i);}});
+const t=i=>()=>tapLane(i);
+const api=ArcadeShell.init({overlay:'#overlay',running:()=>running,pausable:true,stick:false,onFit:()=>render(),
+  pad:{left:t(0),lb:t(0),up:t(1),down:t(1),y:t(2),a:t(3),b:t(3),rb:t(3)}});
+hud();api.loop(tick,render);
+window.__g={get s(){return{running,score,combo,lives,speed,best,song,notes:notes.map(n=>({lane:n.lane,d:n.d}))}},tapLane};
+
 </script></body></html>
