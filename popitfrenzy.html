@@ -1,113 +1,85 @@
 <!DOCTYPE html><html lang="en"><head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <title>🎈 Pop It Frenzy!</title>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{overflow:hidden;height:100dvh;width:100vw;user-select:none;background:linear-gradient(135deg,#1a0a2e,#2d0845)}
-#hud{position:fixed;top:0;left:0;right:0;height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:rgba(0,0,0,.3);backdrop-filter:blur(10px);z-index:10}
-.back-btn{background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.2);border-radius:50%;width:40px;height:40px;color:#fff;font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none}
-.hud-title{font-family:'Fredoka One',cursive;font-size:1rem;color:#fff}
-.hud-right{display:flex;flex-direction:column;align-items:flex-end;gap:1px}
-.hud-score{font-family:'Fredoka One',cursive;font-size:1rem;color:#FFD700}
-.hud-time{font-family:'Fredoka One',cursive;font-size:.8rem;color:#FF6B9D}
-#stage{position:fixed;top:52px;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;overflow:hidden}
-.bubble-grid{display:grid;gap:6px;padding:10px}
-.bubble{width:100%;aspect-ratio:1;border-radius:50%;cursor:pointer;touch-action:manipulation;
-  display:flex;align-items:center;justify-content:center;font-size:1.4rem;
-  background:radial-gradient(circle at 35% 35%,rgba(255,255,255,.5),transparent 60%),var(--c);
-  border:2px solid rgba(255,255,255,.3);box-shadow:0 4px 12px rgba(0,0,0,.3);
-  transition:transform .1s;position:relative;overflow:hidden}
-.bubble:active{transform:scale(.85)}
-.bubble.popped{background:rgba(255,255,255,.05)!important;border-color:rgba(255,255,255,.1)!important;box-shadow:none!important}
-#overlay{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(10,5,30,.9);backdrop-filter:blur(14px)}
-.ov-ico{font-size:5rem;animation:pop 1s ease-in-out infinite alternate}
-@keyframes pop{from{transform:scale(1)}to{transform:scale(1.15)}}
-.ov-title{font-family:'Fredoka One',cursive;font-size:2rem;color:#C77DFF;text-align:center}
-.ov-sub{font-size:.9rem;color:rgba(255,255,255,.7);text-align:center;font-family:'Nunito',sans-serif;font-weight:700}
-.ov-score{font-family:'Fredoka One',cursive;font-size:1.3rem;color:#FFD700}
-.play-btn{background:linear-gradient(135deg,#C77DFF,#FF6B9D);border:none;border-radius:22px;padding:13px 34px;font-family:'Fredoka One',cursive;font-size:1.1rem;color:#fff;cursor:pointer;touch-action:manipulation;box-shadow:0 5px 18px rgba(199,125,255,.4)}
-.play-btn:active{transform:scale(.94)}
-.timer-bar{width:90%;max-width:340px;height:12px;background:rgba(255,255,255,.1);border-radius:6px;overflow:hidden;margin-top:4px}
-.timer-fill{height:100%;background:linear-gradient(90deg,#FF6B9D,#C77DFF);border-radius:6px;transition:width .1s linear}
-</style></head><body>
-<div id="hud">
-  <a href="index.html" class="back-btn">🏠</a>
-  <div class="hud-title">🎈 Pop It Frenzy!</div>
-  <div class="hud-right">
-    <div class="hud-score">⭐ <span id="score">0</span></div>
-    <div class="hud-time">⏱ <span id="timeLeft">30</span>s</div>
-  </div>
+body{background:#1a0a2e;color:#fff;font-family:'Fredoka One',system-ui,sans-serif}
+.sh-hud .pill{background:rgba(255,255,255,.09);border:2px solid rgba(255,255,255,.17);text-align:center}
+.sh-hud .lbl{color:#d9ccff;text-transform:uppercase}.sh-hud .val{color:#ffd700}
+#overlay{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:rgba(10,5,30,.72)}
+#overlay.hidden{display:none}
+button{font-family:inherit;color:inherit}
+.wrap{display:flex;flex-direction:column;align-items:center;gap:8px}
+.timer-bar{width:100%;height:12px;background:rgba(255,255,255,.12);border-radius:6px;overflow:hidden}
+.timer-fill{height:100%;width:100%;background:linear-gradient(90deg,#FF6B9D,#C77DFF);border-radius:6px}
+#grid{display:grid;gap:6px;touch-action:none}
+.bubble{border-radius:50%;cursor:pointer;touch-action:none;display:flex;align-items:center;justify-content:center;padding:0;line-height:1;
+  background:radial-gradient(circle at 35% 35%,rgba(255,255,255,.55),transparent 60%),var(--c);
+  border:2px solid rgba(255,255,255,.3);box-shadow:0 4px 10px rgba(0,0,0,.3);transition:transform .1s}
+.bubble.popped{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.1);box-shadow:inset 0 3px 8px rgba(0,0,0,.4);transform:scale(.82)}
+</style>
+<link rel="stylesheet" href="arcade-shell.css"></head><body class="shell full">
+<div class="sh">
+  <a href="index.html" class="sh-home" aria-label="Home">🏠</a>
+  <div class="sh-hud"><div class="pill"><div class="lbl">⭐ Popped</div><div class="val" id="score">0</div></div><div class="pill"><div class="lbl">⏱ Time</div><div class="val" id="timeLeft">30</div></div><div class="pill"><div class="lbl">🏆 Best</div><div class="val" id="best">0</div></div></div>
+  <div class="sh-slot"></div>
+  <main class="sh-stage"><div class="wrap" id="wrap"><div class="timer-bar"><div class="timer-fill" id="timerFill"></div></div><div id="grid"></div></div></main>
 </div>
-<div id="stage">
-  <div class="timer-bar"><div class="timer-fill" id="timerFill" style="width:100%"></div></div>
-  <div class="bubble-grid" id="grid"></div>
-</div>
-<div id="overlay">
-  <div class="ov-ico">🎈</div>
-  <div class="ov-title">Pop It Frenzy!</div>
-  <div class="ov-sub">Pop as many bubbles as you can in 30 seconds!<br>Keep popping — they refill!</div>
-  <div class="ov-score" id="finalScore"></div>
-  <button class="play-btn" onclick="startGame()">Pop! 💥</button>
-</div>
+<div id="overlay"><div class="sh-card sh-auto">
+  <div class="sh-em" id="ovEm">🎈</div>
+  <div class="sh-ti" id="ovTitle">Pop It Frenzy!</div>
+  <div class="sh-sub" id="ovSub">Pop as many bubbles as you can in 30 seconds!<br>Use lots of fingers. They refill!</div>
+  <div class="sh-scr" id="finalScore"></div>
+  <button type="button" class="sh-go" id="goBtn" onclick="startGame()">Pop! 💥</button>
+</div></div>
+<script src="arcade-shell.js"></script>
 <script>
+'use strict';
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+
 const COLORS=['#FF6B9D','#C77DFF','#00E5FF','#69FF47','#FFD700','#FF9500','#00CED1','#FF6347'];
 const EMOJIS=['🎈','✨','⭐','💜','🌸','💛','💙','🌟','🎀','💎'];
-let score=0,timeLeft=30,timer=null,running=false,cols=5,rows=7;
-
-function buildGrid(){
-  const grid=document.getElementById('grid');
-  const stage=document.getElementById('stage');
-  const sw=stage.offsetWidth-20,sh=stage.offsetHeight-30;
-  const cellSize=Math.min(Math.floor(sw/cols)-6,Math.floor(sh/rows)-6,70);
-  grid.style.gridTemplateColumns=`repeat(${cols},${cellSize}px)`;
-  grid.innerHTML='';
-  for(let i=0;i<cols*rows;i++){
-    const b=document.createElement('div');b.className='bubble';
-    const c=COLORS[i%COLORS.length];b.style.setProperty('--c',c);
-    b.textContent=EMOJIS[Math.floor(Math.random()*EMOJIS.length)];
-    b.style.width=cellSize+'px';
-    b.addEventListener('pointerdown',e=>{e.preventDefault();popBubble(b);});
-    grid.appendChild(b);
-  }
+let score=0,left=30*60,running=false,cols=5,rows=7,bubbles=[],best=0;
+try{best=+localStorage.getItem('popit_best')||0}catch(e){}
+const grid=$('grid'),pick=a=>a[Math.random()*a.length|0];
+function fill(b){b.wait=0;b.classList.remove('popped');b.style.setProperty('--c',pick(COLORS));b.textContent=pick(EMOJIS);}
+function build(){
+  const wide=innerWidth>innerHeight*1.1;const c=wide?9:5,r=wide?4:7;
+  if(bubbles.length&&c===cols)return;cols=c;rows=r;grid.innerHTML='';bubbles=[];
+  for(let i=0;i<cols*rows;i++){const b=document.createElement('button');b.type='button';b.className='bubble';b.setAttribute('aria-label','bubble');fill(b);
+    b.addEventListener('pointerdown',e=>{e.preventDefault();pop(b);});b.addEventListener('click',e=>{if(e.detail===0)pop(b);});grid.appendChild(b);bubbles.push(b);}
 }
-
-function popBubble(b){
-  if(!running||b.classList.contains('popped'))return;
-  b.classList.add('popped');b.textContent='';
-  score++;document.getElementById('score').textContent=score;
-  if(navigator.vibrate)navigator.vibrate(6);
-  // Refill after delay
-  setTimeout(()=>{
-    if(!running)return;
-    b.classList.remove('popped');
-    b.style.setProperty('--c',COLORS[Math.floor(Math.random()*COLORS.length)]);
-    b.textContent=EMOJIS[Math.floor(Math.random()*EMOJIS.length)];
-  },600+Math.random()*800);
+function onFit(w,h){
+  const s=clamp(Math.floor(Math.min((w-8-(cols-1)*6)/cols,(h-30-(rows-1)*6)/rows)),24,110);
+  grid.style.gridTemplateColumns=`repeat(${cols},${s}px)`;bubbles.forEach(b=>{b.style.width=b.style.height=s+'px';b.style.fontSize=s*.42+'px';});
+  $('wrap').style.width=(cols*s+(cols-1)*6)+'px';
 }
-
-function startGame(){
-  document.getElementById('overlay').style.display='none';
-  buildGrid();score=0;timeLeft=30;running=true;
-  document.getElementById('score').textContent=0;
-  document.getElementById('timeLeft').textContent=30;
-  document.getElementById('timerFill').style.width='100%';
-  clearInterval(timer);
-  timer=setInterval(()=>{
-    timeLeft--;
-    document.getElementById('timeLeft').textContent=timeLeft;
-    document.getElementById('timerFill').style.width=(timeLeft/30*100)+'%';
-    if(timeLeft<=0){clearInterval(timer);endGame();}
-  },1000);
+function pop(b){
+  if(!running||api.paused||b.wait)return;
+  b.wait=36+Math.random()*48|0;b.classList.add('popped');b.textContent='';score++;$('score').textContent=score;
+  beep(300+Math.random()*500);if(navigator.vibrate)navigator.vibrate(6);
 }
-
+function clock(){$('timeLeft').textContent=Math.ceil(left/60);$('timerFill').style.width=(left/1800*100)+'%';}
+function startGame(){$('overlay').classList.add('hidden');score=0;left=1800;running=true;$('score').textContent=0;bubbles.forEach(fill);clock();}
+function tick(){
+  if(!running)return;
+  bubbles.forEach(b=>{if(b.wait&&--b.wait<=0)fill(b);});
+  if(--left%6===0)clock();
+  if(left<=0)endGame();
+}
 function endGame(){
-  running=false;
-  const ov=document.getElementById('overlay');ov.style.display='flex';
-  ov.querySelector('.ov-title').textContent=score>=80?'Bubble Master! 🌟':score>=40?'Great Popping! 💥':'Try Again! 💪';
-  document.getElementById('finalScore').textContent=`You popped ${score} bubbles!`;
+  running=false;const rec=score>best;if(rec){best=score;try{localStorage.setItem('popit_best',best)}catch(e){}}$('best').textContent=best;
+  $('overlay').classList.remove('hidden');$('ovTitle').textContent=score>=80?'Bubble Master! 🌟':score>=40?'Great Popping! 💥':'Try Again! 💪';
+  $('finalScore').textContent=`${rec?'New best! ':''}You popped ${score} bubbles!`;$('goBtn').textContent='Pop again 💥';
 }
+let ac=null;
+function beep(f){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='triangle';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*1.8,t+.06);g.gain.setValueAtTime(.09,t);g.gain.exponentialRampToValueAtTime(.001,t+.08);o.connect(g);g.connect(ac.destination);o.start();o.stop(t+.09);}catch(e){}}
+$('best').textContent=best;build();
+addEventListener('resize',()=>{build();api.fit();});
+const api=ArcadeShell.init({overlay:'#overlay',pausable:true,running:()=>running,onFit,targets:()=>bubbles});
+api.loop(tick);
+window.__g={get s(){return {running,score,left,cols,rows}},api};
 
-window.addEventListener('resize',()=>{if(!running)return;buildGrid();});
-buildGrid();
 </script></body></html>

@@ -1,152 +1,102 @@
 <!DOCTYPE html><html lang="en"><head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <title>🎤 Echo Echo!</title>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{background:linear-gradient(160deg,#0a0a2e,#1a002e);overflow:hidden;height:100dvh;width:100vw;user-select:none;font-family:'Fredoka One',cursive}
-#hud{position:fixed;top:0;left:0;right:0;height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:rgba(0,0,0,.4);backdrop-filter:blur(10px);z-index:10}
-.back-btn{background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.2);border-radius:50%;width:40px;height:40px;color:#fff;font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none}
-.hud-title{font-size:1rem;color:#fff}
-.hud-score{font-size:.9rem;color:#FFD700}
-#stage{position:fixed;top:52px;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:16px}
-.round-badge{background:linear-gradient(135deg,#C77DFF,#FF6B9D);padding:6px 20px;border-radius:20px;font-size:1rem;color:#fff}
-.msg{font-size:1.1rem;color:#fff;text-align:center;min-height:1.6rem}
-.seq-display{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;min-height:60px;align-items:center}
-.seq-pip{width:clamp(36px,9vw,52px);height:clamp(36px,9vw,52px);border-radius:50%;border:2px solid rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;font-size:1.4rem;opacity:.4;transition:all .2s}
-.seq-pip.lit{opacity:1;transform:scale(1.2);box-shadow:0 0 20px currentColor}
-.buttons{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:320px}
-.echo-btn{aspect-ratio:1;border-radius:22px;cursor:pointer;touch-action:manipulation;display:flex;align-items:center;justify-content:center;font-size:clamp(2.5rem,10vw,3.5rem);border:3px solid rgba(255,255,255,.2);transition:all .15s;box-shadow:0 6px 18px rgba(0,0,0,.4)}
-.echo-btn:active,.echo-btn.lit{filter:brightness(1.7);transform:scale(.93);box-shadow:0 0 24px currentColor}
-#overlay{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(5,0,20,.92);backdrop-filter:blur(14px)}
-.ov-ico{font-size:4.5rem;animation:pulse 1.2s ease-in-out infinite alternate}
-@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.12)}}
-.ov-title{font-size:2rem;color:#C77DFF;text-align:center}
-.ov-sub{font-size:.9rem;color:rgba(255,255,255,.7);text-align:center;font-family:'Nunito',sans-serif;font-weight:700;max-width:280px}
-.ov-score{font-size:1.2rem;color:#FFD700}
-.play-btn{background:linear-gradient(135deg,#C77DFF,#FF6B9D);border:none;border-radius:22px;padding:13px 34px;font-size:1.1rem;color:#fff;cursor:pointer;touch-action:manipulation;box-shadow:0 5px 18px rgba(199,125,255,.4)}
-.play-btn:active{transform:scale(.94)}
-@media (orientation:landscape) and (max-height:600px){
-  #stage{padding:6px 16px}
-  .buttons{grid-template-columns:repeat(4,1fr);max-width:min(640px,100%)}
-  .echo-btn{max-height:40vh;width:100%}
-}
-</style></head><body>
-<div id="hud">
-  <a href="index.html" class="back-btn">🏠</a>
-  <div class="hud-title">🎤 Echo Echo!</div>
-  <div class="hud-score">Round <span id="round">1</span> | Best <span id="best">0</span></div>
+body{background:#1a0a2e;color:#fff;font-family:'Fredoka One',system-ui,sans-serif}
+.sh-hud .pill{background:rgba(255,255,255,.09);border:2px solid rgba(255,255,255,.17);text-align:center}
+.sh-hud .lbl{color:#d9ccff;text-transform:uppercase}.sh-hud .val{color:#ffd700}
+#overlay{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:rgba(10,5,30,.72)}
+#overlay.hidden{display:none}
+button{font-family:inherit;color:inherit}
+.wrap{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--gap,14px)}
+.msg{font-size:clamp(16px,4vmin,26px);text-align:center;min-height:1.4em}
+.seq-display{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;min-height:30px;align-items:center;max-width:100%}
+.seq-pip{width:24px;height:24px;border-radius:50%;border:2px solid rgba(255,255,255,.3);opacity:.45;transition:all .2s}
+.seq-pip.lit{opacity:1;transform:scale(1.35);box-shadow:0 0 16px currentColor}
+#buttons{display:grid;grid-template-columns:repeat(var(--cols,2),var(--s,120px));gap:14px;justify-content:center}
+.echo-btn{width:var(--s,120px);height:var(--s,120px);border-radius:26px;cursor:pointer;touch-action:none;display:flex;align-items:center;justify-content:center;
+  font-size:calc(var(--s,120px) * .42);border:4px solid;transition:filter .1s,transform .1s;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.echo-btn.lit{filter:brightness(1.9) saturate(1.3);transform:scale(.93);box-shadow:0 0 34px currentColor}
+</style>
+<link rel="stylesheet" href="arcade-shell.css"></head><body class="shell full">
+<div class="sh">
+  <a href="index.html" class="sh-home" aria-label="Home">🏠</a>
+  <div class="sh-hud"><div class="pill"><div class="lbl">🔁 Round</div><div class="val" id="round">1</div></div><div class="pill"><div class="lbl">🏆 Best</div><div class="val" id="best">0</div></div></div>
+  <div class="sh-slot"></div>
+  <main class="sh-stage"><div class="wrap"><div class="msg" id="msg">Watch the pattern...</div><div class="seq-display" id="seqDisplay"></div><div id="buttons"></div></div></main>
 </div>
-<div id="stage">
-  <div class="round-badge" id="roundBadge">Round 1</div>
-  <div class="msg" id="msg">Watch the pattern...</div>
-  <div class="seq-display" id="seqDisplay"></div>
-  <div class="buttons" id="buttons"></div>
-</div>
-<div id="overlay">
-  <div class="ov-ico">🎤</div>
-  <div class="ov-title">Echo Echo!</div>
-  <div class="ov-sub">Watch the pattern light up, then repeat it back in the same order!</div>
-  <div class="ov-score" id="finalScore"></div>
-  <button class="play-btn" onclick="startGame()">Let's Echo! 🎵</button>
-</div>
+<div id="overlay"><div class="sh-card sh-auto">
+  <div class="sh-em" id="ovEm">🎤</div>
+  <div class="sh-ti" id="ovTitle">Echo Echo!</div>
+  <div class="sh-sub" id="ovSub">Watch the pattern light up, then play it back in the same order!</div>
+  <div class="sh-scr" id="finalScore"></div>
+  <button type="button" class="sh-go" id="goBtn" onclick="startGame()">Let's Echo! 🎵</button>
+</div></div>
+<script src="arcade-shell.js"></script>
 <script>
-const BTNS=[
-  {emoji:'🌟',color:'#FFD700',freq:261.6},
-  {emoji:'🔮',color:'#C77DFF',freq:329.6},
-  {emoji:'🌊',color:'#00E5FF',freq:392},
-  {emoji:'🌿',color:'#69FF47',freq:523.2},
-];
-let sequence=[],playerSeq=[],round=1,best=+localStorage.getItem('echo_best')||0,playing=false,locked=true;
-let audioCtx=null;
+'use strict';
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 
-function playTone(freq,dur=300){
-  if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();
-  const osc=audioCtx.createOscillator();const gain=audioCtx.createGain();
-  osc.connect(gain);gain.connect(audioCtx.destination);
-  osc.type='sine';osc.frequency.value=freq;
-  gain.gain.setValueAtTime(.35,audioCtx.currentTime);
-  gain.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+dur/1000);
-  osc.start();osc.stop(audioCtx.currentTime+dur/1000);
+const BTNS=[{emoji:'🌟',color:'#FFD700',freq:261.6,name:'star'},{emoji:'🔮',color:'#C77DFF',freq:329.6,name:'crystal'},
+  {emoji:'🌊',color:'#00E5FF',freq:392,name:'wave'},{emoji:'🌿',color:'#69FF47',freq:523.2,name:'leaf'}];
+let sequence=[],got=0,running=false,locked=true,best=0,timers=[],audioCtx=null;
+try{best=+localStorage.getItem('echo_best')||0}catch(e){}
+const msg=$('msg'),sd=$('seqDisplay'),row=$('buttons');
+const later=(fn,ms)=>timers.push(setTimeout(fn,ms));
+function playTone(freq,dur){
+  try{if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();
+  const o=audioCtx.createOscillator(),g=audioCtx.createGain(),t=audioCtx.currentTime;o.connect(g);g.connect(audioCtx.destination);o.type='sine';o.frequency.value=freq;
+  g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.001,t+dur/1000);o.start();o.stop(t+dur/1000);}catch(e){}
 }
-
-function buildUI(){
-  const bRow=document.getElementById('buttons');bRow.innerHTML='';
-  BTNS.forEach((b,i)=>{
-    const el=document.createElement('div');el.className='echo-btn';el.id='ebtn'+i;
-    el.style.background=`linear-gradient(135deg,${b.color}55,${b.color}22)`;
-    el.style.borderColor=b.color+'55';el.textContent=b.emoji;
-    el.addEventListener('pointerdown',e=>{e.preventDefault();tapBtn(i);});
-    bRow.appendChild(el);
-  });
-}
-
+BTNS.forEach((b,i)=>{
+  const el=document.createElement('button');el.type='button';el.className='echo-btn';el.setAttribute('aria-label',b.name);
+  el.style.background=`linear-gradient(135deg,${b.color}88,${b.color}33)`;el.style.borderColor=b.color+'99';el.style.color=b.color;el.textContent=b.emoji;
+  el.addEventListener('pointerdown',e=>{e.preventDefault();tapBtn(i);});el.addEventListener('click',e=>{if(e.detail===0)tapBtn(i);});row.appendChild(el);
+});
 function startGame(){
-  document.getElementById('overlay').style.display='none';
-  buildUI();sequence=[];playerSeq=[];round=1;
-  document.getElementById('round').textContent=1;document.getElementById('best').textContent=best;
-  document.getElementById('roundBadge').textContent='Round 1';
-  addAndPlay();
+  $('overlay').classList.add('hidden');timers.forEach(clearTimeout);timers=[];sequence=[];running=true;$('best').textContent=best;next();
 }
-
-function addAndPlay(){
-  sequence.push(Math.floor(Math.random()*4));
-  playerSeq=[];locked=true;
-  document.getElementById('msg').textContent='Watch the pattern... 👀';
-  // Show sequence pips
-  const sd=document.getElementById('seqDisplay');sd.innerHTML='';
-  sequence.forEach((_,i)=>{
-    const pip=document.createElement('div');pip.className='seq-pip';
-    pip.style.background=BTNS[sequence[i]].color+'44';pip.style.color=BTNS[sequence[i]].color;
-    pip.textContent='●';sd.appendChild(pip);
-  });
-  // Play sequence
-  let delay=600;
-  sequence.forEach((idx,i)=>{
-    setTimeout(()=>{
-      lightBtn(idx,500);
-      const pip=document.getElementById('seqDisplay').children[i];
-      if(pip){pip.classList.add('lit');pip.style.color=BTNS[idx].color;setTimeout(()=>pip.classList.remove('lit'),400);}
-      playTone(BTNS[idx].freq,350);
-      if(i===sequence.length-1)setTimeout(()=>{[...document.getElementById('seqDisplay').children].forEach(p=>{p.style.background='rgba(255,255,255,.14)';p.style.color='#fff';});locked=false;document.getElementById('msg').textContent='Your turn! Repeat the pattern! 🎤';},600);
-    },delay);
-    delay+=650;
-  });
+function pips(){sd.innerHTML='';sequence.forEach(()=>{const p=document.createElement('div');p.className='seq-pip';p.style.background='rgba(255,255,255,.14)';sd.appendChild(p);});}
+function next(){
+  let n;do n=Math.random()*4|0;while(sequence.length>1&&n===sequence[sequence.length-1]&&n===sequence[sequence.length-2]);
+  sequence.push(n);$('round').textContent=sequence.length;playBack(700);
 }
-
-function lightBtn(idx,dur=300){
-  const el=document.getElementById('ebtn'+idx);if(!el)return;
-  el.classList.add('lit');setTimeout(()=>el.classList.remove('lit'),dur);
+function playBack(delay){
+  got=0;locked=true;msg.textContent='Watch the pattern... 👀';pips();
+  const gap=Math.max(380,660-sequence.length*22);
+  sequence.forEach((idx,i)=>later(()=>{
+    light(idx,gap*.72);playTone(BTNS[idx].freq,gap*.55);
+    const p=sd.children[i];if(p){p.classList.add('lit');p.style.background=p.style.color=BTNS[idx].color;later(()=>{p.classList.remove('lit');p.style.background='rgba(255,255,255,.14)';},gap*.8);}
+    if(i===sequence.length-1)later(()=>{locked=false;msg.textContent='Your turn! 🎤';},gap);
+  },delay+i*gap));
 }
-
-function tapBtn(idx){
-  if(locked)return;
-  lightBtn(idx,250);playTone(BTNS[idx].freq,200);
-  if(navigator.vibrate)navigator.vibrate(10);
-  playerSeq.push(idx);
-  const pos=playerSeq.length-1;
-  if(playerSeq[pos]!==sequence[pos]){
-    // Wrong!
-    document.getElementById('msg').textContent='Oops! Wrong order! 😅';
-    locked=true;
-    if(sequence.length>best){best=sequence.length;localStorage.setItem('echo_best',best);document.getElementById('best').textContent=best;}
-    setTimeout(()=>{
-      const ov=document.getElementById('overlay');ov.style.display='flex';
-      ov.querySelector('.ov-title').textContent=sequence.length>=8?'Echo Master! 🌟':sequence.length>=4?'Great Memory! 🧠':'Nice Try! 💪';
-      document.getElementById('finalScore').textContent=`You reached Round ${sequence.length}! Best: ${best}`;
-    },800);
+function light(i,dur){const el=row.children[i];el.classList.add('lit');later(()=>el.classList.remove('lit'),dur);}
+function tapBtn(i){
+  if(!running||locked)return;
+  light(i,220);playTone(BTNS[i].freq,200);if(navigator.vibrate)navigator.vibrate(10);
+  if(i!==sequence[got]){
+    locked=true;msg.textContent='Oops! That was '+BTNS[sequence[got]].emoji;light(sequence[got],900);
+    const reached=sequence.length,rec=reached>best;if(rec){best=reached;try{localStorage.setItem('echo_best',best)}catch(e){}$('best').textContent=best;}
+    later(()=>{running=false;$('overlay').classList.remove('hidden');
+      $('ovTitle').textContent=reached>=8?'Echo Master! 🌟':reached>=4?'Great Memory! 🧠':'Nice Try! 💪';
+      $('finalScore').textContent=`You reached round ${reached}! Best: ${best}`;$('goBtn').textContent='Play again 🎵';},1200);
     return;
   }
-  const done=document.getElementById('seqDisplay').children[pos];
-  if(done){done.style.background=BTNS[idx].color+'88';done.style.color=BTNS[idx].color;}
-  if(playerSeq.length===sequence.length){
-    // Correct!
-    locked=true;round=sequence.length+1;
-    document.getElementById('msg').textContent='🎉 Correct! Next round!';
-    document.getElementById('round').textContent=round;
-    document.getElementById('roundBadge').textContent='Round '+round;
-    setTimeout(addAndPlay,1000);
-  }
+  const p=sd.children[got];if(p){p.style.background=BTNS[i].color;p.style.opacity=1;}
+  if(++got===sequence.length){locked=true;msg.textContent='🎉 Correct!';later(next,700);}
 }
-buildUI();
+// if the app is hidden mid-pattern, show the pattern again on return
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&running&&locked&&got<sequence.length){timers.forEach(clearTimeout);timers=[];[...row.children].forEach(e=>e.classList.remove('lit'));playBack(500);}});
+document.addEventListener('keydown',e=>{const n='1234'.indexOf(e.key);if(n>=0&&!e.repeat)tapBtn(n);});
+function onFit(w,h){
+  const room=h-110,four=Math.min((w-52)/4,room),two=Math.min((w-24)/2,(room-14)/2),cols=four>two?4:2;
+  row.style.setProperty('--cols',cols);row.style.setProperty('--s',clamp(Math.floor(Math.max(four,two)),56,230)+'px');
+}
+$('best').textContent=best;
+const api=ArcadeShell.init({overlay:'#overlay',running:()=>running,onFit,targets:()=>[...row.children]});
+window.__g={get s(){return {running,locked,sequence,got,best}},api};
+
 </script></body></html>

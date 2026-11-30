@@ -1,14 +1,14 @@
 # arcade
 Arcade for Cathy's Neighborhood — a kids' game library that installs as an app and works offline.
 
-**Version:** v12 · LAZLAB Creations · lazlab.io@gmail.com
+**Version:** v13 · LAZLAB Creations · lazlab.io@gmail.com
 
 ## Game controllers
 Pair a Bluetooth or USB controller, open a game and press any button.
 
 Supported so far: Kart Racer, Slither Munch, Hoppy Dash, Star Smasher, Memory Magic, Dino Jump,
 Unicorn Run, Scoop Rush, Balloon Pop,
-Fruit Catch, Shark Dodge, Flutter Fly, Paddle Battle.
+Fruit Catch, Shark Dodge, Flutter Fly, Paddle Battle, Candy Match, Color Sort, Pop It Frenzy, Echo Echo.
 
 | Control | What it does |
 |---|---|
