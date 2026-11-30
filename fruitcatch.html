@@ -1,112 +1,93 @@
 <!DOCTYPE html><html lang="en"><head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <title>🍎 Fruit Catch!</title>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{background:linear-gradient(160deg,#1a0a2e,#0d2b1a);overflow:hidden;height:100dvh;width:100vw;user-select:none}
-#hud{position:fixed;top:0;left:0;right:0;height:52px;display:flex;align-items:center;
-  justify-content:space-between;padding:0 14px;background:rgba(0,0,0,.3);backdrop-filter:blur(10px);z-index:10}
-.back-btn{background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.2);border-radius:50%;
-  width:40px;height:40px;color:#fff;font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none}
-.hud-title{font-family:'Fredoka One',cursive;font-size:1rem;color:#fff}
-.hud-score{font-family:'Fredoka One',cursive;font-size:1rem;color:#FFD700}
-#canvas{position:fixed;top:52px;left:0;width:100%;height:calc(100dvh - 52px);display:block;cursor:none;touch-action:none}
-#overlay{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(10,5,30,.88);backdrop-filter:blur(14px)}
-.ov-ico{font-size:5rem;animation:bob 1.4s ease-in-out infinite alternate}
-@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-10px)}}
-.ov-title{font-family:'Fredoka One',cursive;font-size:2rem;color:#69FF47;text-align:center}
-.ov-sub{font-size:.9rem;color:rgba(255,255,255,.7);text-align:center;font-family:'Nunito',sans-serif;font-weight:700;max-width:280px}
-.ov-score{font-family:'Fredoka One',cursive;font-size:1.3rem;color:#FFD700}
-.play-btn{background:linear-gradient(135deg,#69FF47,#00C851);border:none;border-radius:22px;padding:13px 34px;font-family:'Fredoka One',cursive;font-size:1.1rem;color:#003300;cursor:pointer;touch-action:manipulation;box-shadow:0 5px 18px rgba(105,255,71,.4)}
-.play-btn:active{transform:scale(.94)}
-</style></head><body>
-<div id="hud">
-  <a href="index.html" class="back-btn">🏠</a>
-  <div class="hud-title">🍎 Fruit Catch!</div>
-  <div class="hud-score">⭐<span id="score">0</span> ❤️<span id="lives">3</span></div>
+body{background:#1a0a2e;color:#fff;font-family:'Fredoka One',system-ui,sans-serif}
+.sh-hud .pill{background:rgba(255,255,255,.09);border:2px solid rgba(255,255,255,.17);text-align:center}
+.sh-hud .lbl{color:#d9ccff;text-transform:uppercase}.sh-hud .val{color:#ffd700}
+#overlay{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:rgba(10,5,30,.72)}
+#overlay.hidden{display:none}
+canvas{display:block;border-radius:18px;background:linear-gradient(180deg,#1a1040 0%,#12403a 82%,#2f6b2c 82.3%,#1d4a1e 100%);touch-action:none}
+</style>
+<link rel="stylesheet" href="arcade-shell.css"></head><body class="shell full">
+<div class="sh">
+  <a href="index.html" class="sh-home" aria-label="Home">🏠</a>
+  <div class="sh-hud"><div class="pill"><div class="lbl">⭐ Caught</div><div class="val" id="score">0</div></div><div class="pill wide"><div class="lbl">❤️ Lives</div><div class="val" id="lives">❤️❤️❤️</div></div></div>
+  <div class="sh-slot"></div>
+  <main class="sh-stage"><canvas id="canvas"></canvas></main>
 </div>
-<canvas id="canvas"></canvas>
-<div id="overlay">
-  <div class="ov-ico">🍎</div>
-  <div class="ov-title">Fruit Catch!</div>
-  <div class="ov-sub">Drag the basket to catch fruit!<br>Dodge 💣 bombs — they cost a life!</div>
-  <div class="ov-score" id="finalScore"></div>
-  <button class="play-btn" onclick="startGame()">Catch! 🧺</button>
-</div>
+<div id="overlay"><div class="sh-card sh-auto">
+  <div class="sh-em" id="ovEm">🍎</div>
+  <div class="sh-ti" id="ovTitle">Fruit Catch!</div>
+  <div class="sh-sub" id="ovSub">Slide the basket to catch fruit!<br>Dodge 💣 bombs — they cost a life!<br><span class="pad-hint">🎮 Stick or D-pad moves the basket</span></div>
+  <div class="sh-scr" id="finalScore"></div>
+  <button type="button" class="sh-go" id="goBtn" onclick="startGame()">Catch! 🧺</button>
+</div></div>
+<script src="arcade-shell.js"></script>
 <script>
-const canvas=document.getElementById('canvas');
-const ctx=canvas.getContext('2d');
-let W,H,items=[],basket={x:0,y:0,w:0,h:0},score=0,lives=3,speed=2,raf,running=false,frame=0,pointerX=null;
-const FRUITS=['🍎','🍊','🍋','🍇','🍓','🍑','🍍','🥝','🫐','🍒'];
-const BOMBS=['💣','☠️'];
+'use strict';
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 
-function resize(){W=canvas.width=canvas.offsetWidth;H=canvas.height=canvas.offsetHeight;
-  basket.w=W*.18;basket.h=H*.06;basket.x=W/2-basket.w/2;basket.y=H*.88;}
-window.addEventListener('resize',resize);
-
-function spawnItem(){
-  const isBomb=Math.random()<Math.min(.35,.15+score*.005);
-  items.push({
-    x:W*(.05+Math.random()*.9),y:-40,
-    emoji:isBomb?BOMBS[Math.floor(Math.random()*BOMBS.length)]:FRUITS[Math.floor(Math.random()*FRUITS.length)],
-    isBomb,speed:(speed+Math.random()*2),size:H*.045,
-  });
+const canvas=$('canvas'),ctx=canvas.getContext('2d');
+const FRUITS=['🍎','🍊','🍋','🍇','🍓','🍑','🍍','🥝','🍒'];
+let W=400,H=600,items=[],basket={x:200,w:90},target=200,score=0,lives=3,running=false,wait=0;const held={};
+const unit=()=>Math.min(W,H*.8);
+const by=()=>H-basket.w*.62;
+function onSize(w,h){const kx=w/W,ky=h/H;items.forEach(i=>{i.x*=kx;i.y*=ky});basket.x*=kx;target*=kx;W=w;H=h;basket.w=clamp(unit()*.23,64,150);}
+function hud(){$('score').textContent=score;$('lives').textContent='❤️'.repeat(Math.max(0,lives))+'🤍'.repeat(3-Math.max(0,lives));}
+function startGame(){$('overlay').classList.add('hidden');items=[];score=0;lives=3;wait=20;basket.x=target=W/2;running=true;hud();}
+function spawn(){
+  const bomb=score>2&&Math.random()<Math.min(.32,.14+score*.004),s=clamp(unit()*.055,18,40),m=s*1.4;
+  // fruit lands within reach of the one before it
+  const last=items.length?items[items.length-1].x:basket.x,reach=Math.max(W*.55,220);
+  let x=clamp(last+(Math.random()*2-1)*reach,m,W-m);
+  items.push({x,y:-s,s,bomb,e:bomb?'💣':FRUITS[Math.random()*FRUITS.length|0],v:(2+score*.05+Math.random()*1.3)/720});
 }
-
-function startGame(){
-  document.getElementById('overlay').style.display='none';
-  resize();items=[];score=0;lives=3;speed=2;frame=0;pointerX=W/2;basket.x=W/2-basket.w/2;
-  document.getElementById('score').textContent=0;document.getElementById('lives').textContent=3;
-  running=true;loop();
-}
-
-function loop(){
+function tick(){
   if(!running)return;
-  raf=requestAnimationFrame(loop);
-  ctx.clearRect(0,0,W,H);
-  frame++;
-  speed=2+score*.06;
-
-  // Basket follows pointer
-  if(pointerX!==null){
-    const tx=pointerX-basket.w/2;
-    basket.x+=(tx-basket.x)*.18;
-    basket.x=Math.max(0,Math.min(W-basket.w,basket.x));
-  }
-
-  // Spawn
-  if(frame%Math.max(18,45-score)===0)spawnItem();
-
-  // Basket draw
-  ctx.font=`${basket.h*1.4}px serif`;ctx.textAlign='center';
-  ctx.fillText('🧺',basket.x+basket.w/2,basket.y+basket.h);
-
-  // Items
+  if(held.ArrowLeft)target-=W*.02+3;if(held.ArrowRight)target+=W*.02+3;
+  target=clamp(target,basket.w/2,W-basket.w/2);basket.x+=(target-basket.x)*.22;
+  if(--wait<=0){spawn();wait=Math.max(24,52-score*.7);}
+  const top=by();
   for(let i=items.length-1;i>=0;i--){
-    const it=items[i];it.y+=it.speed;
-    ctx.font=`${it.size*2}px serif`;ctx.textAlign='center';
-    ctx.fillText(it.emoji,it.x,it.y+it.size);
-    // Catch
-    if(it.y+it.size>basket.y && it.y<basket.y+basket.h && it.x>basket.x-it.size && it.x<basket.x+basket.w+it.size){
+    const it=items[i],was=it.y;it.y+=it.v*Math.max(H,420);
+    if(it.y+it.s*.6>=top&&was<top+basket.w*.3&&Math.abs(it.x-basket.x)<basket.w/2+it.s*(it.bomb?.1:.7)){
       items.splice(i,1);
-      if(it.isBomb){lives--;document.getElementById('lives').textContent=lives;if(navigator.vibrate)navigator.vibrate([80,40,80]);if(lives<=0){endGame();return;}}
-      else{score++;document.getElementById('score').textContent=score;if(navigator.vibrate)navigator.vibrate(10);}
-      continue;
+      if(it.bomb){lives--;beep(120,'sawtooth');if(navigator.vibrate)navigator.vibrate([80,40,80]);}else{score++;beep(520+Math.random()*200);if(navigator.vibrate)navigator.vibrate(10);}
+      hud();if(lives<=0)return endGame();continue;
     }
-    // Miss fruit (not bomb - bombs hitting ground is ok)
-    if(it.y>H+40){items.splice(i,1);if(!it.isBomb){lives--;document.getElementById('lives').textContent=lives;if(lives<=0){endGame();return;}}}
+    if(it.y>H+it.s){items.splice(i,1);if(!it.bomb){lives--;beep(200,'square');hud();if(lives<=0)return endGame();}}
   }
 }
-
-function endGame(){
-  running=false;cancelAnimationFrame(raf);
-  const ov=document.getElementById('overlay');ov.style.display='flex';
-  ov.querySelector('.ov-title').textContent=score>=25?'Fruit Master! 🌟':score>=10?'Great Catch! 🎉':'Try Again! 💪';
-  document.getElementById('finalScore').textContent=`You caught ${score} fruits!`;
+function draw(){
+  ctx.clearRect(0,0,W,H);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';
+  items.forEach(it=>{ctx.font=`${it.s*2}px serif`;ctx.fillText(it.e,it.x,it.y);});
+  const w=basket.w,x=basket.x,y=by();
+  ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x,y+w*.5,w*.5,w*.07,0,0,6.3);ctx.fill();
+  ctx.strokeStyle='#a86a2a';ctx.lineWidth=w*.07;ctx.beginPath();ctx.arc(x,y+w*.04,w*.36,Math.PI,0);ctx.stroke();
+  ctx.fillStyle='#c98a44';ctx.beginPath();ctx.moveTo(x-w/2,y);ctx.lineTo(x+w/2,y);ctx.lineTo(x+w*.36,y+w*.48);ctx.lineTo(x-w*.36,y+w*.48);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='rgba(110,60,15,.55)';ctx.lineWidth=w*.03;for(let i=-2;i<=2;i++){ctx.beginPath();ctx.moveTo(x+i*w*.18,y);ctx.lineTo(x+i*w*.13,y+w*.47);ctx.stroke();}
+  ctx.beginPath();ctx.moveTo(x-w*.43,y+w*.24);ctx.lineTo(x+w*.43,y+w*.24);ctx.stroke();
+  ctx.fillStyle='#e7ae63';ctx.fillRect(x-w*.54,y-w*.045,w*1.08,w*.1);
 }
+function endGame(){
+  running=false;$('overlay').classList.remove('hidden');
+  $('ovTitle').textContent=score>=25?'Fruit Master! 🌟':score>=10?'Great Catch! 🎉':'Try Again! 💪';
+  $('finalScore').textContent=`You caught ${score} fruits!`;$('goBtn').textContent='Play again 🧺';
+}
+let ac=null;
+function beep(f,type){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type||'triangle';o.frequency.value=f;g.gain.setValueAtTime(.1,t);g.gain.exponentialRampToValueAtTime(.001,t+.12);o.connect(g);g.connect(ac.destination);o.start();o.stop(t+.13);}catch(e){}}
+const stage=document.querySelector('.sh-stage');
+const steer=e=>{if(running&&!api.paused)target=api.point(e).x;};
+stage.addEventListener('pointerdown',steer);stage.addEventListener('pointermove',steer);
+document.addEventListener('keydown',e=>{if(e.key.startsWith('Arrow')){held[e.key]=true;e.preventDefault();}});
+document.addEventListener('keyup',e=>{delete held[e.key];});
+const api=ArcadeShell.init({overlay:'#overlay',pausable:true,canvas,size:(w,h)=>[Math.round(Math.min(w,h*1.35)),Math.round(h)],onSize,
+  running:()=>running,pad:{left:'ArrowLeft',right:'ArrowRight'},analog:(x,y,f)=>{target+=x*(W*.025+4)*f;}});
+api.loop(tick,draw);
+window.__g={get s(){return {running,score,lives,items,basket,target,W,H}},api};
 
-canvas.addEventListener('pointermove',e=>{pointerX=e.clientX;});
-canvas.addEventListener('pointerdown',e=>{pointerX=e.clientX;});
-resize();
 </script></body></html>

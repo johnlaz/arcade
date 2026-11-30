@@ -1,168 +1,112 @@
 <!DOCTYPE html><html lang="en"><head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <title>🎯 Balloon Pop!</title>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{background:linear-gradient(160deg,#1a0a2e 0%,#0d1b4b 50%,#1a0a2e 100%);
-  font-family:'Nunito',sans-serif;overflow:hidden;height:100dvh;width:100vw;user-select:none}
-body::before{content:'';position:fixed;inset:0;pointer-events:none;
-  background:radial-gradient(ellipse at 20% 20%,rgba(199,125,255,.15) 0%,transparent 50%),
-  radial-gradient(ellipse at 80% 80%,rgba(0,229,255,.1) 0%,transparent 50%)}
-#hud{position:fixed;top:0;left:0;right:0;height:58px;display:flex;align-items:center;
-  justify-content:space-between;padding:0 14px;background:rgba(0,0,0,.3);
-  backdrop-filter:blur(12px);z-index:10;border-bottom:1px solid rgba(255,255,255,.1)}
-.back-btn{background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.2);
-  border-radius:50%;width:42px;height:42px;color:#fff;font-size:1.2rem;cursor:pointer;
-  display:flex;align-items:center;justify-content:center;text-decoration:none;touch-action:manipulation}
-.hud-title{font-family:'Fredoka One',cursive;font-size:1.1rem;color:#fff}
-.hud-score{font-family:'Fredoka One',cursive;font-size:1rem;color:#FFD700}
-#canvas{position:fixed;top:58px;left:0;width:100%;height:calc(100dvh - 58px);display:block}
-#overlay{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;
-  align-items:center;justify-content:center;gap:16px;
-  background:rgba(10,5,30,.88);backdrop-filter:blur(14px)}
-.ov-ico{font-size:5rem;animation:bob 1.5s ease-in-out infinite alternate}
-@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-12px)}}
-.ov-title{font-family:'Fredoka One',cursive;font-size:2rem;color:#FFD700;text-align:center}
-.ov-sub{font-family:'Nunito',sans-serif;font-size:1rem;color:rgba(255,255,255,.7);text-align:center}
-.ov-score{font-family:'Fredoka One',cursive;font-size:1.4rem;color:#FF6B9D}
-.play-btn{background:linear-gradient(135deg,#FF6B9D,#C77DFF);border:none;border-radius:24px;
-  padding:14px 36px;font-family:'Fredoka One',cursive;font-size:1.2rem;color:#fff;
-  cursor:pointer;touch-action:manipulation;box-shadow:0 6px 20px rgba(199,125,255,.4)}
-.play-btn:active{transform:scale(.95)}
-.pop-fx{position:fixed;pointer-events:none;z-index:15;font-size:1.5rem;
-  animation:popFly .6s ease-out forwards}
-@keyframes popFly{0%{transform:scale(1);opacity:1}100%{transform:scale(2) translateY(-40px);opacity:0}}
-</style></head><body>
-<div id="hud">
-  <a href="index.html" class="back-btn">🏠</a>
-  <div class="hud-title">🎯 Balloon Pop!</div>
-  <div class="hud-score">⭐ <span id="score">0</span></div>
+body{background:#1a0a2e;color:#fff;font-family:'Fredoka One',system-ui,sans-serif}
+.sh-hud .pill{background:rgba(255,255,255,.09);border:2px solid rgba(255,255,255,.17);text-align:center}
+.sh-hud .lbl{color:#d9ccff;text-transform:uppercase}.sh-hud .val{color:#ffd700}
+#overlay{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:rgba(10,5,30,.72)}
+#overlay.hidden{display:none}
+canvas{display:block;border-radius:18px;background:linear-gradient(160deg,#241042,#0d1b4b);touch-action:none}
+</style>
+<link rel="stylesheet" href="arcade-shell.css"></head><body class="shell full">
+<div class="sh">
+  <a href="index.html" class="sh-home" aria-label="Home">🏠</a>
+  <div class="sh-hud"><div class="pill"><div class="lbl">⭐ Popped</div><div class="val" id="score">0</div></div><div class="pill wide"><div class="lbl">❤️ Lives</div><div class="val" id="lives">❤️❤️❤️</div></div></div>
+  <div class="sh-slot"></div>
+  <main class="sh-stage"><canvas id="canvas"></canvas></main>
 </div>
-<canvas id="canvas"></canvas>
-<div id="overlay">
-  <div class="ov-ico">🎯</div>
-  <div class="ov-title">Balloon Pop!</div>
-  <div class="ov-sub">Tap balloons before they escape!<br>Don't let them reach the top!</div>
-  <div class="ov-score" id="finalScore"></div>
-  <button class="play-btn" onclick="startGame()">Let's Pop! 🎈</button>
-</div>
+<div id="overlay"><div class="sh-card sh-auto">
+  <div class="sh-em" id="ovEm">🎯</div>
+  <div class="sh-ti" id="ovTitle">Balloon Pop!</div>
+  <div class="sh-sub" id="ovSub">Tap balloons before they float away!<br><span class="pad-hint">🎮 Stick moves the target · A pops</span></div>
+  <div class="sh-scr" id="finalScore"></div>
+  <button type="button" class="sh-go" id="goBtn" onclick="startGame()">Let's Pop! 🎈</button>
+</div></div>
+<script src="arcade-shell.js"></script>
 <script>
-const canvas=document.getElementById('canvas');
-const ctx=canvas.getContext('2d');
-let W,H,balloons=[],score=0,lives=3,level=1,raf,running=false,spawnTimer=0,spawnRate=120;
+'use strict';
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+
+const canvas=$('canvas'),ctx=canvas.getContext('2d');
 const COLORS=['#FF6B9D','#C77DFF','#00E5FF','#69FF47','#FFD700','#FF9500','#FF6347','#00CED1'];
-const EMOJIS=['🎈','🎀','⭐','🌟','💜','💛','❤️','💙'];
-
-function resize(){
-  W=canvas.width=canvas.offsetWidth;
-  H=canvas.height=canvas.offsetHeight;
+const EMOJIS=['⭐','🌟','💜','💛','💙','🌈'];
+let W=400,H=600,balloons=[],bits=[],stars=[],score=0,lives=3,level=1,running=false,spawnTimer=0,spawnRate=90;
+let aim={x:200,y:300,on:false};const held={};
+const unit=()=>Math.min(W,H*.8);
+function onSize(w,h){
+  const kx=w/W,ky=h/H;balloons.forEach(b=>{b.x*=kx;b.y*=ky});aim.x*=kx;aim.y*=ky;W=w;H=h;
+  if(!stars.length)for(let i=0;i<60;i++)stars.push({x:Math.random(),y:Math.random(),r:Math.random()*1.5+.3,a:Math.random()});
 }
-window.addEventListener('resize',resize);
-
-function Balloon(){
-  this.x=W*(.1+Math.random()*.8);
-  this.y=H+60;
-  this.r=clamp(W*.065,28,52);
-  this.speed=(1+Math.random()*1.5)*(1+level*.15);
-  this.color=COLORS[Math.floor(Math.random()*COLORS.length)];
-  this.emoji=EMOJIS[Math.floor(Math.random()*EMOJIS.length)];
-  this.wobble=Math.random()*Math.PI*2;
-  this.wobbleSpeed=.04+Math.random()*.03;
-  this.popped=false;
-  this.popAnim=0;
+function spawn(){
+  const r=clamp(unit()*.085,26,62);
+  balloons.push({x:r*1.4+Math.random()*(W-r*2.8),y:H+r*1.2,r,v:(1+Math.random()*1.3)*(1+level*.13)/720,
+    color:COLORS[Math.random()*COLORS.length|0],emoji:EMOJIS[Math.random()*EMOJIS.length|0],w:Math.random()*6.3,ws:.03+Math.random()*.02});
 }
-function clamp(v,mn,mx){return Math.min(Math.max(v,mn),mx)}
-
-Balloon.prototype.update=function(){
-  this.wobble+=this.wobbleSpeed;
-  this.y-=this.speed;
-  this.x+=Math.sin(this.wobble)*1.5;
-};
-Balloon.prototype.draw=function(){
-  ctx.save();
-  // String
-  ctx.beginPath();ctx.moveTo(this.x,this.y+this.r);
-  ctx.lineTo(this.x,this.y+this.r+30);
-  ctx.strokeStyle='rgba(255,255,255,.4)';ctx.lineWidth=1.5;ctx.stroke();
-  // Body
-  const g=ctx.createRadialGradient(this.x-this.r*.3,this.y-this.r*.3,this.r*.05,this.x,this.y,this.r);
-  g.addColorStop(0,'rgba(255,255,255,.6)');g.addColorStop(.4,this.color);g.addColorStop(1,this.color+'99');
-  ctx.beginPath();ctx.ellipse(this.x,this.y,this.r,this.r*1.15,0,0,Math.PI*2);
-  ctx.fillStyle=g;ctx.fill();
-  // Emoji
-  ctx.font=`${this.r*.9}px serif`;ctx.textAlign='center';ctx.textBaseline='middle';
-  ctx.fillText(this.emoji,this.x,this.y);
-  ctx.restore();
-};
-
-function spawnBurst(){
-  const el=document.createElement('div');
-  el.className='pop-fx';el.textContent='💥';
-  el.style.cssText=`left:${event?.clientX||W/2}px;top:${event?.clientY||H/2}px`;
-  document.body.appendChild(el);setTimeout(()=>el.remove(),700);
-}
-
+function hud(){$('score').textContent=score;$('lives').textContent='❤️'.repeat(Math.max(0,lives))+'🤍'.repeat(3-Math.max(0,lives));}
 function startGame(){
-  document.getElementById('overlay').style.display='none';
-  balloons=[];score=0;lives=3;level=1;spawnTimer=0;spawnRate=90;
-  document.getElementById('score').textContent=0;
-  running=true;loop();
+  $('overlay').classList.add('hidden');balloons=[];bits=[];score=0;lives=3;level=1;spawnTimer=60;spawnRate=90;aim={x:W/2,y:H/2,on:false};
+  running=true;hud();
 }
-
-function loop(){
+function tick(){
+  for(let i=bits.length-1;i>=0;i--){const p=bits[i];p.x+=p.vx;p.y+=p.vy;p.vy+=.25;if(--p.t<=0)bits.splice(i,1);}
   if(!running)return;
-  raf=requestAnimationFrame(loop);
+  if(held.ArrowLeft)aim.x-=7;if(held.ArrowRight)aim.x+=7;if(held.ArrowUp)aim.y-=7;if(held.ArrowDown)aim.y+=7;
+  aim.x=clamp(aim.x,0,W);aim.y=clamp(aim.y,0,H);
+  if(++spawnTimer>=spawnRate){spawnTimer=0;spawn();}
+  level=1+Math.floor(score/10);spawnRate=Math.max(32,90-level*8);
+  for(let i=balloons.length-1;i>=0;i--){
+    const b=balloons[i];b.w+=b.ws;b.y-=b.v*Math.max(H,420);b.x=clamp(b.x+Math.sin(b.w)*1.2,b.r,W-b.r);
+    if(b.y<-b.r*1.2){balloons.splice(i,1);lives--;hud();if(lives<=0)return endGame();}
+  }
+}
+function draw(){
   ctx.clearRect(0,0,W,H);
-  // Stars bg
-  if(!loop.stars){loop.stars=[];for(let i=0;i<60;i++)loop.stars.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.5,a:Math.random()});}
-  loop.stars.forEach(s=>{ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fillStyle=`rgba(255,255,255,${.3+s.a*.5})`;ctx.fill();});
-  // Lives
-  ctx.font='22px serif';ctx.textAlign='left';
-  for(let i=0;i<lives;i++)ctx.fillText('❤️',14+i*28,H-14);
-  // Spawn
-  spawnTimer++;
-  if(spawnTimer>=spawnRate){spawnTimer=0;balloons.push(new Balloon());}
-  // Level up
-  level=1+Math.floor(score/10);
-  spawnRate=Math.max(30,90-level*8);
-  // Update & draw
+  stars.forEach(s=>{ctx.beginPath();ctx.arc(s.x*W,s.y*H,s.r,0,6.3);ctx.fillStyle=`rgba(255,255,255,${.25+s.a*.5})`;ctx.fill();});
+  balloons.forEach(b=>{
+    ctx.beginPath();ctx.moveTo(b.x,b.y+b.r*1.15);ctx.quadraticCurveTo(b.x+Math.sin(b.w*2)*9,b.y+b.r*1.6,b.x,b.y+b.r*2.05);
+    ctx.strokeStyle='rgba(255,255,255,.45)';ctx.lineWidth=1.5;ctx.stroke();
+    ctx.beginPath();ctx.ellipse(b.x,b.y,b.r,b.r*1.15,0,0,6.3);ctx.fillStyle=b.color;ctx.fill();
+    ctx.beginPath();ctx.moveTo(b.x,b.y+b.r*1.08);ctx.lineTo(b.x-6,b.y+b.r*1.28);ctx.lineTo(b.x+6,b.y+b.r*1.28);ctx.fill();
+    ctx.beginPath();ctx.ellipse(b.x-b.r*.38,b.y-b.r*.48,b.r*.22,b.r*.34,.5,0,6.3);ctx.fillStyle='rgba(255,255,255,.45)';ctx.fill();
+    ctx.font=`${b.r*.75}px serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.fillText(b.emoji,b.x,b.y+b.r*.1);
+  });
+  bits.forEach(p=>{ctx.globalAlpha=p.t/24;ctx.beginPath();ctx.arc(p.x,p.y,p.s,0,6.3);ctx.fillStyle=p.c;ctx.fill();});ctx.globalAlpha=1;
+  if(aim.on&&running){ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.beginPath();ctx.arc(aim.x,aim.y,22,0,6.3);
+    [[-34,0],[34,0],[0,-34],[0,34]].forEach(([x,y])=>{ctx.moveTo(aim.x+x*.35,aim.y+y*.35);ctx.lineTo(aim.x+x,aim.y+y);});ctx.stroke();}
+}
+function popAt(x,y,slack){
+  if(!running||api.paused)return false;
   for(let i=balloons.length-1;i>=0;i--){
     const b=balloons[i];
-    b.update();b.draw();
-    if(b.y<-b.r*2){
-      balloons.splice(i,1);lives--;
-      if(lives<=0){endGame();}
+    if(Math.hypot(x-b.x,(y-b.y)/1.1)<b.r*slack){
+      balloons.splice(i,1);score++;hud();beep(380+Math.random()*320);
+      for(let k=0;k<14;k++){const a=k/14*6.283;bits.push({x:b.x,y:b.y,vx:Math.cos(a)*(2+Math.random()*4),vy:Math.sin(a)*(2+Math.random()*4),s:2+Math.random()*4,c:b.color,t:24});}
+      if(navigator.vibrate)navigator.vibrate(12);return true;
     }
   }
+  return false;
 }
-
-function tap(cx,cy){
-  if(!running)return;
-  for(let i=balloons.length-1;i>=0;i--){
-    const b=balloons[i];
-    const dx=cx-b.x,dy=cy-b.y;
-    if(dx*dx+dy*dy<(b.r*1.3)*(b.r*1.3)){
-      balloons.splice(i,1);score++;
-      document.getElementById('score').textContent=score;
-      // Pop effect
-      const el=document.createElement('div');el.className='pop-fx';el.textContent='💥';
-      el.style.cssText=`left:${cx-16}px;top:${cy-16}px`;
-      document.body.appendChild(el);setTimeout(()=>el.remove(),700);
-      if(navigator.vibrate)navigator.vibrate(12);
-      break;
-    }
-  }
-}
-
 function endGame(){
-  running=false;cancelAnimationFrame(raf);
-  const ov=document.getElementById('overlay');
-  ov.style.display='flex';
-  ov.querySelector('.ov-title').textContent=score>=20?'Amazing! 🌟':score>=10?'Great Job! 🎉':'Try Again! 💪';
-  document.getElementById('finalScore').textContent=`You popped ${score} balloons!`;
+  running=false;$('overlay').classList.remove('hidden');
+  $('ovTitle').textContent=score>=20?'Amazing! 🌟':score>=10?'Great Job! 🎉':'Try Again! 💪';
+  $('finalScore').textContent=`You popped ${score} balloons!`;$('goBtn').textContent='Play again 🎈';
 }
+let ac=null;
+function beep(f){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='triangle';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*2,t+.08);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.1);o.connect(g);g.connect(ac.destination);o.start();o.stop(t+.11);}catch(e){}}
+canvas.addEventListener('pointerdown',e=>{e.preventDefault();aim.on=false;const p=api.point(e);popAt(p.x,p.y,1.3);});
+document.addEventListener('keydown',e=>{
+  if(e.key.startsWith('Arrow')){held[e.key]=true;aim.on=true;e.preventDefault();}
+  if(e.key===' '&&!e.repeat&&running&&!api.paused){aim.on=true;popAt(aim.x,aim.y,1.5);e.preventDefault();}
+});
+document.addEventListener('keyup',e=>{delete held[e.key];});
+const api=ArcadeShell.init({overlay:'#overlay',pausable:true,canvas,size:(w,h)=>[Math.round(Math.min(w,h*1.35)),Math.round(h)],onSize,
+  running:()=>running,pad:{up:'ArrowUp',down:'ArrowDown',left:'ArrowLeft',right:'ArrowRight',a:' '},
+  analog:(x,y,f)=>{aim.on=true;aim.x+=x*9*f;aim.y+=y*9*f;}});
+api.loop(tick,draw);
+window.__g={get s(){return {running,score,lives,balloons,aim,W,H}},api};
 
-canvas.addEventListener('pointerdown',e=>{e.preventDefault();tap(e.clientX-0,e.clientY-58);});
-resize();
 </script></body></html>

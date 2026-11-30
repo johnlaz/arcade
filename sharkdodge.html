@@ -1,130 +1,110 @@
 <!DOCTYPE html><html lang="en"><head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <title>🦈 Shark Dodge!</title>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{overflow:hidden;height:100dvh;width:100vw;user-select:none;
-  background:linear-gradient(180deg,#006994 0%,#004d6e 40%,#003352 100%)}
-#hud{position:fixed;top:0;left:0;right:0;height:52px;display:flex;align-items:center;
-  justify-content:space-between;padding:0 14px;background:rgba(0,0,0,.3);backdrop-filter:blur(10px);z-index:10}
-.back-btn{background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.2);border-radius:50%;width:40px;height:40px;color:#fff;font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none}
-.hud-title{font-family:'Fredoka One',cursive;font-size:1rem;color:#fff}
-.hud-score{font-family:'Fredoka One',cursive;font-size:1rem;color:#FFD700}
-#canvas{position:fixed;top:52px;left:0;width:100%;height:calc(100dvh - 52px);display:block;touch-action:none}
-#overlay{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(0,30,60,.88);backdrop-filter:blur(14px)}
-.ov-ico{font-size:5rem;animation:swim 2s ease-in-out infinite alternate}
-@keyframes swim{from{transform:translateX(-20px)}to{transform:translateX(20px)}}
-.ov-title{font-family:'Fredoka One',cursive;font-size:2rem;color:#00E5FF;text-align:center}
-.ov-sub{font-size:.9rem;color:rgba(255,255,255,.7);text-align:center;font-family:'Nunito',sans-serif;font-weight:700}
-.ov-score{font-family:'Fredoka One',cursive;font-size:1.3rem;color:#FFD700}
-.play-btn{background:linear-gradient(135deg,#00E5FF,#006994);border:none;border-radius:22px;padding:13px 34px;font-family:'Fredoka One',cursive;font-size:1.1rem;color:#fff;cursor:pointer;touch-action:manipulation;box-shadow:0 5px 18px rgba(0,229,255,.4)}
-.play-btn:active{transform:scale(.94)}
-</style></head><body>
-<div id="hud">
-  <a href="index.html" class="back-btn">🏠</a>
-  <div class="hud-title">🦈 Shark Dodge!</div>
-  <div class="hud-score">💎<span id="score">0</span> ❤️<span id="lives">3</span></div>
+body{background:#1a0a2e;color:#fff;font-family:'Fredoka One',system-ui,sans-serif}
+.sh-hud .pill{background:rgba(255,255,255,.09);border:2px solid rgba(255,255,255,.17);text-align:center}
+.sh-hud .lbl{color:#d9ccff;text-transform:uppercase}.sh-hud .val{color:#ffd700}
+#overlay{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:rgba(10,5,30,.72)}
+#overlay.hidden{display:none}
+canvas{display:block;border-radius:18px;background:linear-gradient(180deg,#0a7ca8,#001a33);touch-action:none}
+</style>
+<link rel="stylesheet" href="arcade-shell.css"></head><body class="shell full">
+<div class="sh">
+  <a href="index.html" class="sh-home" aria-label="Home">🏠</a>
+  <div class="sh-hud"><div class="pill"><div class="lbl">💎 Treasure</div><div class="val" id="score">0</div></div><div class="pill wide"><div class="lbl">❤️ Lives</div><div class="val" id="lives">❤️❤️❤️</div></div></div>
+  <div class="sh-slot"></div>
+  <main class="sh-stage"><canvas id="canvas"></canvas></main>
 </div>
-<canvas id="canvas"></canvas>
-<div id="overlay">
-  <div class="ov-ico">🐠</div>
-  <div class="ov-title">Shark Dodge!</div>
-  <div class="ov-sub">Swipe or drag to dodge sharks!<br>Collect 💎 treasure!</div>
-  <div class="ov-score" id="finalScore"></div>
-  <button class="play-btn" onclick="startGame()">Dive In! 🌊</button>
-</div>
+<div id="overlay"><div class="sh-card sh-auto">
+  <div class="sh-em" id="ovEm">🐠</div>
+  <div class="sh-ti" id="ovTitle">Shark Dodge!</div>
+  <div class="sh-sub" id="ovSub">Drag your fish away from sharks!<br>Grab 💎 treasure before it sinks away.<br><span class="pad-hint">🎮 Stick or D-pad swims</span></div>
+  <div class="sh-scr" id="finalScore"></div>
+  <button type="button" class="sh-go" id="goBtn" onclick="startGame()">Dive In! 🌊</button>
+</div></div>
+<script src="arcade-shell.js"></script>
 <script>
-const canvas=document.getElementById('canvas');
-const ctx=canvas.getContext('2d');
-let W,H,fish,sharks=[],gems=[],bubbles=[],score=0,lives=3,frame=0,raf,running=false,speed=2;
-const SHARKS=['🦈','🦈','🦈'];const GEMS=['💎','⭐','🪙','💰'];
+'use strict';
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 
-function resize(){W=canvas.width=canvas.offsetWidth;H=canvas.height=canvas.offsetHeight;}
-window.addEventListener('resize',resize);
-
+const canvas=$('canvas'),ctx=canvas.getContext('2d');
+const GEMS=['💎','⭐','🪙','💰'];
+let W=400,H=600,fish={x:60,y:300,tx:60,ty:300,s:30,safe:0,face:1},sharks=[],gems=[],bubbles=[],score=0,lives=3,frame=0,running=false;const held={};
+const unit=()=>Math.min(W,H*.8);
+function onSize(w,h){const kx=w/W,ky=h/H;[fish,...sharks,...gems].forEach(o=>{o.x*=kx;o.y*=ky});fish.tx*=kx;fish.ty*=ky;W=w;H=h;fish.s=clamp(unit()*.055,18,40);}
+function hud(){$('score').textContent=score;$('lives').textContent='❤️'.repeat(Math.max(0,lives))+'🤍'.repeat(3-Math.max(0,lives));}
 function startGame(){
-  document.getElementById('overlay').style.display='none';resize();
-  fish={x:W*.15,y:H/2,tx:W*.15,ty:H/2,size:H*.05};
-  sharks=[];gems=[];bubbles=[];score=0;lives=3;frame=0;speed=2;
-  document.getElementById('score').textContent=0;document.getElementById('lives').textContent=3;
-  running=true;loop();
+  $('overlay').classList.add('hidden');sharks=[];gems=[];bubbles=[];score=0;lives=3;frame=0;
+  fish.x=fish.tx=W*.5;fish.y=fish.ty=H*.5;fish.safe=60;running=true;hud();
 }
-
 function spawnShark(){
-  const fromRight=Math.random()>.5;
-  sharks.push({x:fromRight?W+60:-60,y:H*(.1+Math.random()*.8),
-    speed:(speed+Math.random()*1.5)*(fromRight?-1:1),
-    size:H*.06,flip:fromRight});
+  const fromRight=Math.random()>.5,s=clamp(unit()*.07,24,52);
+  // a warning arrow shows first, then the shark swims in
+  sharks.push({x:fromRight?W+s*1.4:-s*1.4,y:H*(.08+Math.random()*.84),dir:fromRight?-1:1,v:(2+score*.03+Math.random()*1.4)/420,s,warn:40});
 }
-function spawnGem(){gems.push({x:W*(.2+Math.random()*.6),y:H*(.1+Math.random()*.8),size:H*.035,angle:0,speed:1+Math.random()});}
-
-function loop(){
+function spawnGem(){gems.push({x:W*(.1+Math.random()*.8),y:H*(.1+Math.random()*.75),s:clamp(unit()*.045,15,32),a:Math.random()*6,e:GEMS[Math.random()*GEMS.length|0],t:420});}
+function tick(){
+  frame++;
+  for(let i=bubbles.length-1;i>=0;i--){const b=bubbles[i];b.y+=b.vy;b.a-=.015;if(b.a<=0)bubbles.splice(i,1);}
   if(!running)return;
-  raf=requestAnimationFrame(loop);
-  ctx.clearRect(0,0,W,H);
-  frame++;speed=2+score*.03;
-
-  // Ocean gradient
-  const g=ctx.createLinearGradient(0,0,0,H);
-  g.addColorStop(0,'#006994');g.addColorStop(1,'#001a33');
-  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-
-  // Caustic light rays
-  ctx.save();ctx.globalAlpha=.06;
-  for(let i=0;i<5;i++){ctx.fillStyle='#00E5FF';ctx.beginPath();ctx.moveTo(W*.1+i*W*.2,-10);ctx.lineTo(W*.05+i*W*.2,H);ctx.lineTo(W*.15+i*W*.2,H);ctx.closePath();ctx.fill();}
-  ctx.restore();
-
-  // Bubbles
-  if(frame%20===0)bubbles.push({x:fish.x,y:fish.y,r:2+Math.random()*4,vy:-(1+Math.random()),opacity:1});
-  for(let i=bubbles.length-1;i>=0;i--){
-    const b=bubbles[i];b.y+=b.vy;b.opacity-=.02;
-    ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,Math.PI*2);ctx.strokeStyle=`rgba(255,255,255,${b.opacity})`;ctx.lineWidth=1.5;ctx.stroke();
-    if(b.opacity<=0)bubbles.splice(i,1);
-  }
-
-  // Fish movement
-  fish.x+=(fish.tx-fish.x)*.1;fish.y+=(fish.ty-fish.y)*.1;
-  ctx.font=`${fish.size*2.2}px serif`;ctx.textAlign='center';ctx.textBaseline='middle';
-  ctx.fillText('🐠',fish.x,fish.y);
-
-  // Spawn
-  if(frame%Math.max(35,90-score*2)===0)spawnShark();
-  if(frame%120===0)spawnGem();
-
-  // Gems
+  if(frame%18===0)bubbles.push({x:fish.x-fish.face*fish.s,y:fish.y,r:2+Math.random()*4,vy:-(.6+Math.random()),a:.8});
+  const step=unit()*.016+2;
+  if(held.ArrowLeft)fish.tx-=step;if(held.ArrowRight)fish.tx+=step;if(held.ArrowUp)fish.ty-=step;if(held.ArrowDown)fish.ty+=step;
+  fish.tx=clamp(fish.tx,fish.s,W-fish.s);fish.ty=clamp(fish.ty,fish.s,H-fish.s);
+  const dx=(fish.tx-fish.x)*.12;if(Math.abs(dx)>.4)fish.face=dx>0?1:-1;fish.x+=dx;fish.y+=(fish.ty-fish.y)*.12;if(fish.safe>0)fish.safe--;
+  if(frame%Math.max(42,100-score*2)===0)spawnShark();
+  if(frame%110===20)spawnGem();
   for(let i=gems.length-1;i>=0;i--){
-    const gm=gems[i];gm.angle+=.05;gm.y+=Math.sin(gm.angle)*.5;
-    ctx.font=`${gm.size*2.2}px serif`;ctx.fillText(GEMS[i%GEMS.length],gm.x,gm.y);
-    const dx=gm.x-fish.x,dy=gm.y-fish.y;
-    if(dx*dx+dy*dy<(gm.size+fish.size)*(gm.size+fish.size)*4){gems.splice(i,1);score++;document.getElementById('score').textContent=score;if(navigator.vibrate)navigator.vibrate(10);}
-    if(gm.y>H+60||gm.y<-60)gems.splice(i,1);
+    const g=gems[i];g.a+=.05;g.y+=Math.sin(g.a)*.5;
+    if(Math.hypot(g.x-fish.x,g.y-fish.y)<g.s+fish.s){gems.splice(i,1);score++;hud();beep(700+Math.random()*200);if(navigator.vibrate)navigator.vibrate(10);continue;}
+    if(--g.t<=0)gems.splice(i,1);
   }
-
-  // Sharks
   for(let i=sharks.length-1;i>=0;i--){
-    const s=sharks[i];s.x+=s.speed;
-    ctx.save();ctx.translate(s.x,s.y);if(!s.flip)ctx.scale(-1,1);
-    ctx.font=`${s.size*2.4}px serif`;ctx.fillText('🦈',0,0);
-    ctx.restore();
-    const dx=s.x-fish.x,dy=s.y-fish.y;
-    if(dx*dx+dy*dy<(s.size+fish.size)*(s.size+fish.size)*1.2){
-      sharks.splice(i,1);lives--;document.getElementById('lives').textContent=lives;
-      if(navigator.vibrate)navigator.vibrate([60,30,60]);if(lives<=0){endGame();return;}
-      continue;
+    const s=sharks[i];if(s.warn>0){s.warn--;continue;}
+    s.x+=s.dir*s.v*Math.max(W,380);
+    if(!fish.safe&&Math.hypot((s.x-fish.x)/1.25,s.y-fish.y)<s.s*.75+fish.s*.6){
+      lives--;fish.safe=90;hud();beep(110,'sawtooth');if(navigator.vibrate)navigator.vibrate([60,30,60]);if(lives<=0)return endGame();
     }
-    if(s.x>W+80||s.x<-80)sharks.splice(i,1);
+    if((s.dir>0&&s.x>W+s.s*1.6)||(s.dir<0&&s.x<-s.s*1.6))sharks.splice(i,1);
   }
 }
-
-function endGame(){
-  running=false;cancelAnimationFrame(raf);
-  const ov=document.getElementById('overlay');ov.style.display='flex';
-  ov.querySelector('.ov-title').textContent=score>=20?'Deep Sea Hero! 🌊':score>=8?'Great Swim! 🐠':'Try Again! 💪';
-  document.getElementById('finalScore').textContent=`Collected ${score} treasures!`;
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='rgba(0,229,255,.07)';for(let i=0;i<5;i++){ctx.beginPath();ctx.moveTo(W*.1+i*W*.22,-10);ctx.lineTo(W*.02+i*W*.22+Math.sin(frame*.01+i)*20,H);ctx.lineTo(W*.12+i*W*.22+Math.sin(frame*.01+i)*20,H);ctx.fill();}
+  ctx.lineWidth=1.5;bubbles.forEach(b=>{ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,6.3);ctx.strokeStyle=`rgba(255,255,255,${Math.max(0,b.a)})`;ctx.stroke();});
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';
+  gems.forEach(g=>{if(g.t<120&&(g.t>>3)%2===0)return;ctx.font=`${g.s*2}px serif`;ctx.fillText(g.e,g.x,g.y);});
+  if(running&&!(fish.safe>0&&(fish.safe>>3)%2===0)){ctx.save();ctx.translate(fish.x,fish.y);if(fish.face>0)ctx.scale(-1,1);ctx.font=`${fish.s*2.1}px serif`;ctx.fillText('🐠',0,0);ctx.restore();}
+  sharks.forEach(s=>{
+    if(s.warn>0){const x=s.dir>0?18:W-18;if((s.warn>>2)%2){ctx.fillStyle='#ffd700';ctx.beginPath();ctx.moveTo(x+s.dir*12,s.y);ctx.lineTo(x-s.dir*8,s.y-14);ctx.lineTo(x-s.dir*8,s.y+14);ctx.fill();ctx.fillStyle='#fff';}return;}
+    ctx.save();ctx.translate(s.x,s.y);if(s.dir>0)ctx.scale(-1,1);ctx.font=`${s.s*2.3}px serif`;ctx.fillText('🦈',0,0);ctx.restore();
+  });
 }
+function endGame(){
+  running=false;$('overlay').classList.remove('hidden');
+  $('ovTitle').textContent=score>=20?'Deep Sea Hero! 🌊':score>=8?'Great Swim! 🐠':'Try Again! 💪';
+  $('finalScore').textContent=`Collected ${score} treasures!`;$('goBtn').textContent='Swim again 🌊';
+}
+let ac=null;
+function beep(f,type){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(.1,t);g.gain.exponentialRampToValueAtTime(.001,t+.14);o.connect(g);g.connect(ac.destination);o.start();o.stop(t+.15);}catch(e){}}
+/* drag anywhere: the fish moves as far as your finger does, so the finger never has to cover it */
+const stage=document.querySelector('.sh-stage');let grab=null;
+stage.addEventListener('pointerdown',e=>{if(!running||api.paused)return;const p=api.point(e);
+  if(e.pointerType==='mouse'){fish.tx=p.x;fish.ty=p.y;return;}grab={id:e.pointerId,x:p.x,y:p.y};});
+stage.addEventListener('pointermove',e=>{if(!running||api.paused)return;const p=api.point(e);
+  if(e.pointerType==='mouse'){fish.tx=p.x;fish.ty=p.y;return;}
+  if(grab&&grab.id===e.pointerId){fish.tx+=(p.x-grab.x)*1.25;fish.ty+=(p.y-grab.y)*1.25;grab.x=p.x;grab.y=p.y;}});
+['pointerup','pointercancel'].forEach(n=>stage.addEventListener(n,()=>grab=null));
+document.addEventListener('keydown',e=>{if(e.key.startsWith('Arrow')){held[e.key]=true;e.preventDefault();}});
+document.addEventListener('keyup',e=>{delete held[e.key];});
+const api=ArcadeShell.init({overlay:'#overlay',pausable:true,canvas,size:(w,h)=>[Math.round(Math.min(w,h*1.5)),Math.round(h)],onSize,
+  running:()=>running,pad:{up:'ArrowUp',down:'ArrowDown',left:'ArrowLeft',right:'ArrowRight'},
+  analog:(x,y,f)=>{const s=(unit()*.018+2)*f;fish.tx+=x*s;fish.ty+=y*s;}});
+api.loop(tick,draw);
+window.__g={get s(){return {running,score,lives,fish,sharks,gems,W,H}},api};
 
-canvas.addEventListener('pointermove',e=>{if(running){fish.tx=e.clientX;fish.ty=e.clientY-52;}});
-canvas.addEventListener('pointerdown',e=>{if(!running)return;fish.tx=e.clientX;fish.ty=e.clientY-52;});
-resize();
 </script></body></html>

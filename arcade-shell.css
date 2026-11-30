@@ -1,9 +1,9 @@
-/* Mega Arcade Kids — shared full-screen game layout (v1.0)
+/* Mega Arcade Kids — shared full-screen game layout (v1.1)
    Portrait:  top bar / game / touch dock
    Landscape: left column (home + d-pad) / game / right column (pause + score + actions)
    Loaded after each game's own <style> so these rules win. */
 
-html body.shell{display:block;position:static;width:auto;height:100%;min-height:0;overflow:hidden;
+html body.shell{display:block;position:static;width:auto;height:100%;min-height:0;overflow:hidden;margin:0;padding:0;
   overscroll-behavior:none}
 html{height:100%;overflow:hidden;overscroll-behavior:none}
 
@@ -36,6 +36,36 @@ body.shell .sh-hud .wide .val,body.shell .sh-hud .wide .value{font-size:12px}
 body.shell .sh-stage{grid-area:stage;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;
   position:relative;overflow:hidden;touch-action:none}
 body.shell .sh-stage canvas{box-sizing:content-box;max-width:none;flex:none}
+
+/* a fixed-size HTML layout that is scaled to fit */
+body.shell .sh-stage>.sh-box{flex:none;transform-origin:50% 50%}
+
+/* built-in pause cover */
+body.shell .sh-veil{position:absolute;inset:0;z-index:60;width:100%;border:0;border-radius:16px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  background:rgba(16,6,36,.84);color:#fff;font-family:'Fredoka One',system-ui,sans-serif}
+body.shell .sh-veil[hidden]{display:none}
+body.shell .sh-veil b{font-size:36px;font-weight:400;color:#ffd700}
+body.shell .sh-veil span{font-size:16px;color:#d9ccff}
+
+/* ready-made start / game-over card: <div class="sh-card sh-auto"> */
+body.shell #overlay{padding:0}
+body.shell .sh-card.sh-auto{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;
+  width:min(430px,94vw);padding:18px 20px;border-radius:26px;background:rgba(45,27,78,.97);
+  border:3px solid #c77dff;box-shadow:0 16px 50px rgba(0,0,0,.45);color:#fff;box-sizing:border-box}
+body.shell .sh-auto>*{margin:0;flex:none}
+body.shell .sh-auto .sh-em{font-size:60px;line-height:1.1}
+body.shell .sh-auto .sh-ti{font:400 30px/1.2 'Fredoka One',system-ui,sans-serif;color:#ffd700}
+body.shell .sh-auto .sh-sub{font:700 14px/1.45 Nunito,system-ui,sans-serif;color:#d9ccff}
+body.shell .sh-auto .sh-scr{font:400 20px/1.3 'Fredoka One',system-ui,sans-serif;color:#ff9ec1}
+body.shell .sh-auto .sh-scr:empty{display:none}
+body.shell .sh-auto .sh-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;max-width:100%}
+body.shell .sh-auto .sh-opt{border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;
+  border-radius:14px;padding:8px 14px;font:400 15px/1.2 'Fredoka One',system-ui,sans-serif;cursor:pointer;width:auto;height:auto}
+body.shell .sh-auto .sh-opt.active{background:#ffd60a;border-color:transparent;color:#2d1b00}
+body.shell .sh-auto .sh-go{border:0;border-radius:22px;padding:12px 34px;cursor:pointer;color:#fff;width:auto;height:auto;
+  background:linear-gradient(135deg,#ff6b9d,#c77dff);font:400 20px/1.3 'Fredoka One',system-ui,sans-serif;
+  box-shadow:0 5px 18px rgba(199,125,255,.4)}
 
 /* ── touch dock ─────────────────────────────── */
 body.shell .sh-dock{grid-area:dock;display:flex;align-items:center;justify-content:center;gap:18px;padding-bottom:8px}
@@ -97,4 +127,7 @@ body.shell .sh-card .speed-row>div{min-width:14px}
   body.shell .sh-card .sh-scr:empty{display:none}
   body.shell .sh-card .speed-row,body.shell .sh-card .diff-row{margin-bottom:8px;padding-top:4px;padding-bottom:4px}
   body.shell .sh-card .sh-go{padding-top:9px;padding-bottom:9px;font-size:18px}
+  body.shell .sh-card.sh-auto{gap:6px}
+  body.shell .sh-card.sh-auto>*{margin:0}
+  body.shell .sh-card.sh-auto .sh-opt{padding:5px 10px;font-size:13px}
 }

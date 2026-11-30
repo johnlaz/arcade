@@ -1,4 +1,4 @@
-/* Mega Arcade Kids — shared fit-to-screen and game-controller layer (v1.0)
+/* Mega Arcade Kids — shared fit-to-screen and game-controller layer (v1.1)
    ArcadeShell.init({
      overlay:  '#overlay',            start / game-over screen (visible = menu)
      running:  () => bool,            a round is in progress
@@ -10,7 +10,11 @@
      stick:    false,                 stop the left stick sending direction keys
      analog:   (x,y,frames) => {},    smooth stick movement while playing
      targets:  () => [elements]       tap games: the pad moves a highlight between these
-   })  → { fit(), screenPos(x,y) } */
+     size:     (w,h) => [lw,lh]       instead of a fixed size: choose one to suit the stage
+     onSize:   (lw,lh) => {},         told the board size after each fit
+     box:      '#box', maxScale,      scale a fixed HTML layout to fit the stage
+     pausable: true, onPause(on)      the shell owns the pause button, "Paused" cover and P / Esc
+   })  → { fit(), screenPos(x,y), point(event), loop(tick,draw), toggle(), paused, manual, step(n) } */
 (function () {
   'use strict';
   const $ = s => typeof s === 'string' ? document.querySelector(s) : s;
@@ -30,8 +34,9 @@
       const w = stage.clientWidth, h = stage.clientHeight;
       if (!w || !h) return;
       if (cfg.canvas && cfg.size) {
-        const c = cfg.canvas, lw = cfg.size[0], lh = cfg.size[1];
-        const edge = c.offsetWidth - c.clientWidth || 6;
+        const c = cfg.canvas, sz = typeof cfg.size === 'function' ? cfg.size(w, h) : cfg.size;
+        const lw = api.lw = sz[0], lh = api.lh = sz[1];
+        const edge = c.offsetWidth - c.clientWidth || (typeof cfg.size === 'function' ? 0 : 6);
         const s = Math.max(0.1, Math.min((w - edge - 2) / lw, (h - edge - 2) / lh));
         const cw = Math.floor(lw * s), ch = Math.floor(lh * s);
         c.style.width = cw + 'px'; c.style.height = ch + 'px';
@@ -40,6 +45,13 @@
         if (c.width !== bw || c.height !== bh) { c.width = bw; c.height = bh; }
         c.getContext('2d').setTransform(bw / lw, 0, 0, bh / lh, 0, 0);
         api.scale = bw / lw;
+        if (cfg.onSize) cfg.onSize(lw, lh);
+      }
+      const box = cfg.box && $(cfg.box);
+      if (box && box.offsetWidth && box.offsetHeight) {
+        const s = Math.min((w - 4) / box.offsetWidth, (h - 4) / box.offsetHeight, cfg.maxScale || 1.7);
+        box.style.transform = 'scale(' + s + ')';
+        api.scale = s;
       }
       if (cfg.onFit) cfg.onFit(w, h);
       if (cfg.draw) cfg.draw();
@@ -48,9 +60,31 @@
       fit, scale: 1,
       screenPos(x, y) {
         const c = cfg.canvas, r = c.getBoundingClientRect();
-        return { x: r.left + c.clientLeft + x * c.clientWidth / cfg.size[0],
-                 y: r.top + c.clientTop + y * c.clientHeight / cfg.size[1] };
-      }
+        return { x: r.left + c.clientLeft + x * c.clientWidth / api.lw,
+                 y: r.top + c.clientTop + y * c.clientHeight / api.lh };
+      },
+      /* where a mouse or touch landed, in board coordinates */
+      point(e) {
+        const c = cfg.canvas, r = c.getBoundingClientRect(), k = r.width / c.offsetWidth || 1;
+        return { x: (e.clientX - r.left - c.clientLeft * k) * api.lw / (c.clientWidth * k),
+                 y: (e.clientY - r.top - c.clientTop * k) * api.lh / (c.clientHeight * k) };
+      },
+      /* run tick() 60 times a second on any screen (60, 90 or 120 Hz), draw() every frame */
+      manual: false,
+      loop(tick, draw) {
+        const STEP = 1000 / 60;
+        let acc = 0, was = performance.now();
+        api.step = n => { for (let i = 0; i < (n || 1); i++) if (!isPaused()) tick(); if (draw) draw(); };
+        (function frame(now) {
+          requestAnimationFrame(frame);
+          const d = Math.max(0, Math.min(100, (now || was) - was)); was = now || was;
+          if (api.manual || isPaused()) acc = 0;
+          else for (acc += d; acc > STEP - 1.5; acc -= STEP) tick();
+          if (draw && !api.manual) draw();
+        })(was);
+      },
+      get paused() { return isPaused(); },
+      toggle() { if (cfg.pause) cfg.pause(); }
     };
 
     /* ── top-right slot: pause while playing, full screen on menus ── */
@@ -67,6 +101,31 @@
     });
     slot.appendChild(fsBtn);
 
+    /* ── built-in pause ── */
+    let ownPause = false, veil = null, ownBtn = pauseBtn;
+    if (cfg.pausable) {
+      if (!ownBtn) {
+        ownBtn = document.createElement('button'); ownBtn.type = 'button'; ownBtn.className = 'sh-topbtn';
+        ownBtn.hidden = true; ownBtn.setAttribute('aria-label', 'Pause'); slot.appendChild(ownBtn);
+      }
+      ownBtn.textContent = '⏸';
+      veil = document.createElement('button'); veil.type = 'button'; veil.className = 'sh-veil'; veil.hidden = true;
+      veil.innerHTML = '<b>Paused</b><span>Tap to keep playing</span>';
+      stage.appendChild(veil);
+      const setPause = on => {
+        on = !!on && !!(cfg.running && cfg.running());
+        if (on === ownPause) return;
+        ownPause = on; veil.hidden = !on; ownBtn.textContent = on ? '▶️' : '⏸';
+        if (cfg.onPause) cfg.onPause(on);
+      };
+      cfg.paused = () => ownPause;
+      cfg.pause = () => setPause(!ownPause);
+      api.unpause = () => setPause(false);
+      ownBtn.addEventListener('click', () => { ownBtn.blur(); cfg.pause(); });
+      veil.addEventListener('click', () => setPause(false));
+      document.addEventListener('keydown', e => { if (!e.repeat && (e.key === 'p' || e.key === 'P' || e.key === 'Escape')) cfg.pause(); });
+    }
+
     const menuOpen = () => !!overlay && getComputedStyle(overlay).display !== 'none';
     const isPaused = () => !!(cfg.paused && cfg.paused());
     const isRunning = () => !!(cfg.running && cfg.running());
@@ -77,8 +136,9 @@
       return cfg.targets ? 'ui' : 'play';
     }
     function syncSlot(st) {
-      const showPause = !!pauseBtn && st !== 'menu' && isRunning();
-      if (pauseBtn && pauseBtn.hidden === showPause) pauseBtn.hidden = !showPause;
+      if (cfg.pausable && ownPause && !isRunning()) { ownPause = false; veil.hidden = true; ownBtn.textContent = '⏸'; }
+      const showPause = !!ownBtn && st !== 'menu' && isRunning();
+      if (ownBtn && ownBtn.hidden === showPause) ownBtn.hidden = !showPause;
       const showFs = canFs && !showPause;
       if (fsBtn.hidden === showFs) fsBtn.hidden = !showFs;
     }
@@ -111,13 +171,13 @@
     function candidates(st) {
       let list;
       if (st === 'menu') list = [...overlay.querySelectorAll('button,input,a[href]'), home];
-      else if (st === 'paused') list = [pauseBtn, home];
+      else if (st === 'paused') list = [ownBtn, home];
       else list = [...cfg.targets(), home];
       return list.filter(visible);
     }
     function primary(st, list) {
       if (st === 'menu') return list.find(e => e.classList.contains('sh-go')) || list[0];
-      if (st === 'paused') return pauseBtn;
+      if (st === 'paused') return ownBtn;
       return list[0];
     }
     const centre = el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
@@ -159,6 +219,7 @@
       const ms = Math.min(now - last, 100); last = now;
       let st = state();
       syncSlot(st);
+      if (st !== 'menu' && overlay && overlay.contains(document.activeElement)) document.activeElement.blur();
       if (st !== lastState) {
         releaseAll();
         // a short guard so mashing A does not skip the results screen
@@ -248,7 +309,11 @@
       else if (padMode) keepAwake();
     });
 
-    if (window.ResizeObserver) new ResizeObserver(() => requestAnimationFrame(fit)).observe(stage);
+    if (window.ResizeObserver) {
+      const ro = new ResizeObserver(() => requestAnimationFrame(fit));
+      ro.observe(stage);
+      if (cfg.box) ro.observe($(cfg.box));
+    }
     window.addEventListener('resize', () => requestAnimationFrame(fit));
     fit();
     syncSlot(state());
