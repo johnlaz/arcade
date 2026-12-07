@@ -209,7 +209,7 @@
   <div class="overlay-card sh-card">
     <span class="ov-emoji sh-em" id="ov-emoji">🌈</span>
     <div class="ov-title sh-ti" id="ov-title">Star Smasher!</div>
-    <div class="ov-sub sh-sub" id="ov-sub">Slide your finger to move the paddle and tap to launch. Controller: stick to move, A to launch.</div>
+    <div class="ov-sub sh-sub" id="ov-sub">Slide your finger to move the paddle and tap to launch. Controller: stick to move, A to launch. Glowing blocks drop a bonus!</div>
     <div class="ov-score sh-scr" id="ov-score"></div>
     <div class="speed-row">
       <label for="speed-slider">🐢 Ball</label>
@@ -348,7 +348,7 @@ let gameRunning = false, gamePaused = false;
 let raf, lastTs = 0;
 
 // ── POWERUPS ──────────────────────────────────────────────────────
-// Randomly drop from broken bricks
+// Emoji bricks are bonus bricks and always drop; plain bricks drop now and then
 let powerups = [];
 const PU_TYPES = [
   { type:'wide',  emoji:'↔️',  color:'#00E5FF', label:'Wide Paddle!' },
@@ -578,7 +578,7 @@ function checkBrickHit(b) {
 
 // ── POWERUPS ──────────────────────────────────────────────────────
 function maybeDrop(br) {
-  if (Math.random() > 0.22) return;
+  if (!br.emoji && Math.random() > 0.10) return;
   const pu = PU_TYPES[Math.floor(Math.random() * PU_TYPES.length)];
   powerups.push({
     x: br.x + br.w / 2 - PU_W / 2,
@@ -775,6 +775,10 @@ function drawBricks() {
       ctx.font = `${Math.round(br.h * 0.62)}px serif`;
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(br.emoji, x + br.w/2, y + br.h/2);
+      // pulsing gold ring marks a bonus brick
+      ctx.strokeStyle = '#FFF3A0'; ctx.lineWidth = 3;
+      ctx.shadowColor = '#FFD700'; ctx.shadowBlur = 10 + 6 * Math.sin(Date.now() / 220);
+      roundRect(x + 1, y + 1, br.w - 2, br.h - 2, 6); ctx.stroke();
     }
     ctx.restore();
   });
