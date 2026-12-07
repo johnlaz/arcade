@@ -86,7 +86,7 @@
 </style>
 <link rel="stylesheet" href="arcade-shell.css">
 </head>
-<body class="shell">
+<body class="shell side-hud">
 
 <div class="sh">
   <a href="index.html" class="sh-home" aria-label="Home">🏠</a>
@@ -115,7 +115,7 @@
   <div class="overlay-card sh-card">
     <span class="ov-emoji sh-em" id="ov-emoji">😋</span>
     <div class="ov-title sh-ti" id="ov-title">Chomp Chase!</div>
-    <div class="ov-sub sh-sub" id="ov-sub">Eat all the dots! Grab a pink ⚡ Power Star to scare the ghosts — then chomp them for bonus points! Swipe or use the arrows.</div>
+    <div class="ov-sub sh-sub" id="ov-sub">Eat all the dots! Grab a pink ⚡ Power Star to scare the ghosts — then chomp them for bonus points! Swipe or use the arrows.<br><span class="pad-hint">🎮 On a wide screen you get the big maze</span></div>
     <div class="ov-score sh-scr" id="ov-score"></div>
     <div class="speed-row">
       <label for="speed-slider">🐢 Speed</label>
@@ -136,9 +136,10 @@
 const canvas = document.getElementById('game-canvas');
 const ctx    = canvas.getContext('2d');
 
-const COLS = 19, ROWS = 21;
+let COLS = 19, ROWS = 21, MID = 9;   // classic maze; the wide one is 31 x 20
 const CELL = 24;   // board units; the shared shell scales it to the screen
-const CW = COLS * CELL, CH = ROWS * CELL;
+let CW = COLS * CELL, CH = ROWS * CELL;
+let wideMaze = false;
 let shell = null;
 
 // ── MAZE ─────────────────────────────────────────────────────────
@@ -167,9 +168,40 @@ const BASE_MAP = [
   [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
 ];
 
+const WIDE_MAP = [
+  [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+  [1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,1],
+  [1,3,1,1,2,1,1,2,1,1,2,1,1,1,2,1,2,1,1,1,2,1,1,2,1,1,2,1,1,3,1],
+  [1,2,1,1,2,1,1,2,1,1,2,1,1,1,2,1,2,1,1,1,2,1,1,2,1,1,2,1,1,2,1],
+  [1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,1],
+  [1,2,1,1,2,1,1,2,1,1,2,1,2,1,1,1,1,1,2,1,2,1,1,2,1,1,2,1,1,2,1],
+  [1,2,2,2,2,2,2,2,2,2,2,1,2,2,2,1,2,2,2,1,2,2,2,2,2,2,2,2,2,2,1],
+  [1,2,1,1,2,1,1,1,1,1,2,1,1,1,0,1,0,1,1,1,2,1,1,1,1,1,2,1,1,2,1],
+  [1,2,2,2,2,1,1,1,1,1,2,1,0,0,0,0,0,0,0,1,2,1,1,1,1,1,2,2,2,2,1],
+  [1,2,1,1,2,1,1,1,1,1,2,1,0,1,4,4,4,1,0,1,2,1,1,1,1,1,2,1,1,2,1],
+  [0,0,0,0,0,0,0,0,0,0,2,0,0,1,4,4,4,1,0,0,2,0,0,0,0,0,0,0,0,0,0],
+  [1,2,1,1,2,1,1,1,1,1,2,1,0,1,5,5,5,1,0,1,2,1,1,1,1,1,2,1,1,2,1],
+  [1,2,2,2,2,1,1,1,1,1,2,1,0,0,0,0,0,0,0,1,2,1,1,1,1,1,2,2,2,2,1],
+  [1,2,1,1,2,1,1,1,1,1,2,1,0,1,1,1,1,1,0,1,2,1,1,1,1,1,2,1,1,2,1],
+  [1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,1],
+  [1,2,1,1,2,1,1,2,1,1,2,1,1,1,2,1,2,1,1,1,2,1,1,2,1,1,2,1,1,2,1],
+  [1,3,2,2,2,2,2,3,2,1,2,2,2,2,2,0,2,2,2,2,2,1,2,3,2,2,2,2,2,3,1],
+  [1,2,1,1,2,1,1,1,2,1,2,1,2,1,1,1,1,1,2,1,2,1,2,1,1,1,2,1,1,2,1],
+  [1,2,2,2,2,2,2,2,2,2,2,1,2,2,2,2,2,2,2,1,2,2,2,2,2,2,2,2,2,2,1],
+  [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+];
+
+/* A controller on a landscape screen gets the wide maze, with its own best score. */
+function setMaze(wide){
+  wideMaze = wide;
+  COLS = (wide ? WIDE_MAP : BASE_MAP)[0].length; ROWS = (wide ? WIDE_MAP : BASE_MAP).length;
+  MID = (COLS-1)/2; CW = COLS*CELL; CH = ROWS*CELL;
+}
+function hsKey(){ return wideMaze ? 'chompHSwide' : 'chompHS'; }
+
 let map = [], totalDots = 0;
 function resetMap() {
-  map = BASE_MAP.map(r => [...r]);
+  map = (wideMaze ? WIDE_MAP : BASE_MAP).map(r => [...r]);
   totalDots = 0;
   for (let r = 0; r < ROWS; r++)
     for (let c = 0; c < COLS; c++)
@@ -212,8 +244,9 @@ const C_WALLB    = '#6d3aff';
 let pac;
 function resetPac() {
   pac = {
-    col:9, row:16,          // current tile
-    fromCol:9, fromRow:16,
+    col:MID, row:16,        // current tile
+    fromCol:MID, fromRow:16,
+    ox:0, oy:0,              // eases a late corner turn
     dir:{x:0,y:0},
     nextDir:{x:1,y:0},      // buffered input
     animT:1,                 // 0..1, 1=arrived
@@ -224,14 +257,14 @@ function resetPac() {
 }
 
 // ── GHOST STATE ───────────────────────────────────────────────────
-const GSTART = [{col:8,row:9},{col:9,row:9},{col:10,row:9},{col:9,row:10}];
+const GSTART = [{dx:-1,row:9},{dx:0,row:9},{dx:1,row:9},{dx:0,row:10}];
 let ghosts = [];
 
 function makeGhost(id) {
   return {
     id, color: GHOST_COLS[id],
-    col: GSTART[id].col, row: GSTART[id].row,
-    fromCol: GSTART[id].col, fromRow: GSTART[id].row,
+    col: MID+GSTART[id].dx, row: GSTART[id].row,
+    fromCol: MID+GSTART[id].dx, fromRow: GSTART[id].row,
     dir:{x:0,y:-1},
     animT:1, stepTimer:0,
     scared:false, eaten:false,
@@ -301,8 +334,10 @@ function initLevel(){
 function startGame(){
   document.getElementById('overlay').classList.add('hidden');
   score=0; lives=3; level=1;
-  highScore=parseInt(localStorage.getItem('chompHS')||'0');
+  setMaze(document.body.classList.contains('pad-mode') && innerWidth > innerHeight*1.3);
+  highScore=parseInt(localStorage.getItem(hsKey())||'0');
   initLevel(); updateHUD();
+  if(shell) shell.fit();
   gameRunning=true; gamePaused=false;
   document.getElementById('pb').textContent='⏸';
   lastTs=performance.now();
@@ -346,7 +381,7 @@ function update(dt){
       updateHUD();
       if(lives <= 0){
         gameRunning=false;
-        if(score>highScore){ highScore=score; localStorage.setItem('chompHS',highScore); }
+        if(score>highScore){ highScore=score; localStorage.setItem(hsKey(),highScore); }
         setTimeout(()=>showOverlay('😅','Game Over!','Great effort! Try again!','⭐ '+score+' points!','🔄 Play Again!',startGame),400);
         return;
       }
@@ -367,6 +402,7 @@ function update(dt){
     }
   }
 
+  const ease=Math.max(0,1-dt/70); pac.ox*=ease; pac.oy*=ease;
   stepPac(dt);
   ghosts.forEach(g=>stepGhost(g,dt));
   checkHits();
@@ -442,7 +478,7 @@ function stepGhost(g,dt){
     if(g.penDelay>0) return;
     // Teleport to pen exit position and start moving
     g.inPen=false;
-    g.col=9; g.row=11; g.fromCol=9; g.fromRow=11;
+    g.col=MID; g.row=11; g.fromCol=MID; g.fromRow=11;
     g.dir={x:0,y:-1}; g.animT=1; g.stepTimer=0;
   }
 
@@ -459,10 +495,10 @@ function stepGhost(g,dt){
     g.fromCol=g.col; g.fromRow=g.row;
 
     // Eaten ghost returns to pen
-    if(g.eaten && g.col===9 && g.row===9){
+    if(g.eaten && g.col===MID && g.row===9){
       g.eaten=false; g.scared=false;
       g.inPen=true; g.penDelay=600;
-      g.col=9; g.row=9;
+      g.col=MID; g.row=9;
       return;
     }
 
@@ -477,7 +513,7 @@ function pickGhostDir(g){
 
   // Target tile
   let tx=pac.col, ty=pac.row;
-  if(g.eaten){ tx=9; ty=9; }
+  if(g.eaten){ tx=MID; ty=9; }
   else if(g.scared){ tx=Math.floor(Math.random()*COLS); ty=Math.floor(Math.random()*ROWS); }
 
   // Valid moves — no 180 reversal unless trapped
@@ -490,6 +526,8 @@ function pickGhostDir(g){
   }
   if(!opts.length) return;
 
+  if(g.eaten){ const home=routeHome(cx,cy); if(home){ g.dir=home; return; } }
+
   if(g.scared){
     g.dir = opts[Math.floor(Math.random()*opts.length)];
   } else {
@@ -498,6 +536,20 @@ function pickGhostDir(g){
     );
     g.dir = opts[0];
   }
+}
+
+// shortest way back to the pen, so eaten ghosts never circle in the big maze
+function routeHome(col,row){
+  const seen=new Set([col+','+row]), q=[[col,row,null]];
+  for(let i=0;i<q.length;i++){
+    const [c,r,first]=q[i];
+    if(c===MID&&r===9) return first;
+    D4.forEach(d=>{
+      const x=c+d.x, y=r+d.y, k=x+','+y;
+      if(!seen.has(k)&&passable(x,y,true,true)){ seen.add(k); q.push([x,y,first||d]); }
+    });
+  }
+  return null;
 }
 
 // ── COLLISIONS ────────────────────────────────────────────────────
@@ -527,7 +579,7 @@ function checkHits(){
 function levelComplete(){
   gameRunning=false;
   level++; score+=1000;
-  if(score>highScore){ highScore=score; localStorage.setItem('chompHS',highScore); }
+  if(score>highScore){ highScore=score; localStorage.setItem(hsKey(),highScore); }
   updateHUD();
   [0,1,2,3,4,5,6,7].forEach(i=>setTimeout(()=>spawnParticle(['🌟','⭐','✨','🎉'][i%4]),i*110));
   setTimeout(()=>showOverlay('🎊','Level Clear!','Amazing chomping! Ready for more?','⭐ '+score+' pts  🚀 Lvl '+level,'▶️ Next Level!',()=>{
@@ -594,8 +646,8 @@ function drawPac(){
   }
 
   const t=pac.animT;
-  px=lerp(pac.fromCol,pac.col,t)*CELL+CELL/2;
-  py=lerp(pac.fromRow,pac.row,t)*CELL+CELL/2;
+  px=(lerp(pac.fromCol,pac.col,t)+pac.ox)*CELL+CELL/2;
+  py=(lerp(pac.fromRow,pac.row,t)+pac.oy)*CELL+CELL/2;
   const ang=Math.atan2(pac.dir.y,pac.dir.x)||0;
   const open=pac.mouth*Math.PI;
 
@@ -681,7 +733,33 @@ function spawnParticle(e){
 function setDir(dx,dy){
   if(!gameRunning||pac.dead) return;
   pac.nextDir={x:dx,y:dy};
+  if(!gamePaused) turnNow(dx,dy);
   try{ if(actx&&actx.state==='suspended') actx.resume(); }catch(e){}
+}
+
+/* Forgiving turns: a press just after a corner still takes it, turning back is instant,
+   and a stopped chomper sets off at once. Early presses are remembered as before. */
+const LATE_MS = 130;
+function turnNow(dx,dy){
+  const ms=pacStepMs(), d=pac.dir;
+  if(pac.col===pac.fromCol && pac.row===pac.fromRow){
+    if(passable(pac.col+dx,pac.row+dy)) pac.stepTimer=ms;
+    return;
+  }
+  if(pac.fromCol<0||pac.fromCol>=COLS) return;          // mid side tunnel
+  const t=Math.min(pac.stepTimer/ms,1);
+  const seenX=lerp(pac.fromCol,pac.col,t)+pac.ox, seenY=lerp(pac.fromRow,pac.row,t)+pac.oy;
+  if(dx===-d.x && dy===-d.y){
+    [pac.col,pac.fromCol]=[pac.fromCol,pac.col]; [pac.row,pac.fromRow]=[pac.fromRow,pac.row];
+    pac.dir={x:dx,y:dy}; pac.stepTimer=ms*(1-t); pac.animT=1-t;
+    return;
+  }
+  if((dx===d.x&&dy===d.y) || pac.stepTimer>Math.min(ms*0.7,LATE_MS)) return;
+  const col=pac.fromCol+dx, row=pac.fromRow+dy;
+  if(!passable(col,row)) return;
+  pac.col=col; pac.row=row; pac.dir={x:dx,y:dy};
+  pac.ox=seenX-lerp(pac.fromCol,col,t); pac.oy=seenY-lerp(pac.fromRow,row,t);
+  eatTile(col,row);
 }
 
 const BTN_DIRS=[{x:0,y:-1},{x:0,y:1},{x:-1,y:0},{x:1,y:0}];
@@ -717,7 +795,7 @@ stage.addEventListener('pointermove',e=>{
 highScore=parseInt(localStorage.getItem('chompHS')||'0');
 initLevel(); updateHUD();
 shell=ArcadeShell.init({
-  overlay:'#overlay', pauseBtn:'#pb', canvas, size:[CW,CH], draw,
+  overlay:'#overlay', pauseBtn:'#pb', canvas, size:()=>[CW,CH], draw,
   running:()=>gameRunning, paused:()=>gamePaused, pause:togglePause,
   pad:{up:'ArrowUp',down:'ArrowDown',left:'ArrowLeft',right:'ArrowRight'}
 });

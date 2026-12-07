@@ -1,4 +1,4 @@
-/* Mega Arcade Kids — shared fit-to-screen and game-controller layer (v1.2)
+/* Mega Arcade Kids — shared fit-to-screen and game-controller layer (v1.3)
    ArcadeShell.init({
      overlay:  '#overlay',            start / game-over screen (visible = menu)
      running:  () => bool,            a round is in progress

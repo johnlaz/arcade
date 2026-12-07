@@ -1,7 +1,7 @@
 # arcade
 Arcade for Cathy's Neighborhood — a kids' game library that installs as an app and works offline.
 
-**Version:** v21 · LAZLAB Creations · lazlab.io@gmail.com
+**Version:** v22 · LAZLAB Creations · lazlab.io@gmail.com
 
 ## Game controllers
 Pair a Bluetooth or USB controller, open a game and press any button.
@@ -63,6 +63,10 @@ Games are sized from the smallest height the browser reports (`--app-h`, set in 
 `kart-race.html`), because some Android installs report a page taller than the visible screen. Do not add
 `viewport-fit=cover`; it lets Android draw the page under the system buttons. `screen-check.html` shows
 what a device reports.
+
+## Controller on a TV
+Wide screen + controller: score panels grow and move to the side, and Chomp Chase switches to a
+31-wide maze with its own best score.
 
 ## Releasing
 Bump `VERSION` in `sw.js` and the footer number in `index.html`; add any new shared file to `CORE`.
