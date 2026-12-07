@@ -1,7 +1,7 @@
 # arcade
 Arcade for Cathy's Neighborhood — a kids' game library that installs as an app and works offline.
 
-**Version:** v23 · LAZLAB Creations · lazlab.io@gmail.com
+**Version:** v24 · LAZLAB Creations · lazlab.io@gmail.com
 
 ## Game controllers
 Pair a Bluetooth or USB controller, open a game and press any button.
@@ -66,7 +66,8 @@ what a device reports.
 
 ## Controller on a TV
 Wide screen + controller: score panels grow and move to the side, and Chomp Chase switches to a
-31-wide maze with its own best score.
+31-wide maze with its own best score. Slither Munch (30 wide) and Star Smasher (13 columns) widen the
+same way, and Paddle Battle turns sideways. The choice is made when a round starts.
 
 ## Releasing
 Bump `VERSION` in `sw.js` and the footer number in `index.html`; add any new shared file to `CORE`.

@@ -88,7 +88,7 @@
 </style>
 <link rel="stylesheet" href="arcade-shell.css">
 </head>
-<body>
+<body class="side-hud">
 <div class="sh">
   <a href="index.html" class="sh-home" aria-label="Home">🏠</a>
   <div class="sh-hud">
@@ -132,7 +132,10 @@ const canvas = document.getElementById('gc');
 const ctx = canvas.getContext('2d');
 const GRID = 20; // cells across
 const CELL = 22; // board units; the shared layer scales the board to the screen
-const CW = GRID * CELL;
+let COLS = GRID, CW = COLS * CELL;      // wider with a controller on a wide screen
+const ROWS = GRID, CH = ROWS * CELL;
+let wideBoard = false;
+const hsKey = () => wideBoard ? 'snakeHSwide' : 'snakeHS';
 
 // Speed: ms per step
 const SPD = [220, 160, 110, 75, 48];
@@ -156,8 +159,8 @@ let specialFruit = null, specialTimer = 0;
 function rnd(n) { return Math.floor(Math.random() * n); }
 
 function initGame() {
-  const mid = Math.floor(GRID / 2);
-  snake = [{x: mid, y: mid}, {x: mid-1, y: mid}, {x: mid-2, y: mid}];
+  const mx = Math.floor(COLS / 2), my = Math.floor(ROWS / 2);
+  snake = [{x: mx, y: my}, {x: mx-1, y: my}, {x: mx-2, y: my}];
   dir = {x:1, y:0}; turns = []; waiting = true;
   score = 0; eaten = 0; level = 1;
   stepTimer = 0;
@@ -167,7 +170,7 @@ function initGame() {
 
 function placeFruit() {
   let pos;
-  do { pos = {x: rnd(GRID), y: rnd(GRID)}; }
+  do { pos = {x: rnd(COLS), y: rnd(ROWS)}; }
   while (snake.some(s => s.x===pos.x && s.y===pos.y));
   const f = FRUITS[rnd(FRUITS.length)];
   fruit = {...pos, ...f};
@@ -176,7 +179,7 @@ function placeFruit() {
 function placeSpecial() {
   if (specialFruit) return;
   let pos;
-  do { pos = {x: rnd(GRID), y: rnd(GRID)}; }
+  do { pos = {x: rnd(COLS), y: rnd(ROWS)}; }
   while (snake.some(s => s.x===pos.x && s.y===pos.y));
   specialFruit = {...pos, e:'⭐', p:100};
   specialTimer = 5000;
@@ -184,8 +187,11 @@ function placeSpecial() {
 
 function startGame() {
   document.getElementById('overlay').classList.add('hidden');
-  highScore = parseInt(localStorage.getItem('snakeHS')||'0');
+  wideBoard = document.body.classList.contains('pad-mode') && innerWidth > innerHeight*1.3;
+  COLS = wideBoard ? 30 : GRID; CW = COLS * CELL;
+  highScore = parseInt(localStorage.getItem(hsKey())||'0');
   initGame(); updateHUD();
+  shell.fit();
   gameRunning = true; gamePaused = false;
   document.getElementById('pb').textContent = '⏸';
   lastTs = performance.now(); stepTimer = 0;
@@ -220,7 +226,7 @@ function step() {
   const head = {x: snake[0].x + dir.x, y: snake[0].y + dir.y};
 
   // Wall collision — wrap or die
-  if (head.x < 0 || head.x >= GRID || head.y < 0 || head.y >= GRID) {
+  if (head.x < 0 || head.x >= COLS || head.y < 0 || head.y >= ROWS) {
     gameOver(); return;
   }
   // Self collision
@@ -249,7 +255,7 @@ function step() {
 
 function gameOver() {
   gameRunning = false;
-  if (score > highScore) { highScore = score; localStorage.setItem('snakeHS', highScore); }
+  if (score > highScore) { highScore = score; localStorage.setItem(hsKey(), highScore); }
   sfxDie();
   setTimeout(() => {
     showOverlay('😵','Game Over!',`You grew to ${snake.length} segments! Try again!`,'⭐ '+score+' points!','🔄 Play Again!', startGame);
@@ -275,10 +281,10 @@ function showOverlay(em,ti,su,sc,bt,cb) {
 
 // ── DRAW ───────────────────────────────────────────────────────
 function draw() {
-  ctx.fillStyle = '#080412'; ctx.fillRect(0,0,CW,CW);
+  ctx.fillStyle = '#080412'; ctx.fillRect(0,0,CW,CH);
   // Grid
   ctx.fillStyle = 'rgba(255,255,255,.03)';
-  for (let x=0;x<GRID;x++) for (let y=0;y<GRID;y++) ctx.fillRect(x*CELL+CELL/2-1,y*CELL+CELL/2-1,2,2);
+  for (let x=0;x<COLS;x++) for (let y=0;y<ROWS;y++) ctx.fillRect(x*CELL+CELL/2-1,y*CELL+CELL/2-1,2,2);
 
   // Snake body
   snake.forEach((s, i) => {
@@ -322,10 +328,10 @@ function draw() {
   }
 
   if (gameRunning && waiting) {
-    ctx.fillStyle = 'rgba(10,5,30,.75)'; ctx.fillRect(0, CW*0.66, CW, 62);
+    ctx.fillStyle = 'rgba(10,5,30,.75)'; ctx.fillRect(0, CH*0.66, CW, 62);
     ctx.fillStyle = '#FFD700'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.font = '22px "Fredoka One",system-ui,sans-serif';
-    ctx.fillText('Swipe or press an arrow to go!', CW/2, CW*0.66 + 31);
+    ctx.fillText('Swipe or press an arrow to go!', CW/2, CH*0.66 + 31);
   }
   if (gamePaused) drawPause();
 }
@@ -337,10 +343,10 @@ function drawEmoji(e, x, y, size) {
 }
 
 function drawPause() {
-  ctx.fillStyle = 'rgba(10,5,30,.72)'; ctx.fillRect(0,0,CW,CW);
+  ctx.fillStyle = 'rgba(10,5,30,.72)'; ctx.fillRect(0,0,CW,CH);
   ctx.font = `bold ${CELL*1.8}px "Fredoka One",cursive`;
   ctx.fillStyle = '#FFD700'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText('⏸', CW/2, CW/2);
+  ctx.fillText('⏸', CW/2, CH/2);
 }
 
 function roundRect(x,y,w,h,r) {
@@ -424,7 +430,7 @@ function spawn(e,cx,cy){
 // Boot
 initGame();
 shell = ArcadeShell.init({
-  overlay: '#overlay', pauseBtn: '#pb', canvas, size: [CW, CW], draw,
+  overlay: '#overlay', pauseBtn: '#pb', canvas, size: () => [CW, CH], draw,
   running: () => gameRunning, paused: () => gamePaused, pause: togglePause,
   pad: { up:'ArrowUp', down:'ArrowDown', left:'ArrowLeft', right:'ArrowRight' }
 });

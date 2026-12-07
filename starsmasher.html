@@ -185,7 +185,7 @@
 </style>
 <link rel="stylesheet" href="arcade-shell.css">
 </head>
-<body>
+<body class="side-hud">
 
 <div class="sh">
   <a href="index.html" class="sh-home" aria-label="Home">🏠</a>
@@ -231,7 +231,7 @@ const canvas = document.getElementById('game-canvas');
 const ctx    = canvas.getContext('2d');
 
 // Fixed board size; the shared layer scales it to the screen, so play feels the same everywhere
-const CW = 400;
+let CW = 400;    // 733 with a controller on a wide screen
 const CH = 540;  // taller than wide
 let shell = null;
 
@@ -254,7 +254,7 @@ document.getElementById('speed-slider').addEventListener('input', function() {
 
 // ── PADDLE ───────────────────────────────────────────────────────
 const PADDLE_H = Math.round(CH * 0.025);
-const PADDLE_W_BASE = Math.round(CW * 0.26);
+let PADDLE_W_BASE = Math.round(CW * 0.26);
 let paddle = {
   x: CW / 2,        // centre x
   w: PADDLE_W_BASE,
@@ -267,7 +267,7 @@ let paddle = {
 // ── BALL ─────────────────────────────────────────────────────────
 let ball = {
   x: 0, y: 0,
-  r: Math.max(7, Math.round(CW * 0.032)),
+  r: Math.max(7, Math.round(400*0.032)),
   vx: 0, vy: 0,
   active: false,   // false = sitting on paddle, waiting for launch
 };
@@ -291,8 +291,8 @@ function launchBall() {
 }
 
 // ── BRICKS ───────────────────────────────────────────────────────
-const BRICK_COLS   = 7;
-const BRICK_ROWS   = 6;
+let BRICK_COLS     = 7;
+let BRICK_ROWS     = 6;
 const BRICK_PAD    = 5;
 const BRICK_TOP    = 40;
 
@@ -340,6 +340,17 @@ function buildBricks(lvl) {
       });
     }
   }
+}
+
+/* Wide board: same brick and ball size, more columns, a longer paddle to cover the distance. */
+let wideBoard = false;
+const hsKey = () => wideBoard ? 'smashHSwide' : 'smashHS';
+function setBoard(wide) {
+  wideBoard = wide;
+  BRICK_COLS = wide ? 13 : 7;
+  BRICK_ROWS = wide ? 5 : 6;
+  CW = wide ? BRICK_COLS * (BRICK_W + BRICK_PAD) + BRICK_PAD : 400;
+  PADDLE_W_BASE = wide ? 150 : 104;
 }
 
 // ── GAME STATE ────────────────────────────────────────────────────
@@ -417,8 +428,10 @@ function initLevel() {
 function startGame() {
   document.getElementById('overlay').classList.add('hidden');
   score = 0; balls = 3; level = 1;
-  highScore = parseInt(localStorage.getItem('smashHS') || '0');
+  setBoard(document.body.classList.contains('pad-mode') && innerWidth > innerHeight*1.3);
+  highScore = parseInt(localStorage.getItem(hsKey()) || '0');
   initLevel(); updateHUD();
+  shell.fit();
   gameRunning = true; gamePaused = false;
   document.getElementById('pause-btn').textContent = '⏸';
   lastTs = performance.now();
@@ -446,7 +459,7 @@ function loop(ts) {
 
 // ── UPDATE ────────────────────────────────────────────────────────
 function keyboardPaddle(dt) {
-  const spd = 7 * (dt / 16.67);
+  const spd = (wideBoard ? 11 : 7) * (dt / 16.67);
   if (keys['ArrowLeft']  || keys['a']) paddle.x = Math.max(paddle.w/2, paddle.x - spd);
   if (keys['ArrowRight'] || keys['d']) paddle.x = Math.min(CW - paddle.w/2, paddle.x + spd);
 }
@@ -668,7 +681,7 @@ function loseLife() {
   sfxLose();
   if (balls <= 0) {
     gameRunning = false;
-    if (score > highScore) { highScore = score; localStorage.setItem('smashHS', highScore); }
+    if (score > highScore) { highScore = score; localStorage.setItem(hsKey(), highScore); }
     setTimeout(() => showOverlay('😅','Game Over!','So close! Try again!','⭐ '+score+' points!','🔄 Play Again!', startGame), 500);
     return;
   }
@@ -683,7 +696,7 @@ function levelComplete() {
   gameRunning = false;
   score += level * 500;
   level++;
-  if (score > highScore) { highScore = score; localStorage.setItem('smashHS', highScore); }
+  if (score > highScore) { highScore = score; localStorage.setItem(hsKey(), highScore); }
   updateHUD();
   sfxClear();
   [0,1,2,3,4,5,6,7].forEach(i =>
@@ -843,7 +856,7 @@ function drawBanner() {
   const alpha = Math.min(1, bannerTimer / 400);
   ctx.save();
   ctx.globalAlpha = alpha;
-  ctx.font = `bold ${Math.round(CW * 0.07)}px "Fredoka One", cursive`;
+  ctx.font = `bold ${Math.round(400*0.07)}px "Fredoka One", cursive`;
   ctx.fillStyle = bannerColor;
   ctx.shadowColor = bannerColor; ctx.shadowBlur = 20;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -855,7 +868,7 @@ function drawLaunchHint() {
   const pulse = 0.6 + Math.sin(Date.now() / 400) * 0.4;
   ctx.save();
   ctx.globalAlpha = pulse;
-  ctx.font = `bold ${Math.round(CW * 0.045)}px "Fredoka One", cursive`;
+  ctx.font = `bold ${Math.round(400*0.045)}px "Fredoka One", cursive`;
   ctx.fillStyle = '#FFD700';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText('Tap to launch!', CW/2, paddle.top - ball.r - 28);
@@ -865,12 +878,12 @@ function drawLaunchHint() {
 function drawPauseOverlay() {
   ctx.fillStyle = 'rgba(10,5,30,0.72)'; ctx.fillRect(0, 0, CW, CH);
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.font = `bold ${Math.round(CW*0.14)}px "Fredoka One",cursive`;
-  ctx.fillStyle = '#FFD700'; ctx.fillText('⏸', CW/2, CH/2 - CW*0.1);
-  ctx.font = `bold ${Math.round(CW*0.08)}px "Fredoka One",cursive`;
-  ctx.fillStyle = '#C8B8FF'; ctx.fillText('PAUSED', CW/2, CH/2 + CW*0.02);
-  ctx.font = `${Math.round(CW*0.05)}px Nunito`;
-  ctx.fillStyle = 'rgba(200,184,255,.65)'; ctx.fillText('Press ▶️ to continue', CW/2, CH/2 + CW*0.12);
+  ctx.font = `bold ${Math.round(400*0.14)}px "Fredoka One",cursive`;
+  ctx.fillStyle = '#FFD700'; ctx.fillText('⏸', CW/2, CH/2 - 400*0.1);
+  ctx.font = `bold ${Math.round(400*0.08)}px "Fredoka One",cursive`;
+  ctx.fillStyle = '#C8B8FF'; ctx.fillText('PAUSED', CW/2, CH/2 + 400*0.02);
+  ctx.font = `${Math.round(400*0.05)}px Nunito`;
+  ctx.fillStyle = 'rgba(200,184,255,.65)'; ctx.fillText('Press ▶️ to continue', CW/2, CH/2 + 400*0.12);
   ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
 }
 
@@ -950,11 +963,11 @@ document.addEventListener('keyup',   e => { keys[e.key] = false; });
 // ── BOOT ──────────────────────────────────────────────────────────
 initLevel();
 shell = ArcadeShell.init({
-  overlay: '#overlay', pauseBtn: '#pause-btn', canvas, size: [CW, CH], draw,
+  overlay: '#overlay', pauseBtn: '#pause-btn', canvas, size: () => [CW, CH], draw,
   running: () => gameRunning, paused: () => gamePaused, pause: togglePause,
   pad: { left:'ArrowLeft', right:'ArrowRight', a:' ' },
   stick: false,   // the stick moves the paddle smoothly instead
-  analog: (x, y, frames) => { paddle.x = Math.max(paddle.w/2, Math.min(CW - paddle.w/2, paddle.x + x * 10 * frames)); }
+  analog: (x, y, frames) => { paddle.x = Math.max(paddle.w/2, Math.min(CW - paddle.w/2, paddle.x + x * (wideBoard ? 15 : 10) * frames)); }
 });
 </script>
 </body>

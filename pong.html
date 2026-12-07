@@ -25,7 +25,7 @@ canvas{display:block;border-radius:18px;border:3px solid #c77dff;touch-action:no
 <div id="overlay"><div class="sh-card sh-auto">
   <div class="sh-em" id="ovEm">🏓</div>
   <div class="sh-ti" id="ovTitle">Paddle Battle!</div>
-  <div class="sh-sub" id="ovSub">Slide to move your paddle. First to 7 wins! 🏆</div>
+  <div class="sh-sub" id="ovSub">Slide to move your paddle. First to 7 wins! 🏆<br><span class="pad-hint">🎮 On a wide screen you play side to side: stick up and down</span></div>
   <div class="sh-scr" id="finalScore"></div>
   <div class="sh-row"><button type="button" class="sh-opt active" id="m1" onclick="setMode('ai')">🤖 vs CPU</button><button type="button" class="sh-opt" id="m2" onclick="setMode('2p')">👫 2 Players</button></div>
   <div class="sh-row speed-row"><span>🐢</span><input type="range" id="sl" min="1" max="5" value="2" aria-label="Ball speed"><span id="slv">2</span><span>⚡</span></div>
@@ -39,7 +39,9 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 
 const canvas=$('gc');
 const ctx=canvas.getContext('2d');
-const CW=440, CH=540;
+// CW runs along the paddles, CH is the way the ball travels.
+// With a controller on a wide screen the table is drawn on its side: you left, opponent right.
+let CW=440, CH=540, sideways=false;
 const WIN_SCORE=7;
 
 const BALL_SPEEDS=[3.5,5,7,9,12];
@@ -57,11 +59,20 @@ function setMode(m){
     :'Two players: each slide your own half. First to 7 wins! 🏆';
 }
 
-const PAD_W=Math.round(CW*0.16), PAD_H=Math.round(CH*0.015);
-const BALL_R=Math.round(CW*0.03);
+let PAD_W=70, PAD_H=8;
+const BALL_R=13;
+function setTable(side){
+  sideways=side;
+  CW=side?500:440; CH=side?760:540;
+  PAD_W=side?90:70; PAD_H=side?11:8;
+  player.y=CH-PAD_H*3; cpu.y=side?PAD_H*2:PAD_H*3;
+}
+const boardSize=()=>sideways?[CH,CW]:[CW,CH];
+// table position to screen position
+const toScreen=(x,y)=>sideways?[CH-y,x]:[x,y];
 
 let player={x:CW/2,y:CH-PAD_H*3};
-let cpu={x:CW/2,y:PAD_H*3};
+let cpu={x:CW/2,y:24};
 let ball,pScore,cScore,rally;
 let gameRunning=false;
 let serveIn=0,serveDir=1;
@@ -71,7 +82,7 @@ const held={};
 let trail=[];
 
 function resetBall(dir=1){
-  const spd=BALL_SPEEDS[spdIdx];
+  const spd=BALL_SPEEDS[spdIdx]*(sideways?1.2:1);
   const ang=-Math.PI/2*dir+(Math.random()-.5)*0.8;
   ball={x:CW/2,y:CH/2,vx:Math.cos(ang)*spd,vy:Math.sin(ang)*spd*dir};
   trail=[];
@@ -79,6 +90,8 @@ function resetBall(dir=1){
 
 function startGame(){
   $('overlay').classList.add('hidden');
+  setTable(document.body.classList.contains('pad-mode') && innerWidth > innerHeight*1.3);
+  api.fit();
   pScore=0;cScore=0;rally=0;
   player.x=CW/2;cpu.x=CW/2;
   serveIn=45;serveDir=1;trail=[];ball={x:CW/2,y:CH/2,vx:0,vy:0};updateHUD();
@@ -88,13 +101,15 @@ function startGame(){
 const keep=x=>Math.max(PAD_W/2,Math.min(CW-PAD_W/2,x));
 // arrows / first controller move the bottom paddle; A and D / second controller move the top one
 function steer(){
-  if(held.ArrowLeft)player.x=keep(player.x-8);if(held.ArrowRight)player.x=keep(player.x+8);
+  const less=sideways?'ArrowUp':'ArrowLeft', more=sideways?'ArrowDown':'ArrowRight';
+  if(held[less])player.x=keep(player.x-8);if(held[more])player.x=keep(player.x+8);
   const two=mode==='2p';
-  if(two){if(held.a)cpu.x=keep(cpu.x-8);if(held.d)cpu.x=keep(cpu.x+8);}
+  if(two){if(held[sideways?'w':'a'])cpu.x=keep(cpu.x-8);if(held[sideways?'s':'d'])cpu.x=keep(cpu.x+8);}
   const pads=navigator.getGamepads?[...navigator.getGamepads()].filter(Boolean):[];
   pads.slice(0,two?2:pads.length).forEach((p,i)=>{
-    let x=Math.abs(p.axes[0]||0)>.18?p.axes[0]:0;
-    if(p.buttons[14]&&p.buttons[14].pressed)x=-1;if(p.buttons[15]&&p.buttons[15].pressed)x=1;
+    const axis=p.axes[sideways?1:0]||0, neg=p.buttons[sideways?12:14], pos=p.buttons[sideways?13:15];
+    let x=Math.abs(axis)>.18?axis:0;
+    if(neg&&neg.pressed)x=-1;if(pos&&pos.pressed)x=1;
     if(x){const who=two&&i===1?cpu:player;who.x=keep(who.x+x*9);}
   });
 }
@@ -180,6 +195,8 @@ function showOverlay(em,ti,su,sc,bt){
 
 // ── DRAW ──────────────────────────────────────────────────────────
 function draw(){
+  ctx.save();
+  if(sideways)ctx.transform(0,1,-1,0,CH,0);
   ctx.fillStyle='#080412';ctx.fillRect(0,0,CW,CH);
 
   // Centre dashed line
@@ -214,12 +231,13 @@ function draw(){
   // CPU / P2 paddle (top — pink)
   drawPaddle(cpu.x,cpu.y,'#FF6B9D',mode==='ai'?'🤖':'👫');
 
-  // Scores on canvas
-  ctx.font=`bold ${Math.round(CW*.08)}px "Fredoka One",cursive`;
-  ctx.textAlign='center';ctx.textBaseline='top';
-  ctx.fillStyle='rgba(199,125,255,.4)';ctx.fillText(cScore,CW/2,CH/2-64);
-  ctx.textBaseline='bottom';
-  ctx.fillStyle='rgba(0,229,255,.4)';ctx.fillText(pScore,CW/2,CH/2+64);
+  ctx.restore();
+  // Scores on canvas, always upright
+  const [w,h]=boardSize();
+  ctx.font='bold 36px "Fredoka One",cursive';
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillStyle='rgba(199,125,255,.4)';ctx.fillText(cScore,sideways?w/2+60:w/2,sideways?h/2:h/2-46);
+  ctx.fillStyle='rgba(0,229,255,.4)';ctx.fillText(pScore,sideways?w/2-60:w/2,sideways?h/2:h/2+46);
   ctx.textAlign='left';ctx.textBaseline='alphabetic';
 
 }
@@ -257,7 +275,8 @@ function sfxScore(p){p?[440,550,660].forEach((f,i)=>setTimeout(()=>beep(f,.08,'s
 const stage=document.querySelector('.sh-stage');
 function touchAt(e){
   if(!gameRunning||api.paused||e.target.closest('.sh-veil'))return;
-  const p=api.point(e);
+  const at=api.point(e);
+  const p=sideways?{x:at.y,y:CH-at.x}:at;
   if(mode==='2p'&&p.y<CH/2)cpu.x=keep(p.x);else if(mode==='ai'||p.y>=CH/2)player.x=keep(p.x);
   try{if(actx&&actx.state==='suspended')actx.resume()}catch(e2){}
 }
@@ -269,13 +288,13 @@ document.addEventListener('keyup',e=>{delete held[keyName(e.key)];});
 
 function spawnPtcl(e,cx,cy){
   const el=document.createElement('div');el.className='particle';el.textContent=e;
-  const p=api.screenPos(cx,cy);
+  const p=api.screenPos(...toScreen(cx,cy));
   el.style.left=p.x+'px';el.style.top=p.y+'px';
   document.body.appendChild(el);setTimeout(()=>el.remove(),800);
 }
 
 pScore=0;cScore=0;rally=0;ball={x:CW/2,y:CH/2,vx:0,vy:0};
-const api=ArcadeShell.init({overlay:'#overlay',pausable:true,canvas,size:[CW,CH],draw:()=>draw(),running:()=>gameRunning});
+const api=ArcadeShell.init({overlay:'#overlay',pausable:true,canvas,size:boardSize,draw:()=>draw(),running:()=>gameRunning});
 api.loop(()=>{if(gameRunning)update(1000/60);},draw);
 window.__g={get s(){return {running:gameRunning,pScore,cScore,ball,player,cpu,mode,serveIn}},api};
 
