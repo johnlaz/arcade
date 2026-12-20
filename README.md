@@ -1,13 +1,13 @@
 # arcade
 Arcade for Cathy's Neighborhood — a kids' game library that installs as an app and works offline.
 
-**Version:** v24 · LAZLAB Creations · lazlab.io@gmail.com
+**Version:** v25 · LAZLAB Creations · lazlab.io@gmail.com
 
 ## Game controllers
 Pair a Bluetooth or USB controller, open a game and press any button.
 
-All 35 built-in games work with a controller, and so does the menu. (Wiggle Room, Marble Games and
-Domino Studio are separate apps with their own controls.)
+All 35 built-in games work with a controller, and so does the menu. (Wiggle Room, Marble Games,
+Domino Studio and Laz Links are separate apps with their own controls.)
 
 On the menu: D-pad / stick moves between games, LB / RB jump between sections, A opens the game.
 The menu also reopens at the spot you left.
