@@ -126,7 +126,7 @@
   <div class="ocard sh-card">
     <span class="oem sh-em" id="oem">🚀</span>
     <div class="otitle sh-ti" id="otitle">Star Blaster!</div>
-    <div class="osub sh-sub" id="osub">Drag anywhere to fly and shoot, or use the arrows and 💥 FIRE. Clear the aliens and dodge their bombs!<br><span class="pad-hint">🎮 Stick or D-pad flies · hold A to fire</span></div>
+    <div class="osub sh-sub" id="osub">Drag anywhere or use the arrows to fly. Hold 💥 FIRE to shoot. Clear the aliens and dodge their bombs!<br><span class="pad-hint">🎮 Stick or D-pad flies · hold A to fire</span></div>
     <div class="oscr sh-scr" id="oscr"></div>
     <button class="opbtn sh-go" id="obtn" onclick="startGame()">🎮 Blast Off!</button>
   </div>
@@ -227,7 +227,7 @@ function update(dt){
   if(keys['ArrowRight']||keys['d']) ship.x=Math.min(CW-ship.w/2,ship.x+SHIP_SPD*sc);
   if(keys['ArrowUp']||keys['w']) ship.y=Math.max(ship.h/2,ship.y-SHIP_SPD*sc);
   if(keys['ArrowDown']||keys['s']) ship.y=Math.min(CH-ship.h/2,ship.y+SHIP_SPD*sc);
-  if(keys[' ']||keys['Enter']||drag) fire();
+  if(keys[' ']||keys['Enter']) fire();
   if(hitCooldown>0) hitCooldown-=sc;
 
   // Bullets
@@ -469,7 +469,7 @@ function hold(el,key){
 hold(document.getElementById('fire-btn'),' ');
 [['du','ArrowUp'],['dd','ArrowDown'],['dl','ArrowLeft'],['dr','ArrowRight']].forEach(([id,k])=>hold(document.getElementById(id),k));
 
-// drag anywhere on the sky: the ship moves with the finger and keeps firing
+// drag anywhere on the sky: the ship moves with the finger (firing is the FIRE button only)
 const stage=document.querySelector('.sh-stage');
 const clampShip=()=>{ship.x=Math.max(ship.w/2,Math.min(CW-ship.w/2,ship.x));ship.y=Math.max(ship.h/2,Math.min(CH-ship.h/2,ship.y));};
 stage.addEventListener('pointerdown',e=>{
